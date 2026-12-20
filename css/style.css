@@ -1113,3 +1113,5 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
       color-mix(in srgb, var(--bam), #fff 8%) 22px 23px,
       color-mix(in srgb, var(--bam), #000 55%) 23px 25px);
 }
+/* the finale's contact card fills the bottom of the painting, so its plaque sits in the top-left corner instead */
+.finale .plaque { bottom: auto; top: calc(var(--nav-h) + 14px); }

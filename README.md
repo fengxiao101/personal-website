@@ -11,14 +11,14 @@ Each section opens with a scene from the novel, and each scene plays out its mom
 
 | Scene | What happens |
 |---|---|
-| **滾滾長江 · The Long River at dawn** | The sun rises at the far end of a Yangtze gorge, behind a Han citadel on a rock above the river. |
-| **天下三分 · The realm divided** | A hand-coloured map with kingdom borders, flowing rivers, coastal ripples and a banner pin for each section. |
-| **銅雀臺 · Bronze Bird Terrace** (Ye, AD 214) | The three terraces joined by flying galleries on a spring morning, with swallows, willows and a pleasure barge on the Zhang. |
-| **虎牢關 · Hulao Pass** | A gate tower wedged between loess cliffs in low afternoon sun, with a road winding down to an army camp. |
-| **草船借箭 · Borrowing arrows with straw boats** | Straw boats come out of the night fog, and volleys from Cao Cao's camp make them bristle with arrows as you watch. |
-| **隆中 · Longzhong in the snow** | The hermit's thatched retreat beneath tall peaks on a winter afternoon, with one red plum by the gate. |
-| **五丈原 · Wuzhang Plains** (AD 234) | A great red star falls into the Shu camp, the sky flashes red and the main life-lamp gutters out. |
-| **赤壁 · Red Cliffs** (AD 208) | The south-east wind rises, every banner flips, and Huang Gai's fire ships drive into the chained fleet. |
+| **滾滾長江 · The Long River at dawn** (hero) | The sun crests a Yangtze gorge, geese burst out of it, and a Han war fleet rows down the river behind the title while the white-haired fisherman casts and the woodcutter raises his cup. |
+| **天下三分 · The realm divided** (sections map) | A hand-coloured map with kingdom borders, flowing rivers, coastal ripples and a banner pin for each section. |
+| **五丈原 · Wuzhang Plains** (About, AD 234) | The Dipper lights star by star, the red star flares and falls into the Shu camp, rebounds twice (三投再起), and Wei Yan bursts in as the life-lamp goes out. |
+| **草船借箭 · Borrowing arrows with straw boats** (Technical) | War drums boom from the straw boats and volleys arc out of the fog from Cao Cao's camp, thudding into the straw. |
+| **虎牢關 · Hulao Pass** (Research) | Lü Bu rides out of the gate on Red Hare and the three brothers charge from the camp to fight him (三英戰呂布). |
+| **銅雀臺 · Bronze Bird Terrace** (Leadership) | 魏 banners are hoisted, Cao Cao's procession climbs to the hall, the bronze bird comes alive and circles the terrace, and generals shoot at the red robe on the willow. |
+| **隆中 · Longzhong in the snow** (Honors) | The third visit to the thatched cottage: the brothers climb to the gate, snow avalanches off the roof as the door opens, and Zhuge Liang steps out into breaking sunlight. |
+| **赤壁 · Red Cliffs** (Contact, AD 208) | The south-east wind rises, every banner flips, and Huang Gai's fire ships drive into the chained fleet. |
 
 ## Three Kingdoms design
 
@@ -50,8 +50,8 @@ curtain and there are no title cards.
   through the current section you are. Clicking a seal jumps there.
 - **Map travel:** choosing a place on the map inks a route from where you last were, and then the page travels
   there. A gold marker remembers your last stop.
-- **Timed moments:** scenes only run while they're on screen, so the arrows fly, the star falls and the wind turns
-  when you arrive.
+- **Moments on arrival:** each painting is built only when you scroll near it, waits in a calm "before" until it
+  is about a third on screen, and then plays its moment within a second. Leave and come back and it plays again.
 - **Depth:** scenes drift slightly as you scroll (parallax; they deliberately ignore the mouse), and banners animate at 12 fps like
   game sprites.
 - **Pixel brush cursor** on mouse and trackpad devices.

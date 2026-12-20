@@ -10,6 +10,9 @@
    on the Zhang, the water, and two willows framing the view.
    Animated: banners, the bronze bird's glint, swallows, willow strands,
    catkins, water shimmer, drifting clouds, a pleasure barge, walkers.
+   On arrival: the inauguration feast (drums, Wei banners hoisted, Cao Cao's
+   procession, the archery contest) and the bronze bird coming alive to fly
+   one circuit of the terrace (see frame()).
    ===================================================================== */
 (function () {
   const K = PX.K;
@@ -435,7 +438,7 @@
 
   /* -------------------------------------------------------------- scene */
   PX.define('terrace', {
-    prewarm: 2.75, // still frame (reduced motion): the bronze bird in flight trailing gold, banners up, sparrows bursting
+    prewarm: 2.75, // still frame (reduced motion): the bronze bird in flight trailing gold, banners up
     pixelH: 200,
     minW: 190,
     seed: 210,
@@ -618,7 +621,7 @@
       for (const sx of [-1, 1]) {
         st.guards.push({ x: fx + sx * 11, y: cT1 - 1, sx }, { x: fx + sx * 8, y: cT1 - 11, sx }, { x: fx + sx * 9, y: cT2 - 2, sx });
       }
-      // sparrows perched along the three eaves of the Bronze Bird — they burst when the bird blazes
+      // the bronze bird's perch, the centre of its blaze
       const bx = birdX + 7, by = birdY + 5;
       // (on short, narrow canvases the finial can sit at the very top edge: keep the blaze's centre on screen)
       const gy0 = Math.max(by - 2, 5);
@@ -630,8 +633,6 @@
       };
       st.bRays = ray([[-2.9, 0.035], [-2.35, 0.025], [-1.85, 0.03], [-1.3, 0.035], [-0.78, 0.025], [-0.25, 0.035], [0.18, 0.03], [0.5, 0.035], [2.65, 0.035], [2.95, 0.03]]);
       st.bRays2 = ray([[-2.62, 0.025], [-2.1, 0.035], [-1.57, 0.02], [-1.05, 0.03], [-0.5, 0.03], [0.02, 0.03], [0.34, 0.025], [0.8, 0.03], [2.35, 0.03], [2.8, 0.025], [3.12, 0.03]]);
-      const ctrl = [[bx, by + 16], [bx + w * 0.08, by + 1], [bx + w * 0.2, by - 2], [bx + w * 0.29, by + 12], [bx + w * 0.24, by + 30], [bx + w * 0.1, by + 27], [bx - w * 0.08, by + 13], [bx - w * 0.26, by + 2], [bx - w * 0.42, by - 14], [bx - w * 0.62, by - 44]];
-      st.fpath = K.spline(ctrl, 10);
       // the bronze bird's flight: lift off left past the sun, swoop low across the front of the three
       // terraces, climb on the right and glide back down onto its perch (one circuit of the terrace)
       {
@@ -645,16 +646,6 @@
       }
       st.gold = [-11, -5, 6, -5].map((dy) => mkGoldBird(dy));
       st.sparks = new PX.Particles(220);
-      const RF = PX.rng(1210);
-      st.sparrows = [];
-      const halls = [h1, h2, h3];
-      const nSp = w > 300 ? 22 : 14;
-      for (let i = 0; i < nSp; i++) {
-        const hh = halls[i % 3];
-        const x0 = Math.round(hh.left + 2 + RF() * (hh.right - hh.left - 4)), y0 = hh.eaveY - 1;
-        const a = -Math.PI / 2 + (x0 - fx) * 0.05 + (RF() - 0.5) * 0.9;
-        st.sparrows.push({ x0, y0, dx: Math.cos(a), dy: Math.sin(a), D: 10 + RF() * 14, dl: RF() * 0.3 + (i % 3) * 0.04, r: 3 + RF() * (w > 300 ? 15 : 8), a: RF() * 6.28, w: (RF() < 0.5 ? -1 : 1) * (1.2 + RF() * 1.6), ph: RF() * 4 });
-      }
 
       /* ---------- palace wall, que gate-towers, lawn, balustrade ---------- */
       const pf = new K.Painter(W, Wy + 1);
@@ -848,9 +839,10 @@
          0.0  the great drum sounds three times (rings roll out from the hall)
          0.15 Wei banners are hoisted, centre pair first, and snap open
          0.1  Cao Cao climbs the stair under his yellow canopy with guards and officials
-         2.0  as he reaches the hall the bronze bird blazes; living sparrows burst from the eaves
+         2.0  as he reaches the hall the bronze bird blazes, comes alive and leaves its perch
          2.3  the archery contest: a red-clad Cao kinsman hits the butt, a green-clad general the robe
-         ~6   the flock has wheeled away; settle, and replay every 12 s while on screen */
+         2-6.4 it flies one circuit of the terrace trailing gold, then glides back onto the roof
+         6.4+ settle, and replay every 12 s while on screen */
       const lt = s.lt, on = lt >= 0, ev = on ? lt % 12 : -1;
       const GL = 2.0;
       const env = on ? (ev < GL ? Math.pow(PX.clamp((ev - (GL - 0.45)) / 0.45, 0, 1), 2) : Math.max(0, 1 - (ev - GL) / 1.2)) : 0;
@@ -970,32 +962,6 @@
         }
       }
 
-      // sparrows: perched on the eaves, then bursting out and wheeling across the sky as one flock
-      const drawSparrows = (flying) => {
-        const T = on ? ev - GL : -1, path = st.fpath, n = path.length - 1;
-        const u = PX.clamp(T / 4.4, 0, 1) * n, i0 = Math.min(n - 1, Math.floor(u)), fu = u - i0;
-        const cxF = path[i0][0] + (path[i0 + 1][0] - path[i0][0]) * fu, cyF = path[i0][1] + (path[i0 + 1][1] - path[i0][1]) * fu;
-        for (let i = 0; i < st.sparrows.length; i++) {
-          const q = st.sparrows[i];
-          const tau = T - q.dl;
-          if (tau < 0) {
-            if (flying) continue;
-            ctx.fillStyle = '#3a2a30';
-            ctx.fillRect(q.x0 + ax, q.y0 + ay, 2, 1); ctx.fillRect(q.x0 + ax + (i & 1), q.y0 + ay - 1, 1, 1);
-            continue;
-          }
-          if (T > 5.4 || !flying) continue;
-          const e = ease(Math.min(1, tau / 0.55)), bl = PX.smooth(PX.clamp((tau - 0.25) / 1.1, 0, 1));
-          const br = 1 + 0.35 * Math.sin(T * 2.3 + q.a);
-          const ox = Math.cos(q.a + T * q.w) * q.r * br, oy = Math.sin(q.a + T * q.w) * q.r * 0.55 * br;
-          const x = PX.lerp(q.x0 + q.dx * q.D * e, cxF + ox, bl), y = PX.lerp(q.y0 + q.dy * q.D * e, cyF + oy, bl);
-          // a sunlit under-edge keeps the flock legible over dark willow canopy as well as pale sky
-          const fr = Math.floor(t * 16 + q.ph * 3);
-          PX.bird(ctx, x + ax, y + ay + 1, fr, '#ffe6a4');
-          PX.bird(ctx, x + ax, y + ay, fr, '#33242c');
-        }
-      };
-      drawSparrows(false);
       // the flying bird, its halo and trail of sparks, and the flash as it lands (over the willows)
       const drawGoldBird = () => {
         for (const q of st.sparks.p) {
@@ -1003,12 +969,13 @@
           ctx.fillStyle = big ? '#fff2b0' : q.life > 0.28 ? '#ffc840' : '#c8862c';
           ctx.fillRect(Math.round(q.x + ax), Math.round(q.y + ay), big ? 2 : 1, big ? 2 : 1);
         }
-        // a comet-trail of light along the path just flown
-        if (fb) for (const [k, [tx, ty]] of fb.trail.entries()) {
-          ctx.fillStyle = k < 4 ? 'rgba(255,246,200,0.85)' : k < 9 ? 'rgba(255,214,110,0.6)' : 'rgba(232,168,60,0.35)';
-          ctx.fillRect(Math.round(tx + ax), Math.round(ty + ay), k < 6 ? 2 : 1, 1);
-        }
         if (fb) {
+          // a comet-trail of light along the path just flown
+          for (let k = 0; k < fb.trail.length; k++) {
+            const [tx, ty] = fb.trail[k];
+            ctx.fillStyle = k < 4 ? 'rgba(255,246,200,0.85)' : k < 9 ? 'rgba(255,214,110,0.6)' : 'rgba(232,168,60,0.35)';
+            ctx.fillRect(Math.round(tx + ax), Math.round(ty + ay), k < 6 ? 2 : 1, 1);
+          }
           const x = Math.round(fb.x + ax), y = Math.round(fb.y + ay);
           PX.glow(ctx, x, y, 15, '#ffe08a', 0.6);
           ctx.drawImage(st.gold[fb.fr][fb.dir], x - 21, y - 14);
@@ -1197,7 +1164,7 @@
       if (env > 0.02) { ctx.fillStyle = `rgba(255,224,150,${(0.2 * env).toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
 
       /* ---------- willows (strands sheared by the breeze) ---------- */
-      const willowsDone = () => { drawSparrows(true); drawGoldBird(); drawStar(); };
+      const willowsDone = () => { drawGoldBird(); drawStar(); };
       const wx = Math.round(-s.mx * 4), wy = Math.round(-sc * 8);
       for (const wl of st.willows) {
         const shear = (cv, amp, ph) => {

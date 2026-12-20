@@ -1161,9 +1161,6 @@
          the general raises his sword to the sunrise. On the bank the white-haired fisherman casts his
          line and the woodcutter raises a cup to the fleet. Everything is keyed to s.lt (seconds since
          arrival) and comes round again with each pass of the fleet (st.loop seconds). */
-      st.gildB = PX.tint(st.mid, '#ffd8a0');
-      st.gildF = PX.tint(st.front, '#ffd8a0');
-      st.sweepTop = Math.max(0, st.wtTop - 30);
       const F = {
         hull: '#181324', hullMid: '#271d36', port: '#0b0913', rim: '#f0a070', rimHi: '#ffd8a6', rimDim: '#7a4e5e',
         wall: '#2c2240', wallTop: '#f2a26e', merlon: '#3c2e4c', merlonLit: '#ffcc94', shieldA: '#7a2632', shieldB: '#40324f', boss: '#e8b44a',
@@ -1398,39 +1395,12 @@
       /* the citadel rock */
       const mx = par(0.5), my = vy(4);
       ctx.drawImage(st.mid, mx, my);
-      // first light pours down the rock: a gold band with a bright leading edge sweeps from the
-      // watchtower's finial to the water, leaving a warmth that fades behind it
-      const sweep = (cv) => {
-        if (ph < 0.05 || ph > 3.6) return;
-        const y0 = st.sweepTop, span = hz + 3 - y0;
-        const out = PX.clamp(1 - (ph - 1.9) / 1.7, 0, 1);
-        // in 12-px columns: the light reaches the rock nearest the sun a moment sooner, and each
-        // column's front is a little ragged, like light raking down over ledges
-        for (let cx = 0; cx < cv.width; cx += 12) {
-          const sx = cx + mx;
-          if (sx < -12 || sx > w) continue;
-          const lag = PX.clamp((sx - (st.sunX - pad)) / w, 0, 1) * 0.18 + (((cx * 37) % 11) / 11) * 0.05;
-          const p = PX.smooth(PX.clamp((ph - 0.05 - lag) / 1.45, 0, 1));
-          const yF = Math.round(y0 + span * p);
-          const edge = p < 1 ? 1 : PX.clamp(1 - (ph - 1.55) / 0.35, 0, 1);
-          const bands = [[y0, yF - 5, 0.2 * out], [yF - 5, yF - 2, 0.34 * Math.max(out, edge)], [yF - 2, yF, 0.55 * edge]];
-          for (const [a, b, al] of bands) {
-            const ya = Math.max(0, a), yb = Math.min(cv.height, b);
-            if (yb <= ya || al <= 0.005) continue;
-            ctx.globalAlpha = al;
-            ctx.drawImage(cv, cx, ya, 12, yb - ya, sx, ya + my, 12, yb - ya);
-          }
-        }
-        ctx.globalAlpha = 1;
-      };
-      sweep(st.gildB);
       // the cloud bank breathes back and forth around the rock
       const cbx = Math.round(mx - 20 + Math.sin(t * 0.12) * 8), cby = st.cloudBandY + my;
       for (const v of st.veils) { ctx.globalAlpha = v.a; ctx.drawImage(v.cv, Math.round(mx - 20 + Math.sin(t * 0.1 + 1) * 6), cby + 22); }
       ctx.globalAlpha = 1;
       ctx.drawImage(st.cloudBand, cbx, cby);
       ctx.drawImage(st.front, mx, my);
-      sweep(st.gildF);
       for (let i = 0; i < st.windows.length; i++) {
         const wd = st.windows[i];
         const flick = Math.sin(t * 2.1 + i * 1.9) + Math.sin(t * 5.3 + i * 0.7);
@@ -1539,21 +1509,6 @@
         if (cw > 10) { ctx.fillStyle = 'rgba(255,230,200,0.5)'; ctx.fillRect(bx + 1 + ((t * 4) | 0) % 3, j.y + 1 + bob, cw - 4, 1); }
       }
 
-      // when the light reaches the water, a glitter runs out along the river from the rock's foot
-      {
-        const gT = ph - 1.6;
-        if (gT > 0 && gT < 1.8) {
-          const cx0 = st.cX + mx, spread = 8 + gT * 120;
-          ctx.fillStyle = `rgba(255,234,186,${(0.62 * (1 - gT / 1.8)).toFixed(3)})`;
-          for (let r = 0; r < 4; r++) {
-            const yy = hz + 1 + r * 2 + (r > 1 ? r - 1 : 0), ln = 4 - r;
-            for (let x = Math.round(cx0 - spread) + r * 3; x < cx0 + spread; x += 7 + r) {
-              if (x < st.sunX - pad || ((x + r + Math.floor(t * 10)) % 3) === 0) continue;
-              ctx.fillRect(x, yy, ln, 1);
-            }
-          }
-        }
-      }
       // the war fleet
       {
         const P = st.path, i = Math.floor(ph * 10), k = ph * 10 - i;
