@@ -776,6 +776,15 @@
       this.cw = cw; this.ch = ch; this.scale = scale;
       this.w = Math.ceil(cw / scale);
       this.h = Math.ceil(ch / scale);
+      // Narrow landscape banners (phones): paint a wider scene and show its middle, so the
+      // framing trees and banks at either edge fall off-screen instead of covering the view.
+      const artMinW = d.artMinW == null ? 420 : d.artMinW;
+      let left = 0;
+      if (!d.fixedW && this.h <= this.w * 0.9 && this.w < artMinW) {
+        left = -Math.round(((artMinW - this.w) * scale) / 2);
+        this.w = artMinW;
+      }
+      this.cv.style.left = left ? left + 'px' : '';
       if (d.fixedW) {
         this.w = d.fixedW; this.h = d.fixedH;
         this.host.style.width = this.w * scale + 'px';
