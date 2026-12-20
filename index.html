@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Grace Yihua Lee — AI, computational biology &amp; teaching</title>
-  <meta name="claude:search" content="Personal website of Grace Yihua Lee, a Stanford computer science student, organised like her résumé: about and education, research experience (two single-cell genomics publications with Professor Chu’s lab at National Jewish Health), technical experience at SingulOmics and select projects (a multi-agent LLM digital-twin study, the GradTree degree planner, the Tidegate macOS security app) with skills, leadership and activities (miRcore, Stanford ASES, STEM video creation), honors and awards, and contact links. Pixel-art Three Kingdoms landscapes decorate each section." />
+  <meta name="claude:search" content="Personal website of Grace Yihua Lee, a Stanford computer science student, organised like her résumé: about and education, technical experience at SingulOmics and select projects (a multi-agent LLM digital-twin study, the GradTree degree planner, the Tidegate macOS security app) with skills, research experience (two single-cell genomics publications with Professor Chu’s lab at National Jewish Health), leadership and activities (miRcore, Stanford ASES, STEM video creation), honors and awards, and contact links. Pixel-art Three Kingdoms landscapes decorate each section." />
   <meta name="description" content="Grace Yihua Lee: Stanford CS student building AI tools, from single-cell genomics to LLM agents. Projects, publications, experience and honors." />
   <meta name="theme-color" content="#14111c" />
   <!-- link previews (LinkedIn, Slack, iMessage, email). ✎ EDIT: once deployed, add
@@ -42,8 +42,8 @@
     </button>
     <nav class="nav-links" id="navLinks" aria-label="Sections">
       <a href="#about">About</a>
-      <a href="#research">Research</a>
       <a href="#technical">Technical</a>
+      <a href="#research">Research</a>
       <a href="#leadership">Leadership</a>
       <a href="#honors">Honors</a>
       <a href="#press">Press</a>
@@ -78,8 +78,8 @@
         <li><b>Two-time finalist</b> (2024, 2025), Breakthrough Junior Challenge: top 16 of 2,500 competitors from 100+ countries</li>
       </ul>
       <div class="hero-actions reveal">
-        <a class="btn btn-primary" href="#research"><span>Research</span></a>
-        <a class="btn" href="#technical"><span>Projects</span></a>
+        <a class="btn btn-primary" href="#technical"><span>Projects</span></a>
+        <a class="btn" href="#research"><span>Research</span></a>
         <a class="btn" href="#contact"><span>Contact</span></a>
         <!-- ✎ EDIT: drop your résumé PDF in as assets/Grace-Lee-Resume.pdf and this button appears by itself -->
         <a class="btn" href="assets/Grace-Lee-Resume.pdf" data-if-exists hidden download><span>Résumé</span></a>
@@ -102,8 +102,8 @@
         <div class="map-host" data-scene="map" id="mapHost">
           <!-- pins are positioned by js/scenes/map.js (PINS); order matches the chapters -->
           <a class="pin" href="#about" data-pin="about" style="--x:0;--y:0"><span class="pin-label"><b>1</b> About <em>Bronze Bird Terrace</em></span></a>
-          <a class="pin" href="#research" data-pin="research" style="--x:0;--y:0"><span class="pin-label"><b>2</b> Research <em>River Mists</em></span></a>
-          <a class="pin" href="#technical" data-pin="technical" style="--x:0;--y:0"><span class="pin-label"><b>3</b> Technical &amp; Projects <em>Hulao Pass</em></span></a>
+          <a class="pin" href="#technical" data-pin="technical" style="--x:0;--y:0"><span class="pin-label"><b>2</b> Technical &amp; Projects <em>Hulao Pass</em></span></a>
+          <a class="pin" href="#research" data-pin="research" style="--x:0;--y:0"><span class="pin-label"><b>3</b> Research <em>River Mists</em></span></a>
           <a class="pin" href="#leadership" data-pin="leadership" style="--x:0;--y:0"><span class="pin-label"><b>4</b> Leadership <em>Longzhong</em></span></a>
           <a class="pin" href="#honors" data-pin="honors" style="--x:0;--y:0"><span class="pin-label"><b>5</b> Honors <em>Wuzhang Plains</em></span></a>
           <a class="pin" href="#contact" data-pin="contact" style="--x:0;--y:0"><span class="pin-label"><b>6</b> Contact <em>Red Cliffs</em></span></a>
@@ -113,8 +113,8 @@
     </div>
     <ol class="routes reveal" aria-label="Destinations">
       <li><a href="#about" data-pin="about"><b>1</b><span>About</span><em>Bronze Bird Terrace</em></a></li>
-      <li><a href="#research" data-pin="research"><b>2</b><span>Research</span><em>River Mists</em></a></li>
-      <li><a href="#technical" data-pin="technical"><b>3</b><span>Technical &amp; Projects</span><em>Hulao Pass</em></a></li>
+      <li><a href="#technical" data-pin="technical"><b>2</b><span>Technical &amp; Projects</span><em>Hulao Pass</em></a></li>
+      <li><a href="#research" data-pin="research"><b>3</b><span>Research</span><em>River Mists</em></a></li>
       <li><a href="#leadership" data-pin="leadership"><b>4</b><span>Leadership</span><em>Longzhong</em></a></li>
       <li><a href="#honors" data-pin="honors"><b>5</b><span>Honors</span><em>Wuzhang Plains</em></a></li>
       <li><a href="#contact" data-pin="contact"><b>6</b><span>Contact</span><em>Red Cliffs</em></a></li>
@@ -182,54 +182,7 @@
     </div>
   </section>
 
-  <!-- ───────────────────────── II · RESEARCH ───────────────────────── -->
-  <section class="chapter" id="research" aria-labelledby="research-title" style="--accent:#9cc0d0;--bg:#0e141b;--panel:#16202a;--panel-2:#1e2a36;--edge:#2c3e50">
-    <div class="scene" data-scene="fog">
-      <div class="plaque reveal">
-        <span data-glyph="草船借箭" data-size="14" data-color="#2b2230" data-gs="2"></span>
-        <span class="plaque-text"><b>Straw Boats in the Fog</b> · the Long River</span>
-      </div>
-    </div>
-    <div class="chapter-body">
-      <header class="chapter-head">
-        <div class="chapter-head-main">
-          <p class="chapter-no" aria-hidden="true">Chapter 2</p>
-          <h2 id="research-title" class="reveal">Research Experience</h2>
-          <p class="lede reveal">Bioinformatics research with Professor Chu’s lab, National Jewish Health.</p>
-        </div>
-      </header>
-
-      <!-- one slip per role: the role, its paper, and what I did -->
-      <ol class="slips">
-        <li class="slip reveal">
-          <a href="https://link.springer.com/article/10.1186/s13104-025-07255-7" target="_blank" rel="noopener">
-            <time datetime="2024">2024–25</time>
-            <span class="slip-role">First author / research lead</span>
-            <span class="slip-title">Comprehensive single-cell RNA-sequencing study of Tollip deficiency effect in IL-13-stimulated human airway epithelial cells</span>
-            <span class="slip-cite"><b>Lee, G.Y.</b>, Schaunaman, N., et al. (2025) · <i>BMC Research Notes</i> 18(1)</span>
-            <ul class="slip-points">
-              <li>Published in <i>BMC Research Notes</i>; wrote manuscript, managed peer review; work supported NIH R01 applications.</li>
-              <li>Led a computational single-cell study on TOLLIP, a key asthma gene involved in lung inflammation; conducted data analysis, identified impacted pathways and potential therapeutic targets, and synthesized insights from 50+ papers.</li>
-            </ul>
-          </a>
-        </li>
-        <li class="slip reveal">
-          <a href="https://journals.sagepub.com/doi/full/10.1177/17534259231181029" target="_blank" rel="noopener">
-            <time datetime="2023">2023–24</time>
-            <span class="slip-role">Second author</span>
-            <span class="slip-title">Single-cell RNA-sequencing of human precision-cut lung slices: a novel approach to study the effect of vaping and viral infection on lung health</span>
-            <span class="slip-cite">Crue, T., <b>Lee, G.Y.</b>, et al. (2023) · <i>Innate Immunity</i> 29(5), 61–70</span>
-            <ul class="slip-points">
-              <li>Published in <i>Innate Immunity</i>; cited 20×; selected by editors as a Top 5 Article of 2023 for innovation and impact.</li>
-              <li>Conducted full single-cell RNA-seq analysis, including cell-type annotation, data integration, differential gene expression, and pathway analysis, to uncover how vaping impacts influenza immunity across cell types.</li>
-            </ul>
-          </a>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- ───────────────────────── III · TECHNICAL EXPERIENCE & PROJECTS ───────────────────────── -->
+  <!-- ───────────────────────── II · TECHNICAL EXPERIENCE & PROJECTS ───────────────────────── -->
   <section class="chapter" id="technical" aria-labelledby="technical-title" style="--accent:#e8924a;--bg:#170f0b;--panel:#231812;--panel-2:#2e2018;--edge:#4a3322">
     <div class="scene" data-scene="hulao">
       <div class="plaque reveal">
@@ -240,7 +193,7 @@
     <div class="chapter-body">
       <header class="chapter-head">
         <div class="chapter-head-main">
-          <p class="chapter-no" aria-hidden="true">Chapter 3</p>
+          <p class="chapter-no" aria-hidden="true">Chapter 2</p>
           <h2 id="technical-title" class="reveal">Technical Experience &amp; Select Projects</h2>
           
         </div>
@@ -325,6 +278,53 @@
           <li><span class="icon" data-icon="seal"></span><b>Languages</b><em>English, Spanish, Mandarin Chinese (native); French (B2)</em></li>
         </ul>
       </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── III · RESEARCH ───────────────────────── -->
+  <section class="chapter" id="research" aria-labelledby="research-title" style="--accent:#9cc0d0;--bg:#0e141b;--panel:#16202a;--panel-2:#1e2a36;--edge:#2c3e50">
+    <div class="scene" data-scene="fog">
+      <div class="plaque reveal">
+        <span data-glyph="草船借箭" data-size="14" data-color="#2b2230" data-gs="2"></span>
+        <span class="plaque-text"><b>Straw Boats in the Fog</b> · the Long River</span>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <header class="chapter-head">
+        <div class="chapter-head-main">
+          <p class="chapter-no" aria-hidden="true">Chapter 3</p>
+          <h2 id="research-title" class="reveal">Research Experience</h2>
+          <p class="lede reveal">Bioinformatics research with Professor Chu’s lab, National Jewish Health.</p>
+        </div>
+      </header>
+
+      <!-- one slip per role: the role, its paper, and what I did -->
+      <ol class="slips">
+        <li class="slip reveal">
+          <a href="https://link.springer.com/article/10.1186/s13104-025-07255-7" target="_blank" rel="noopener">
+            <time datetime="2024">2024–25</time>
+            <span class="slip-role">First author / research lead</span>
+            <span class="slip-title">Comprehensive single-cell RNA-sequencing study of Tollip deficiency effect in IL-13-stimulated human airway epithelial cells</span>
+            <span class="slip-cite"><b>Lee, G.Y.</b>, Schaunaman, N., et al. (2025) · <i>BMC Research Notes</i> 18(1)</span>
+            <ul class="slip-points">
+              <li>Published in <i>BMC Research Notes</i>; wrote manuscript, managed peer review; work supported NIH R01 applications.</li>
+              <li>Led a computational single-cell study on TOLLIP, a key asthma gene involved in lung inflammation; conducted data analysis, identified impacted pathways and potential therapeutic targets, and synthesized insights from 50+ papers.</li>
+            </ul>
+          </a>
+        </li>
+        <li class="slip reveal">
+          <a href="https://journals.sagepub.com/doi/full/10.1177/17534259231181029" target="_blank" rel="noopener">
+            <time datetime="2023">2023–24</time>
+            <span class="slip-role">Second author</span>
+            <span class="slip-title">Single-cell RNA-sequencing of human precision-cut lung slices: a novel approach to study the effect of vaping and viral infection on lung health</span>
+            <span class="slip-cite">Crue, T., <b>Lee, G.Y.</b>, et al. (2023) · <i>Innate Immunity</i> 29(5), 61–70</span>
+            <ul class="slip-points">
+              <li>Published in <i>Innate Immunity</i>; cited 20×; selected by editors as a Top 5 Article of 2023 for innovation and impact.</li>
+              <li>Conducted full single-cell RNA-seq analysis, including cell-type annotation, data integration, differential gene expression, and pathway analysis, to uncover how vaping impacts influenza immunity across cell types.</li>
+            </ul>
+          </a>
+        </li>
+      </ol>
     </div>
   </section>
 

@@ -28,8 +28,8 @@ are always the main label (nav, map buttons, headings) and place names are small
 | Hero | name, one line, four headline facts | the Yangtze gorge at dawn |
 | Sections (map) | a button per section; the place name is the small label | hand-coloured map |
 | I · About | background, Education (Stanford, coursework, independent study, certificates) | Bronze Bird Terrace |
-| II · Research Experience | Professor Chu's lab: one bamboo slip per role with its paper | straw boats in the fog |
-| III · Technical Experience & Select Projects | SingulOmics (both roles), Digital Twin, GradTree, Tidegate (GitHub READMEs), Skills | Hulao Pass |
+| II · Technical Experience & Select Projects | SingulOmics (both roles), Digital Twin, GradTree, Tidegate (GitHub READMEs), Skills | Hulao Pass |
+| III · Research Experience | Professor Chu's lab: one bamboo slip per role with its paper | straw boats in the fog |
 | IV · Leadership & Activities | miRcore (all three roles), ASES, STEM Video Creation, Eastlake | Longzhong in the snow |
 | V · Honors & Awards | the résumé's first three honors, the rest in order, scholar programs & scholarships | Wuzhang Plains |
 | Press | every press piece, linked (a small section, no painting) | none |

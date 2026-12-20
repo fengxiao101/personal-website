@@ -26,8 +26,8 @@
   // keyed by chapter id, in chapter order (the order sets the I–VI tags)
   const PINS = {
     about: [0.56, 0.2], //       Bronze Bird Terrace, Ye
-    research: [0.48, 0.545], //  the river mists by Cao Cao's camp, opposite Red Cliffs (novel ch. 46)
     technical: [0.485, 0.315], // Hulao Pass
+    research: [0.48, 0.545], //  the river mists by Cao Cao's camp, opposite Red Cliffs (novel ch. 46)
     leadership: [0.39, 0.5], //  Longzhong, by Xiangyang on the Han
     honors: [0.27, 0.37], //     Wuzhang Plains
     contact: [0.45, 0.6], //     Red Cliffs, south bank, upstream of the Han mouth (Xiakou)
