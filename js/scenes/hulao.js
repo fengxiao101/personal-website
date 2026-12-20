@@ -312,16 +312,12 @@
   };
   // horse: [body, sunlit back, legs, mane/tail]
   const HEROES = [
-    // Liu Bei: imperial-yellow robe, scholar's cap, twin swords, pale horse
-    { horse: ['#efe4d0', '#fffaf0', '#b4a094', '#6a5a5a'], robe: '#ecbc34', robeD: '#a8741c', skin: '#f2caa0', hat: '#2a1e26', topknot: 1, saddle: '#3a6aa0', saddleD: '#24466a', wpn: 'swords' },
-    // Guan Yu: green robe and cap, red face, long black beard, Green Dragon glaive, chestnut horse
-    { horse: ['#a4542e', '#d0844c', '#6a3424', '#2a1418'], robe: '#3ea452', robeD: '#22683a', skin: '#d8402a', hat: '#2a7a42', beard: 'long', beardC: '#1a1218', saddle: '#2a7a42', saddleD: '#1a4a2a', wpn: 'glaive' },
-    // Zhang Fei: black armour, bristling beard, serpent spear, black horse
-    { horse: ['#3e3442', '#7e6e7a', '#241c28', '#140e14'], robe: '#3a3440', robeD: '#1e1a24', skin: '#c8885e', hat: '#1e1a24', beard: 'bristle', beardC: '#140e14', saddle: '#7a2a24', saddleD: '#4a1a1a', wpn: 'serpent' },
+    { horse: ['#efe4d0', '#fffaf0', '#a89488', '#6a5a5a'], robe: '#e8b830', robeD: '#9a6a1c', skin: '#f2caa0', hat: '#2a1e26', wpn: 'swords' }, // Liu Bei
+    { horse: ['#9a4e2e', '#c87a4a', '#5a2c22', '#2a1418'], robe: '#3e9e52', robeD: '#22663a', skin: '#d8402a', hat: '#2a7040', beard: '#1a1218', wpn: 'glaive' }, // Guan Yu
+    { horse: ['#2e2430', '#6a5a66', '#1a141c', '#140e14'], robe: '#2a2430', robeD: '#141018', skin: '#c0805a', hat: '#141018', beard: '#141018', wpn: 'serpent' }, // Zhang Fei
   ];
-  // Lü Bu: Red Hare, gold helm with pheasant plumes, dark lacquered armour, red cape, halberd
-  const LUBU = { horse: ['#e0442a', '#ff8a52', '#8a2420', '#4a1014'], robe: '#4a3040', robeD: '#2a1a24', belt: '#f0c060', skin: '#f2caa0', hat: '#f0c060', wpn: 'halberd', cape: '#c42a24', plumes: 1, saddle: '#f0c060', saddleD: '#a87830' };
-  const XILIANG = { horse: ['#5a3a34', '#8a5e4a', '#2e1c1e', '#1e1216'], robe: '#3a2a34', robeD: '#1e161c', skin: '#d8a882', hat: '#5a2a2a', wpn: 'spear', pennon: 1, saddle: '#2a1e26', saddleD: '#1a1218' };
+  const LUBU = { horse: ['#e0442a', '#ff8a52', '#8a2420', '#4a1014'], robe: '#3a2632', robeD: '#f0c060', skin: '#f2caa0', hat: '#f0c060', wpn: 'halberd', cape: '#c42a24', plumes: 1 };
+  const XILIANG = { horse: ['#5a3a34', '#8a5e4a', '#2e1c1e', '#1e1216'], robe: '#3a2a34', robeD: '#1e161c', skin: '#d8a882', hat: '#5a2a2a', wpn: 'spear', pennon: '#2a1e26' };
   const RAISED = -1.2, FORWARD = 0.08;
 
   const ease = (u) => 1 - Math.pow(1 - PX.clamp(u, 0, 1), 1.7);
@@ -339,27 +335,26 @@
   /** Lü Bu's position at loop time c (plain coords), or null when inside the pass */
   function luPos(c, D) {
     const G = D.gate;
-    if (c < 0.08 || c > 5.95) return null;
-    const duel = (cc) => [D.x - 4 + Math.sin(cc * 2.6) * 4, D.y + Math.sin(cc * 1.9) * 1.5];
-    const mid1 = [G[0] - 2, G[1] + (D.y - G[1]) * 0.3], mid2 = [G[0] + (D.x - G[0]) * 0.55, G[1] + (D.y - G[1]) * 0.68];
-    if (c < 1.3) return path([[0.08, G[0], G[1]], [0.45, ...mid1], [0.85, ...mid2], [1.3, ...duel(1.3)]], c);
+    if (c < 0.1 || c > 5.95) return null;
+    const duel = (cc) => [D.x - 3 + Math.sin(cc * 2.6) * 3, D.y + Math.sin(cc * 1.9) * 1.2];
+    if (c < 1.35) return path([[0.1, G[0], G[1]], [0.45, G[0] + 3, G[1] + 6], [0.9, G[0] + 18, G[1] + 11], [1.35, ...duel(1.35)]], c);
     if (c < DUEL.out) return duel(c);
-    return path([[DUEL.out, ...duel(DUEL.out)], [5.0, ...mid2], [5.5, ...mid1], [5.95, G[0], G[1]]], c);
+    return path([[DUEL.out, ...duel(DUEL.out)], [5.0, G[0] + 18, G[1] + 11], [5.5, G[0] + 3, G[1] + 6], [5.95, G[0], G[1]]], c);
   }
   /** radius of a brother's orbit round Lü Bu: they wheel in on their clash beats */
-  function orbitR(i, c, R) {
+  function orbitR(i, c) {
     let k = 0;
     for (const [T, b] of DUEL.clashes) if (b === i) k = Math.max(k, bump(c, T, 0.16));
     k = Math.max(k, bump(c, DUEL.climax, 0.2));
-    return R - (R - 11) * k;
+    return 18 - 13 * k;
   }
   const PHI = [0.4, 2.5, 4.6];
   function broPos(i, c, D) {
-    const t0 = 0.15 + i * 0.08;
+    const t0 = 0.25 + i * 0.08;
     if (c < t0 || c > 9.8) return null;
     const orbit = (cc) => {
-      const L = luPos(cc, D), th = PHI[i] + 2.1 * (cc - 1.5), r = orbitR(i, cc, D.R);
-      return [L[0] + Math.cos(th) * r, L[1] + Math.sin(th) * r * 0.28];
+      const L = luPos(cc, D), th = PHI[i] + 2.3 * (cc - 1.5), r = orbitR(i, cc);
+      return [L[0] + Math.cos(th) * r, L[1] + Math.sin(th) * r * 0.3];
     };
     const S = D.start[i], H = D.halt[i];
     if (c < 1.5) return lerp2(S, orbit(1.5), ease((c - t0) / (1.5 - t0)));
@@ -370,7 +365,7 @@
   }
   /** Lü Bu's three outriders: out behind him, hold the gate's foot, back in with him */
   function guardPos(j, c, D) {
-    const G = D.gate, hold = [G[0] - 26 + j * 12, G[1] + 5 + (j === 1 ? 2 : 0)];
+    const G = D.gate, hold = [G[0] - 24 + j * 9, G[1] + 4 + (j === 1 ? 2 : 0)];
     const a = 0.3 + j * 0.12;
     if (c < a || c > 6.1 - j * 0.05) return null;
     if (c < a + 0.6) return lerp2(G, hold, ease((c - a) / 0.6));
@@ -378,119 +373,69 @@
     return lerp2(hold, G, PX.clamp((c - 5.35) / (0.7 - j * 0.05), 0, 1));
   }
 
-  /**
-   * A mounted figure drawn as flat pixel spans, hooves on (x, y), facing f (±1).
-   * At z = 1 it is ~26 px wide and ~26 px tall (Lü Bu's plumes reach ~33); z < 1
-   * shrinks it with distance (riders near the gate). Body and horse get a dark
-   * 1 px outline so they read against the busy plain; weapons stay thin.
-   */
-  const OUT = '#2a1620';
-  function cavalier(ctx, x, y, f, ph, run, R, strike, t, alpha, z) {
+  /** a mounted figure, hooves on (x, y), facing f (±1). ~14 px wide, 12–17 px tall */
+  function rider(ctx, x, y, f, ph, run, R, strike, t, alpha) {
     if (alpha <= 0) return;
-    const H = R.horse, Q = [];
-    const gal = run > 0.5;
-    const bob = gal && Math.sin(ph * 2) > 0.2 ? -1 : 0;
-    const r = (dx, dy, w, hh, c, o) => Q.push([dx, dy + bob, w, hh, c, o]);
-    const sp = (dy, a, b, c) => r(a, dy, b - a + 1, 1, c, 1);
-    // tail
-    if (gal) { const w = Math.sin(t * 13 + ph) > 0 ? 0 : 1; r(-9, -13, 2, 2, H[3], 1); r(-11, -13 + w, 2, 2, H[3], 1); r(-13, -12 + w, 2, 2, H[3], 1); r(-14, -11 + w * 2, 1, 2, H[3], 1); }
-    else { r(-9, -13, 2, 2, H[3], 1); r(-10, -11, 2, 3, H[3], 1); r(-10, -8, 1, 2, H[3], 1); }
-    // legs: far pair darker; thigh 2 px, cannon 1 px, a dark hoof
-    const legs = [[-7, 0.0, 0, 1], [3, 2.9, 1, 1], [-5, 1.1, 0, 0], [5, 4.0, 1, 0]];
-    for (const [hip, o, fore, far] of legs) {
-      const a = ph + o;
-      const s = gal ? Math.sin(a) : run > 0.05 ? Math.sin(a) * 0.5 : 0;
-      const lift = gal ? Math.max(0, Math.cos(a)) * 2 : 0;
-      const kx = hip + s * 2.2, hx = hip + s * 4 + (fore ? -1 : 1) * lift;
-      const col = far ? H[2] : H[0];
-      for (let k = 0; k < 4; k++) r(Math.round(hip + (kx - hip) * k / 3), -9 + k, 2, 1, col, 1);
-      const hy = -1 - Math.round(lift);
-      const n = hy - -5;
-      for (let k = 0; k < n; k++) r(Math.round(kx + (hx - kx) * k / Math.max(1, n)), -5 + k, 1, 1, col, 1);
-      r(Math.round(hx), hy, 2, 1, H[3], 1);
-    }
-    // barrel and chest
-    sp(-15, -6, 2, H[1]); sp(-14, -8, 5, H[1]);
-    sp(-13, -8, 6, H[0]); sp(-12, -9, 6, H[0]); sp(-11, -9, 6, H[0]); sp(-10, -8, 5, H[0]);
-    sp(-9, -6, 3, H[2]);
-    // neck, head, muzzle
-    sp(-16, 3, 6, H[0]); sp(-17, 4, 7, H[0]); sp(-18, 5, 8, H[0]); sp(-19, 6, 9, H[1]);
-    sp(-18, 8, 10, H[0]); sp(-17, 8, 11, H[0]); sp(-16, 9, 11, H[0]);
-    r(7, -20, 1, 1, H[3], 1); r(8, -18, 1, 1, OUT, 0); r(11, -16, 1, 1, H[3], 0);
-    // mane along the crest, flying at a gallop
-    r(3, -16, 1, 1, H[3], 0); r(4, -17, 1, 1, H[3], 0); r(5, -18, 1, 1, H[3], 0); r(6, -19, 1, 1, H[3], 0);
-    if (gal) { const w = Math.sin(t * 15 + ph) > 0 ? 0 : 1; r(2, -17 + w, 2, 1, H[3], 1); r(3, -19 + w, 2, 1, H[3], 1); }
-    // tack: a red saddle cloth
-    r(-4, -14, 5, 3, R.saddle || '#a8302a', 0); r(-4, -12, 5, 1, R.saddleD || '#6a1c1e', 0);
-    // the rider: cape, leg, torso, arm, head
-    if (R.cape) { const w = gal ? Math.round(Math.sin(t * 12)) : 0; r(-4, -21, 2, 6, R.cape, 1); r(-6, -19 + w, 2, 5, R.cape, 1); if (gal) r(-8, -18 + w, 2, 3, R.cape, 1); }
-    r(-1, -15, 2, 4, R.robeD, 1); r(0, -11, 2, 1, OUT, 0);
-    r(-2, -22, 4, 8, R.robe, 1); r(1, -22, 1, 8, R.robeD, 0);
-    if (R.belt) r(-2, -17, 4, 1, R.belt, 0);
-    r(2, -20, 2, 2, R.robe, 1); r(3, -18, 2, 1, R.skin, 0);
-    r(-1, -26, 3, 3, R.skin, 1); r(1, -25, 1, 1, OUT, 0);
-    r(-1, -27, 3, 2, R.hat, 1);
-    if (R.topknot) r(0, -29, 1, 2, R.hat, 1);
-    if (R.beard === 'long') { r(0, -24, 3, 1, R.beardC, 0); r(0, -23, 2, 3, R.beardC, 0); r(1, -20, 1, 2, R.beardC, 0); }
-    if (R.beard === 'bristle') { r(0, -24, 3, 2, R.beardC, 0); r(2, -22, 1, 1, R.beardC, 0); r(-1, -24, 1, 1, R.beardC, 0); }
-    if (R.plumes) r(-1, -28, 3, 1, '#ffe08a', 1);
-
-    // draw: outline, then fills, then the thin bits (plumes, weapons)
-    const Z = (v) => Math.round(v * z);
-    const box = (dx, dy, w, hh) => {
-      const x0 = Z(dx), x1 = Math.max(x0 + 1, Z(dx + w)), y0 = Z(dy), y1 = Math.max(y0 + 1, Z(dy + hh));
-      return [f > 0 ? x + x0 : x - x1 + 1, y + y0, x1 - x0, y1 - y0];
-    };
-    ctx.globalAlpha = alpha * 0.4; ctx.fillStyle = '#3a1c34';
-    ctx.fillRect(x - Z(10), y, Z(20) + 1, 1); ctx.fillRect(x - Z(7), y + 1, Z(14) + 1, 1);
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = OUT;
-    for (const q of Q) if (q[5]) { const b = box(q[0], q[1], q[2], q[3]); ctx.fillRect(b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2); }
-    for (const q of Q) { const b = box(q[0], q[1], q[2], q[3]); ctx.fillStyle = q[4]; ctx.fillRect(b[0], b[1], b[2], b[3]); }
-    const dot = (dx, dy, c) => { ctx.fillStyle = c; ctx.fillRect(f > 0 ? x + Z(dx) : x - Z(dx), y + Z(dy + bob), 1, 1); };
+    const bob = run > 0.5 && Math.sin(ph * 2) > 0.2 ? -1 : 0;
+    const fr = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(f > 0 ? x + dx : x - dx - w + 1, y + dy + bob, w, h); };
+    const H = R.horse;
+    ctx.fillStyle = 'rgba(58,28,52,0.4)'; ctx.fillRect(x - 5, y, 11, 1);
+    // four legs swinging through the gallop
+    for (const [hx, o] of [[-3, 0], [-2, 1.1], [3, 2.9], [4, 4.1]]) {
+      const sw = run > 0.5 ? Math.sin(ph + o) * 2.2 : run > 0.05 ? Math.sin(ph + o) * 1.2 : 0;
+      fr(hx, -3, 1, 1, H[2]); fr(hx + Math.round(sw * 0.5), -2, 1, 1, H[2]); fr(hx + Math.round(sw), -1, 1, 1, H[2]);
+    }
+    // barrel, neck, head
+    fr(-4, -6, 8, 1, H[1]);
+    fr(-4, -5, 9, 1, H[0]);
+    fr(-3, -4, 7, 1, H[0]); fr(-3, -4, 2, 1, H[2]);
+    fr(4, -8, 2, 3, H[0]); fr(4, -8, 1, 2, H[3]);
+    fr(5, -9, 2, 1, H[1]); fr(6, -8, 2, 1, H[0]); fr(5, -10, 1, 1, H[3]);
+    // tail: streams out at a gallop
+    if (run > 0.5) { const w = Math.sin(t * 14 + ph) > 0 ? 0 : 1; fr(-5, -6, 1, 1, H[3]); fr(-6, -6 + w, 1, 1, H[3]); fr(-7, -5 + w, 1, 1, H[3]); }
+    else { fr(-5, -6, 1, 1, H[3]); fr(-5, -5, 1, 1, H[3]); fr(-6, -4, 1, 1, H[3]); }
+    // the rider
+    if (R.cape) { const w = run > 0.5 ? Math.round(Math.sin(t * 12)) : 0; fr(-2, -9, 1, 2, R.cape); fr(-3, -8 + w, 1, 2, R.cape); if (run > 0.5) fr(-4, -8 + w, 1, 1, R.cape); }
+    fr(-1, -9, 2, 3, R.robe); fr(0, -5, 1, 1, R.robeD);
+    if (R.plumes) fr(-1, -9, 2, 1, R.robeD);
+    fr(-1, -10, 2, 1, R.skin); fr(-1, -11, 2, 1, R.hat);
+    if (R.beard) { fr(1, -9, 1, 2, R.beard); }
     if (R.plumes) {
-      // twin pheasant-tail plumes (雉翎), barred cream and rust, arcing back over the shoulders
-      const sw = Math.sin(t * 5) * 0.8 + (gal ? 1.5 : 0);
-      for (const [x0, len, curl] of [[0, 13, 0.11], [1, 15, 0.09]]) {
-        let px = x0, py = -28;
-        for (let k = 0; k < len; k += 0.5) {
-          const a = -1.7 - k * curl - sw * 0.02 * k;
-          px += Math.cos(a) * 0.5 - 0.06 * sw; py += Math.sin(a) * 0.5 * (1 - k * 0.03);
-          dot(px, py, (k >> 1) % 2 ? '#b8683a' : '#fff4d8');
-        }
-      }
+      // twin pheasant-tail plumes (雉翎), barred cream and rust, streaming back
+      const sw = Math.round(Math.sin(t * 5) * 0.6 + (run > 0.5 ? 1 : 0));
+      const A = [[0, -12], [0, -13], [-1, -14], [-2, -15], [-3, -15 + sw], [-4, -14 + sw], [-5, -13 + sw]];
+      const B = [[1, -12], [1, -13], [1, -14], [0, -15], [-1, -16], [-2, -17 + sw], [-3, -17 + sw], [-4, -16 + sw]];
+      [A, B].forEach((pts) => pts.forEach(([px, py], k) => fr(px, py, 1, 1, k % 2 ? '#c07848' : '#fff4d8')));
     }
     // weapon: raised and swaying, or swung forward on a strike
     const ang = RAISED + (FORWARD - RAISED) * strike + Math.sin(t * 5 + ph) * 0.12 * (1 - strike);
-    const ux = Math.cos(ang), uy = Math.sin(ang), hot = strike > 0.55;
-    const hx = 4, hy = -18;
-    const at = (k, side = 0) => [hx + ux * k - uy * side, hy + uy * k + ux * side];
-    const shaft = (len, c) => { for (let k = -3; k <= len; k++) { const p = at(k); dot(p[0], p[1], c); } };
-    const blade = (k0, k1, side, c) => {
-      for (let k = k0; k <= k1; k++) { const p = at(k, side); dot(p[0], p[1] + 1 / z, OUT); }
-      for (let k = k0; k <= k1; k++) { const p = at(k, side); dot(p[0], p[1], hot ? '#ffffff' : c); }
+    const ux = Math.cos(ang), uy = Math.sin(ang);
+    const hot = strike > 0.55;
+    const line = (x0, y0, len, shaft, blade, bl) => {
+      for (let k = 0; k <= len; k++) fr(Math.round(x0 + ux * k), Math.round(y0 + uy * k), 1, 1, k > len - bl ? (hot ? '#ffffff' : blade) : shaft);
     };
     if (R.wpn === 'swords') {
-      blade(0, 1, 0, '#e0a040'); blade(2, 9, 0, '#f4f8ff');
-      const a2 = ang - 0.8, vx = Math.cos(a2), vy = Math.sin(a2);
-      for (let k = 0; k <= 8; k++) dot(-2 + vx * k * 0.7, -18 + vy * k, k < 2 ? '#e0a040' : hot ? '#ffffff' : '#f4f8ff');
+      line(1, -8, 4, '#c89a3a', '#f4f8ff', 3);
+      const a2 = ang - 0.9, vx = Math.cos(a2), vy = Math.sin(a2);
+      for (let k = 0; k <= 3; k++) fr(Math.round(-1 + vx * k * -0.6), Math.round(-8 + vy * k), 1, 1, k > 1 ? (hot ? '#ffffff' : '#f4f8ff') : '#c89a3a');
     } else if (R.wpn === 'glaive') {
-      // Green Dragon Crescent Blade: a long shaft ending in a broad curved blade
-      shaft(16, '#3a2a1e'); blade(15, 22, 0, '#e4f2ec'); blade(15, 21, -1, '#c8e4dc'); blade(17, 20, -2, '#c8e4dc');
-      blade(14, 14, 1, '#3e9e52'); blade(13, 13, 1, '#d23a2a'); blade(13, 13, 2, '#d23a2a');
+      line(1, -7, 12, '#3a2a1e', '#e4f2ec', 4);
+      const ex = Math.round(1 + ux * 10 - uy * 1), ey = Math.round(-7 + uy * 10 + ux * 1);
+      fr(ex, ey, 1, 1, hot ? '#ffffff' : '#c8e4dc');
+      fr(Math.round(1 + ux * 7), Math.round(-7 + uy * 7) + 1, 1, 1, '#d23a2a');
     } else if (R.wpn === 'serpent') {
-      // serpent spear: a wavy blade
-      shaft(16, '#2a1a1e');
-      for (let k = 17; k <= 23; k++) blade(k, k, k % 3 === 0 ? 1 : k % 3 === 1 ? 0 : -1, '#dce8f2');
-      blade(15, 15, 1, '#d23a2a'); blade(15, 15, -1, '#d23a2a');
+      line(1, -7, 12, '#2a1a1e', '#dce8f2', 3);
+      fr(Math.round(1 + ux * 11 - uy), Math.round(-7 + uy * 11 + ux), 1, 1, hot ? '#ffffff' : '#dce8f2');
     } else if (R.wpn === 'halberd') {
-      // sky-piercer halberd: spear point plus a crescent side blade
-      shaft(18, '#2a1a1e'); blade(19, 23, 0, '#fffbe8');
-      blade(17, 19, 1, '#fff0c8'); blade(16, 20, 2, '#fff0c8'); blade(17, 19, 3, '#f0d8a0');
-      blade(14, 14, -1, '#d23a2a'); blade(13, 13, -1, '#d23a2a');
+      line(1, -7, 13, '#2a1a1e', '#fffbe8', 2);
+      const k = 10;
+      fr(Math.round(1 + ux * k - uy * 1.5), Math.round(-7 + uy * k + ux * 1.5), 1, 1, hot ? '#ffffff' : '#fff0c8');
+      fr(Math.round(1 + ux * (k + 1) - uy * 1.5), Math.round(-7 + uy * (k + 1) + ux * 1.5), 1, 1, hot ? '#ffffff' : '#fff0c8');
+      fr(Math.round(1 + ux * 8), Math.round(-7 + uy * 8) + 1, 1, 1, '#d23a2a');
     } else {
-      shaft(15, '#2a1a1e'); blade(16, 18, 0, '#fff0c8');
-      if (R.pennon) { blade(13, 15, -1, '#d23a2a'); blade(13, 14, -2, '#d23a2a'); }
+      line(1, -7, 9, '#2a1a1e', '#fff0c8', 1);
+      if (R.pennon) { const px = Math.round(1 + ux * 7), py = Math.round(-7 + uy * 7); fr(px - 1, py, 2, 1, '#d23a2a'); fr(px - 2, py + 1, 1, 1, '#d23a2a'); }
     }
     ctx.globalAlpha = 1;
   }
@@ -513,14 +458,6 @@
     ctx.fillRect(x - l2, y, l2 * 2 + 1, 1); ctx.fillRect(x, y - l2, 1, l2 * 2 + 1);
     ctx.fillRect(x - 1, y - 1, 3, 3);
   }
-  /** two weapons crossing: a bright X with gold tips */
-  function cross(ctx, x, y, L) {
-    x = Math.round(x); y = Math.round(y);
-    for (let k = -L; k <= L; k++) {
-      ctx.fillStyle = Math.abs(k) > L - 2 ? '#ffc850' : '#ffffff';
-      ctx.fillRect(x + k, y + k, 1, 1); ctx.fillRect(x + k, y - k, 1, 1);
-    }
-  }
   /** a tiny standing soldier (3 px wide, 5 tall) with a spear; `up` lifts it in a cheer */
   function footman(ctx, x, y, up, body, tunic) {
     ctx.fillStyle = body; ctx.fillRect(x, y - 4, 1, 4); ctx.fillRect(x - 1, y - 3, 1, 1);
@@ -530,7 +467,7 @@
   }
 
   PX.define('hulao', {
-    prewarm: 3.68,
+    prewarm: 3.62,
     pixelH: 200,
     minW: 190,
     seed: 184,
@@ -822,29 +759,26 @@
       st.hawk = { cx: tall ? gx : gx + 30, cy: tall ? cliffTop + 18 : Y(-122), rx: tall ? 40 : 54, ry: 9 };
 
       /* ---------- 三英戰呂布: the cast ---------- */
-      // the duel is staged low on the plain, near the viewer, so the riders can be drawn large
-      const narrow = w < 300;
-      const dX = pad + Math.round(w / 2) + (narrow ? 12 : -6), dY = gy + Math.round((h - gy) * (narrow ? 0.55 : 0.68));
-      const dep = (k) => Math.round(gy + (dY - gy) * k);
+      const fp = (dx, dy) => [X(dx), Math.round(fyy(dy))];
       st.duel = {
-        x: dX, y: dY, R: narrow ? 20 : 30,
+        x: X(Math.max(40, Math.min(56, w - (gx - pad) - 40))), y: Math.round(fyy(14)),
         gate: [X(0), gy],
         drum: [X(0), h2.top + 2],
-        start: [[dX + (narrow ? 62 : 118), dY + 3], [dX + (narrow ? 76 : 136), dY - 6], [dX + (narrow ? 90 : 154), dY + 7]],
-        halt: [[dX - 4, dep(0.74)], [dX + 22, dep(0.84)], [dX + 44, dep(0.7)]],
+        start: [fp(100, 36), fp(118, 41), fp(136, 34)],
+        halt: [fp(24, 12), fp(34, 16), fp(43, 11)],
       };
       st.wTop = wTop;
       // Dong Zhuo's men on the parapet (archers when Lü Bu falls back), and two war drums
       st.guards = [-64, -40, -34, 33, 39, 63].map((d) => X(d));
       st.drums = [X(-27), X(27)];
       st.arrows = [];
-      st.guards.forEach((ax, k) => st.arrows.push({ ax, ay: wTop - 5, T: 4.72 + k * 0.07, to: [dX - 10 + ((k * 11) % 56), dep(0.5 + ((k * 3) % 5) * 0.03)] }));
-      st.arrows.push({ ax: X(-52), ay: wTop - 16, T: 4.8, to: [dX + 8, dep(0.56)] }, { ax: X(52), ay: wTop - 16, T: 4.86, to: [dX + 30, dep(0.52)] });
+      st.guards.forEach((ax, k) => st.arrows.push({ ax, ay: wTop - 5, T: 4.72 + k * 0.07, to: fp(9 + ((k * 5) % 13), 6 + ((k * 3) % 6)) }));
+      st.arrows.push({ ax: X(-52), ay: wTop - 16, T: 4.8, to: fp(17, 9) }, { ax: X(52), ay: wTop - 16, T: 4.86, to: fp(21, 5) });
       // the coalition line drawn up before its camp to watch
       st.line = [];
       for (let r = 0; r < 2; r++) for (let d = -104 + r * 3, k = 0; d <= -40; d += 7, k++) st.line.push({ x: X(d), y: Math.round(fyy(13 + r * 4)), k: k + r * 5, flag: r === 0 && k % 4 === 1 });
-      st.fx = new PX.Particles(110);
-      st.sparks = new PX.Particles(260);
+      st.fx = new PX.Particles(240);
+      st.sparks = new PX.Particles(140);
       st.pc = -1;
     },
 
@@ -852,14 +786,14 @@
       const { ctx, w, h, st } = s;
       const pad = st.pad, gy = st.gy;
       const sc = s.scroll || 0;
-      const par = () => -pad;
+      const par = (q) => Math.round(-pad - s.mx * pad * q);
 
       // the duel's clock (loop time since arrival, -1 while waiting) and the climax shake
       const D = st.duel;
       const c = s.lt < 0 ? -1 : s.lt % DUEL.P;
       let pc = st.pc; if (c < pc) pc = -1; st.pc = c;
       const hit = (T) => c >= 0 && pc < T && c >= T;
-      const sk = c - DUEL.climax, shake = sk >= 0 && sk < 0.3 ? (Math.floor(sk * 36) % 2 ? 1 : -1) * (sk < 0.14 ? 2 : 1) : 0;
+      const shake = c >= DUEL.climax && c < DUEL.climax + 0.28 ? (Math.floor(c * 36) % 2 ? 1 : -1) : 0;
       if (shake) ctx.setTransform(1, 0, 0, 1, shake, 0);
 
       ctx.drawImage(st.sky, par(0.05), 0);
@@ -968,8 +902,6 @@
         const f = (d - R.cum[seg]) / Math.max(0.001, R.cum[seg + 1] - R.cum[seg]);
         const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
         if (y < gy + 1) continue;
-        // the column gives the duel a wide berth while it is fought
-        if (c > 0.9 && c < 6.4 && Math.abs(x - D.x) < D.R + 18 && Math.abs(y - D.y) < 16) continue;
         const near = y > gy + 34;
         const bh = near ? 4 : 3;
         const step = Math.floor(t * 5 + i) & 1;
@@ -1031,79 +963,79 @@
 
       /* ---- 三英戰呂布 ---- */
       const fx = st.fx, sparks = st.sparks;
-      // riders shrink toward the gate: full size on the near plain, about half at the pass
-      const zAt = (y) => PX.clamp(0.5 + 0.5 * (y - gy) / Math.max(1, D.y - 8 - gy), 0.5, 1);
       const puff = (x, y, n, sp, up) => {
         for (let k = 0; k < n; k++) {
           const a = Math.random() * Math.PI * 2, v = sp * (0.4 + Math.random() * 0.6);
-          fx.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.3 - up * Math.random(), life: 1 + Math.random() * 0.9, max: 1.9, g: 4 + Math.random() * 3 });
+          fx.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.3 - up * Math.random(), life: 1 + Math.random() * 0.9, max: 1.9, g: 3 + Math.random() * 2 });
         }
       };
       const burst = (x, y, n, sp) => {
         for (let k = 0; k < n; k++) {
           const a = Math.random() * Math.PI * 2, v = sp * (0.35 + Math.random() * 0.65);
-          sparks.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.4, life: 0.3 + Math.random() * 0.4, max: 0.7, c: (Math.random() * 4) | 0 });
+          sparks.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.35, life: 0.25 + Math.random() * 0.35, max: 0.6, c: (Math.random() * 4) | 0 });
         }
       };
       const clashAt = (T, b) => {
         const Lp = luPos(T, D), Bp = broPos(b, T, D);
-        return [(Lp[0] + Bp[0]) / 2, Math.min(Lp[1], Bp[1]) - 21];
+        return [(Lp[0] + Bp[0]) / 2, Math.min(Lp[1], Bp[1]) - 10];
       };
       if (c >= 0) {
-        for (const [T, b] of DUEL.clashes) if (hit(T)) { const p = clashAt(T, b); burst(p[0], p[1], 28, 80); puff(p[0], p[1] + 21, 5, 22, 3); }
+        for (const [T, b] of DUEL.clashes) if (hit(T)) { const p = clashAt(T, b); burst(p[0], p[1], 16, 46); }
         if (hit(DUEL.climax)) {
           const Lp = luPos(DUEL.climax, D);
-          for (let b = 0; b < 3; b++) { const p = clashAt(DUEL.climax, b); burst(p[0], p[1], 18, 90); }
-          burst(Lp[0], Lp[1] - 22, 44, 120);
-          puff(Lp[0], Lp[1], 16, 60, 4);
+          for (let b = 0; b < 3; b++) { const p = clashAt(DUEL.climax, b); burst(p[0], p[1], 12, 50); }
+          burst(Lp[0], Lp[1] - 11, 30, 70);
+          puff(Lp[0], Lp[1], 14, 46, 4);
         }
-        for (let i = 0; i < 3; i++) if (hit(0.15 + i * 0.08)) puff(D.start[i][0], D.start[i][1], 7, 18, 4);
+        for (let i = 0; i < 3; i++) if (hit(0.25 + i * 0.08)) puff(D.start[i][0], D.start[i][1], 6, 14, 4);
         for (const a of st.arrows) if (hit(a.T + 0.6)) puff(a.to[0], a.to[1], 3, 8, 3);
       }
       // ground shockwaves under each clash; a double ring at the climax
       if (c >= 0) {
         for (const [T] of DUEL.clashes) {
           const age = c - T;
-          if (age < 0 || age > 0.5) continue;
-          const Lp = luPos(T, D), u = age / 0.5, r = 8 + u * 22;
-          ring(ctx, Lp[0] + mo, Lp[1] + my, r, r * 0.26, `rgba(255,236,190,${((1 - u) * 0.85).toFixed(3)})`);
+          if (age < 0 || age > 0.45) continue;
+          const Lp = luPos(T, D), u = age / 0.45, r = 5 + u * 14;
+          ring(ctx, Lp[0] + mo, Lp[1] + my, r, r * 0.28, `rgba(255,236,190,${((1 - u) * 0.8).toFixed(3)})`);
         }
         const Lp = luPos(DUEL.climax, D);
-        for (const [d0, dur, R0] of [[0, 0.75, 80], [0.14, 0.85, 52]]) {
+        for (const [d0, dur, R0] of [[0, 0.7, 46], [0.14, 0.8, 30]]) {
           const age = c - DUEL.climax - d0;
           if (age < 0 || age > dur) continue;
-          const u = age / dur, r = 10 + u * R0;
-          ring(ctx, Lp[0] + mo, Lp[1] + my, r, r * 0.26, `rgba(255,240,200,${((1 - u) * 0.95).toFixed(3)})`);
+          const u = age / dur, r = 6 + u * R0;
+          ring(ctx, Lp[0] + mo, Lp[1] + my, r, r * 0.3, `rgba(255,240,200,${((1 - u) * 0.9).toFixed(3)})`);
         }
       }
       // dust thrown up by the horses
       fx.step(dt, (q, d) => { q.vx *= 1 - d * 1.8; q.vy *= 1 - d * 1.5; q.vy -= d * 1.5; });
-      // two passes with a shared colour each (no per-particle style strings)
-      ctx.fillStyle = '#b88470';
-      for (const q of fx.p) { ctx.globalAlpha = Math.min(1, q.life * 1.6) * 0.45; PX.disc(ctx, q.x + mo + 1, q.y + my + 1, 1 + (1 - q.life / q.max) * q.g); }
-      ctx.fillStyle = '#fae4b8';
-      for (const q of fx.p) { ctx.globalAlpha = Math.min(1, q.life * 1.6) * 0.6; PX.disc(ctx, q.x + mo - 0.5, q.y + my - 0.5, Math.max(1, (1 - q.life / q.max) * q.g)); }
-      ctx.globalAlpha = 1;
+      for (const q of fx.p) {
+        const age = 1 - q.life / q.max, r = 1 + age * q.g, a = Math.min(1, q.life * 1.6) * 0.62;
+        const x = q.x + mo, y = q.y + my;
+        ctx.fillStyle = `rgba(184,132,112,${(a * 0.75).toFixed(3)})`;
+        PX.disc(ctx, x + 1, y + 1, r);
+        ctx.fillStyle = `rgba(250,228,184,${a.toFixed(3)})`;
+        PX.disc(ctx, x - 0.5, y - 0.5, Math.max(1, r - 1));
+      }
       // the cast, drawn back to front
       const ents = [];
       const faces = st.face || (st.face = {});
+      const vel = (fn, cc) => { const a = fn(cc), b = fn(cc - 0.05); return a && b ? (a[0] - b[0]) / 0.05 : 0; };
+      const spd = (fn, cc) => { const a = fn(cc), b = fn(cc - 0.05); return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.05 : 0; };
       const add = (id, fn, R, opts) => {
         const p = c >= 0 ? fn(c) : null;
         if (!p) return;
-        const q = fn(c - 0.05) || p;
-        const vx = (p[0] - q[0]) / 0.05, z = zAt(p[1]);
-        const run = Math.min(opts.maxRun || 1, PX.clamp(Math.hypot(p[0] - q[0], p[1] - q[1]) / 0.05 / (40 * z), 0, 1));
+        const vx = vel(fn, c), sp = spd(fn, c), run = Math.min(opts.maxRun || 1, PX.clamp(sp / 26, 0, 1));
         let f = Math.abs(vx) > 3 ? Math.sign(vx) : faces[id] || -1;
         if (opts.faceTo != null) f = opts.faceTo;
         faces[id] = f;
-        if (run > 0.35 && Math.random() < dt * run * 22 * z) fx.add({ x: p[0] - f * 8 * z + Math.random() * 4 - 2, y: p[1] - 1, vx: -f * (4 + Math.random() * 8) * run, vy: -1 - Math.random() * 4, life: 0.7 + Math.random() * 0.7, max: 1.4, g: (3.5 + Math.random() * 3) * z });
-        ents.push({ y: p[1], draw: () => cavalier(ctx, Math.round(p[0] + mo), Math.round(p[1] + my), f, c * (run > 0.5 ? 15 : 8) + opts.ph, run, R, opts.strike || 0, t, opts.alpha == null ? 1 : opts.alpha, z) });
+        if (run > 0.35 && Math.random() < dt * run * 34) fx.add({ x: p[0] - f * 4 + Math.random() * 2 - 1, y: p[1] - 1, vx: -f * (3 + Math.random() * 6) * run, vy: -1 - Math.random() * 3, life: 0.8 + Math.random() * 0.8, max: 1.6, g: 2.5 + Math.random() * 1.5 });
+        ents.push({ y: p[1], draw: () => rider(ctx, Math.round(p[0] + mo), Math.round(p[1] + my), f, c * (run > 0.5 ? 15 : 8) + opts.ph, run, R, opts.strike || 0, t, opts.alpha == null ? 1 : opts.alpha) });
       };
       if (c >= 0) {
         const Lp = luPos(c, D);
         // Lü Bu wheels to meet whoever is closest
         let lf = null, ls = 0;
-        if (Lp && c > 1.3 && c < DUEL.out) {
+        if (Lp && c > 1.35 && c < DUEL.out) {
           let best = 1e9;
           for (let b = 0; b < 3; b++) { const p = broPos(b, c, D); if (p && Math.abs(p[0] - Lp[0]) > 1 && Math.hypot(p[0] - Lp[0], p[1] - Lp[1]) < best) { best = Math.hypot(p[0] - Lp[0], p[1] - Lp[1]); lf = Math.sign(p[0] - Lp[0]); } }
           for (const [T] of DUEL.clashes) ls = Math.max(ls, bump(c, T, 0.09));
@@ -1116,7 +1048,7 @@
           for (const [T, b] of DUEL.clashes) if (b === i) stk = Math.max(stk, bump(c, T, 0.09));
           if (Lp && c > 1.5 && c < DUEL.out && stk > 0.05) { const p = broPos(i, c, D); if (p) to = Math.sign(Lp[0] - p[0]) || 1; }
           if (c >= 5.2 && c < 6.6) { to = -1; stk = i === 2 ? Math.max(0, Math.sin(c * 9)) * 0.6 : 0; }
-          const t0 = 0.15 + i * 0.08;
+          const t0 = 0.25 + i * 0.08;
           const al = PX.clamp((c - t0) / 0.15, 0, 1) * PX.clamp((9.8 - c) / 0.3, 0, 1);
           add('b' + i, (cc) => broPos(i, cc, D), HEROES[i], { ph: 6 + i * 1.7, faceTo: to, strike: stk, alpha: al, maxRun: c > 6.6 ? 0.3 : 1 });
         }
@@ -1152,42 +1084,39 @@
           ctx.fillStyle = '#e8e0d0'; ctx.fillRect(x - 2, y - 3, 1, 1);
         }
       }
-      // sparks (2 px streaks) and weapon flashes
-      sparks.step(dt, (q, d) => { q.vy += d * 170; q.vx *= 1 - d * 2; });
+      // sparks and weapon flashes
+      sparks.step(dt, (q, d) => { q.vy += d * 150; q.vx *= 1 - d * 2; });
       const SC = ['#ffffff', '#fff2a0', '#ffc040', '#ff7a30'];
       for (const q of sparks.p) {
         const x = Math.round(q.x) + mo, y = Math.round(q.y) + my;
-        ctx.fillStyle = '#ff8a30';
-        ctx.fillRect(Math.round(q.x - q.vx * 0.025) + mo, Math.round(q.y - q.vy * 0.025) + my, 1, 1);
+        ctx.fillStyle = '#ff8a30'; ctx.fillRect(Math.round(q.x - q.vx * 0.02) + mo, Math.round(q.y - q.vy * 0.02) + my, 1, 1);
         ctx.fillStyle = SC[q.life < 0.12 ? 3 : q.c]; ctx.fillRect(x, y, 1, 1);
-        if (q.life > 0.3) ctx.fillRect(Math.round(q.x - q.vx * 0.012) + mo, Math.round(q.y - q.vy * 0.012) + my, 1, 1);
       }
       if (c >= 0) {
         for (const [T, b] of DUEL.clashes) {
           const age = c - T;
-          if (age < 0 || age > 0.16) continue;
+          if (age < 0 || age > 0.13) continue;
           const p = clashAt(T, b);
-          cross(ctx, p[0] + mo, p[1] + my, age < 0.08 ? 7 : 4);
-          star(ctx, p[0] + mo, p[1] + my, age < 0.06 ? 7 : 3);
+          star(ctx, p[0] + mo, p[1] + my, age < 0.05 ? 4 : 2);
         }
         const age = c - DUEL.climax;
-        if (age >= 0 && age < 0.3) {
-          const Lp = luPos(DUEL.climax, D), cx = Lp[0] + mo, cy = Lp[1] + my - 22;
-          if (age < 0.12) PX.glow(ctx, cx, cy, 18, '#fff0c0', 0.75);
+        if (age >= 0 && age < 0.24) {
+          const Lp = luPos(DUEL.climax, D);
+          if (age < 0.1) PX.glow(ctx, Lp[0] + mo, Lp[1] + my - 10, 10, '#fff0c0', 0.7);
           // speed lines bursting out of the strike
-          const r0 = 8 + age * 70, r1 = r0 + 10 + age * 40;
-          ctx.fillStyle = `rgba(255,244,210,${(1 - age / 0.3).toFixed(3)})`;
-          for (let k = 0; k < 12; k++) {
-            const a = k / 12 * Math.PI * 2 + 0.26, ca = Math.cos(a), sa = Math.sin(a) * 0.6;
-            for (let r = r0; r < r1; r += 1) ctx.fillRect(Math.round(cx + ca * r), Math.round(cy + sa * r), 1, 1);
+          const r0 = 5 + age * 40, r1 = r0 + 6 + age * 30;
+          ctx.fillStyle = `rgba(255,244,210,${(1 - age / 0.24).toFixed(3)})`;
+          for (let k = 0; k < 10; k++) {
+            const a = k / 10 * Math.PI * 2 + 0.3, ca = Math.cos(a), sa = Math.sin(a) * 0.6;
+            for (let r = r0; r < r1; r += 1) ctx.fillRect(Math.round(Lp[0] + mo + ca * r), Math.round(Lp[1] + my - 11 + sa * r), 1, 1);
           }
-          if (age < 0.18) for (let b = 0; b < 3; b++) { const p = clashAt(DUEL.climax, b); cross(ctx, p[0] + mo, p[1] + my, 6); }
-          star(ctx, cx, cy, age < 0.1 ? 14 : 7);
+          star(ctx, Lp[0] + mo, Lp[1] + my - 11, age < 0.08 ? 8 : 4);
+          if (age < 0.14) for (let b = 0; b < 3; b++) { const p = clashAt(DUEL.climax, b); star(ctx, p[0] + mo, p[1] + my, 3); }
         }
       }
 
       // near framing, the big war banner, and the bottom edge
-      const nx = -8, ny = Math.round(-sc * 8);
+      const nx = Math.round(-8 - s.mx * 6), ny = Math.round(-sc * 8);
       ctx.drawImage(st.near, nx, ny);
       // a tall war banner (牙旗) on the near mound: crossbar, hanging cloth rippling in the wind
       const bf = st.bigFlag;
