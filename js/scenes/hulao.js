@@ -761,7 +761,7 @@
       /* ---------- 三英戰呂布: the cast ---------- */
       const fp = (dx, dy) => [X(dx), Math.round(fyy(dy))];
       st.duel = {
-        x: X(56), y: Math.round(fyy(14)),
+        x: X(Math.max(40, Math.min(56, w - (gx - pad) - 40))), y: Math.round(fyy(14)),
         gate: [X(0), gy],
         drum: [X(0), h2.top + 2],
         start: [fp(100, 36), fp(118, 41), fp(136, 34)],
@@ -1024,7 +1024,7 @@
       const add = (id, fn, R, opts) => {
         const p = c >= 0 ? fn(c) : null;
         if (!p) return;
-        const vx = vel(fn, c), sp = spd(fn, c), run = PX.clamp(sp / 26, 0, 1);
+        const vx = vel(fn, c), sp = spd(fn, c), run = Math.min(opts.maxRun || 1, PX.clamp(sp / 26, 0, 1));
         let f = Math.abs(vx) > 3 ? Math.sign(vx) : faces[id] || -1;
         if (opts.faceTo != null) f = opts.faceTo;
         faces[id] = f;
@@ -1050,7 +1050,7 @@
           if (c >= 5.2 && c < 6.6) { to = -1; stk = i === 2 ? Math.max(0, Math.sin(c * 9)) * 0.6 : 0; }
           const t0 = 0.25 + i * 0.08;
           const al = PX.clamp((c - t0) / 0.15, 0, 1) * PX.clamp((9.8 - c) / 0.3, 0, 1);
-          add('b' + i, (cc) => broPos(i, cc, D), HEROES[i], { ph: 6 + i * 1.7, faceTo: to, strike: stk, alpha: al });
+          add('b' + i, (cc) => broPos(i, cc, D), HEROES[i], { ph: 6 + i * 1.7, faceTo: to, strike: stk, alpha: al, maxRun: c > 6.6 ? 0.3 : 1 });
         }
       }
       // the coalition line: they cheer the climax and the rout back into the pass

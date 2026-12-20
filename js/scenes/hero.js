@@ -302,7 +302,7 @@
 
   /* =================================================================== */
   PX.define('hero', {
-    prewarm: 3,
+    prewarm: 3.5, // the still frame: fleet in, sword raised, the woodcutter's cup up
     pixelH: 280,
     minW: 190,
     seed: 2027,

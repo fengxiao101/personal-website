@@ -218,8 +218,8 @@
     g.fillStyle = C.gold[2]; g.fillRect(0, 0, bw, 1); g.fillRect(bw - 1, 0, 1, bh); g.fillRect(0, bh - 1, bw, 1);
     g.fillStyle = C.red;
     for (let x = 0; x < bw; x++) g.fillRect(x, bh, 1, x % 3 === 1 ? 3 : x % 3 === 0 ? 2 : 1);
-    const gl = PX.glyph('魏', { size, color: '#fff2cc', threshold: 0.45 });
-    g.drawImage(gl, Math.round((bw - 1 - gl.width) / 2) + 1, Math.round((bh - gl.height) / 2));
+    const gl = PX.glyph('魏', { size, weight: 700, color: '#fff2cc', threshold: 0.5 });
+    g.drawImage(gl, Math.round((bw - 1 - gl.width) / 2), Math.round((bh - gl.height) / 2) + 1);
     return c;
   }
 
@@ -388,6 +388,7 @@
     pixelH: 200,
     minW: 190,
     seed: 210,
+    usesGlyphs: true, // the 魏 banners are rasterised from Noto Serif TC
     build(s) {
       const { w, h, st } = s;
       const tall = h > w * 0.9;
@@ -547,14 +548,14 @@
       st.fx = fx; st.cT1 = cT1; st.cT2 = cT2;
       st.drum = { x: fx, y: cT2 - 8 };
       // great Wei banners: bare poles at first, hoisted from the centre outward on arrival
-      const bnBig = mkBanner(13, 14, 11), bnSm = mkBanner(11, 12, 9);
+      const bnBig = mkBanner(15, 16, 12), bnSm = mkBanner(14, 15, 11);
       st.banners = [
-        { x: fx - 38, base: cT2, H: 26, cv: bnBig, d: 0.15 },
-        { x: fx + 38, base: cT2, H: 26, cv: bnBig, d: 0.15 },
+        { x: fx - 38, base: cT2, H: 27, cv: bnBig, d: 0.15 },
+        { x: fx + 38, base: cT2, H: 27, cv: bnBig, d: 0.15 },
         { x: fx - 52, base: cT1, H: 24, cv: bnSm, d: 0.4 },
         { x: fx + 52, base: cT1, H: 24, cv: bnSm, d: 0.4 },
-        { x: lx - 35, base: sT1[0], H: 22, cv: bnSm, d: 0.65 },
-        { x: rx + 35, base: sT1[1], H: 22, cv: bnSm, d: 0.65 },
+        { x: lx - 35, base: sT1[0], H: 23, cv: bnSm, d: 0.65 },
+        { x: rx + 35, base: sT1[1], H: 23, cv: bnSm, d: 0.65 },
       ].map((b, i) => Object.assign(b, { ph: i * 1.3 }));
       // halberd guards lining the central stair
       st.guards = [];
@@ -581,7 +582,7 @@
         const hh = halls[i % 3];
         const x0 = Math.round(hh.left + 2 + RF() * (hh.right - hh.left - 4)), y0 = hh.eaveY - 1;
         const a = -Math.PI / 2 + (x0 - fx) * 0.05 + (RF() - 0.5) * 0.9;
-        st.sparrows.push({ x0, y0, dx: Math.cos(a), dy: Math.sin(a), D: 10 + RF() * 14, dl: RF() * 0.3 + (i % 3) * 0.04, r: 2 + RF() * (w > 300 ? 11 : 7), a: RF() * 6.28, w: (RF() < 0.5 ? -1 : 1) * (1.2 + RF() * 1.6), ph: RF() * 4 });
+        st.sparrows.push({ x0, y0, dx: Math.cos(a), dy: Math.sin(a), D: 10 + RF() * 14, dl: RF() * 0.3 + (i % 3) * 0.04, r: 3 + RF() * (w > 300 ? 15 : 8), a: RF() * 6.28, w: (RF() < 0.5 ? -1 : 1) * (1.2 + RF() * 1.6), ph: RF() * 4 });
       }
 
       /* ---------- palace wall, que gate-towers, lawn, balustrade ---------- */
@@ -661,7 +662,7 @@
         pf.rect(ax0 + 1, ay0 + 1, 3, 3, C.red); pf.px(ax0 + 2, ay0 + 2, '#2a2234');
         pf.rect(ax0 + 4, ay0 + 1, 1, 4, '#c8b49a');
         pf.poly([[tx - 4, gy + 1], [tx + 20, gy + 1], [tx + 18, gy + 2], [tx - 2, gy + 2]], C.lawnShade);
-        st.arch_g = { tx, robeX: tx - 5, robeY: G - 5, butt: { x: ax0 + 2, y: ay0 + 2 }, lane: G + 16 };
+        st.arch_g = { tx, robeX: tx - 5, robeY: G - 5, butt: { x: ax0 + 2, y: ay0 + 2 }, lane: G + 13 };
       }
       // balustrade along the water, with a landing stair at the road
       pf.rect(0, Wy - 3, W, 3, C.stone[1]);
@@ -816,9 +817,10 @@
             // the canopy-bearer holds the yellow 華蓋 over Cao Cao
             const cy = y - 6 - 5;
             ctx.fillStyle = '#4a3a34'; ctx.fillRect(x + 3, cy + 2, 1, y - cy - 1);
-            ctx.fillStyle = '#f2c84a'; ctx.fillRect(x - 2, cy, 7, 1); ctx.fillRect(x - 1, cy - 1, 5, 1);
-            ctx.fillStyle = '#fff2b0'; ctx.fillRect(x - 1, cy - 1, 2, 1);
-            ctx.fillStyle = '#b8822c'; for (let k = -2; k <= 4; k += 2) ctx.fillRect(x + k, cy + 1, 1, 1);
+            ctx.fillStyle = '#6e4a20'; ctx.fillRect(x - 3, cy + 1, 9, 1); ctx.fillRect(x, cy - 3, 3, 1);
+            ctx.fillStyle = '#e8a83a'; ctx.fillRect(x - 3, cy, 9, 1); ctx.fillRect(x - 2, cy - 1, 7, 1); ctx.fillRect(x - 1, cy - 2, 5, 1);
+            ctx.fillStyle = '#fff0a8'; ctx.fillRect(x - 2, cy - 1, 2, 1); ctx.fillRect(x - 1, cy - 2, 1, 1);
+            ctx.fillStyle = C.red; for (let k = -3; k <= 5; k += 2) ctx.fillRect(x + k, cy + 2, 1, 1);
           }
         }
       }

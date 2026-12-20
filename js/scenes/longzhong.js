@@ -656,7 +656,7 @@
     boy: { h: '#1c1a26', s: '#f2c8a0', a: '#5a78a8', b: '#3a4e78', c: '#8eaad0', k: '#22202e' },
     groom: { h: '#9a7a4a', s: '#e0b490', a: '#7a5a48', b: '#4e3a32', c: '#a07c62', t: '#3a2a26', k: '#2a2026' },
     wood: { h: '#c8a868', s: '#e0b490', a: '#5e5878', b: '#3e3a52', p: '#8a6a4a', w: '#7a5438', d: '#4a3024', n: '#f2eae6', k: '#2a2026' },
-    dilu: { h: '#eeedf6', b: '#a6a8c8', m: '#6a6a84', e: '#c8c8dc', s: '#c8283a', l: '#c4c4da', k: '#2a2632', d: '#7a7a96' },
+    dilu: { h: '#5c3a30', b: '#3a2420', m: '#16101a', e: '#3a2420', s: '#c8283a', l: '#4a2e28', k: '#16101a', d: '#16101a' },
     hare: { h: '#b4442e', b: '#6c2418', m: '#2a1414', e: '#8a2e1e', s: '#2a5a8a', l: '#8a3020', k: '#1e1418', d: '#2a1414' },
   };
   const mirror = (rows) => { const n = Math.max(...rows.map((r) => r.length)); return rows.map((r) => r.padEnd(n, '.').split('').reverse().join('')); };
@@ -964,7 +964,7 @@
         const cum = [0];
         for (let i = 1; i < wp.length; i++) cum.push(cum[i - 1] + Math.hypot(wp[i][0] - wp[i - 1][0], wp[i][1] - wp[i - 1][1]));
         const dGate = cum[iGate], dDoor = cum[cum.length - 1];
-        const SP = 26, SP2 = 18; // walking speeds (px/s): hurrying up the track, then across the terrace
+        const SP = 26, SP2 = 24; // walking speeds (px/s): hurrying up the track, then across the terrace
         const T = { arrive: 2.3 };
         const dStart = Math.max(20, dGate - T.arrive * SP);
         // the boy servant: pops up at the gate, runs to fetch his master and slides the door open
@@ -991,7 +991,7 @@
         st.ev = {
           wp, cum, dGate, dDoor, dStart, SP, SP2, T, P, dBoy0, dBoy1, D, dX, gX, G,
           strips: [[wallL, gl + 1], [gr - 1, wallR]].filter(([a, b]) => b > a),
-          perch: { x: hut.x - Math.round(hut.rhw * 0.5), y: hut.ry - 2 }, roof: { l: hut.eL, r: hut.eR, y: hut.ry },
+          perch: { x: hut.x - Math.round(hut.rhw * 0.5), y: hut.ry + 1 }, roof: { l: hut.eL, r: hut.eR, y: hut.ry },
           horses, groom: horses.length ? { x: bL - 9, y: bY } : null,
           wood: wcR - wcL > 40 ? { l: wcL, r: wcR, y: wcY } : null,
         };
@@ -1113,8 +1113,8 @@
       const crossed = (x) => phPrev < x && ph >= x;
       const inP = (a, b) => ph >= a && ph < b;
       // a gust off the mountain greets the arrival: it whips snow off the bamboo and the roof, and strips the plum
-      const gust = ph < 0 ? 0 : ph < 0.25 ? ph / 0.25 : Math.max(0, 1 - (ph - 0.25) / 1.5);
-      const windD = lt < 0 ? 0 : (loop + PX.smooth(PX.clamp(ph / 1.75, 0, 1))) * 60;
+      const gust = ph < 0 ? 0 : ph < 0.15 ? ph / 0.15 : Math.max(0, 1 - (ph - 0.15) / 1.6);
+      const windD = lt < 0 ? 0 : (loop + PX.smooth(PX.clamp(ph / 1.75, 0, 1))) * 130;
 
       ctx.drawImage(st.sky, par(0.06), 0);
       PX.glow(ctx, st.sunX + par(0.06), st.sunY, 24, '#fff0d8', 0.2 + Math.sin(t * 0.6) * 0.05);
@@ -1431,16 +1431,18 @@
         const dump = (list, ox2, oy, n, big) => {
           for (let i = 0; i < list.length; i++) {
             const [px0, py0] = list[i];
-            if (px0 <= a || px0 > b || (i * 37) % 10 > 6) continue;
+            if (px0 <= a || px0 > b) continue;
             for (let k = 0; k < n; k++) st.puffs.add({ x: px0 + ox2 + (rnd() - 0.5) * 5, y: py0 + oy + (rnd() - 0.5) * 2, vx: -8 - rnd() * 24, vy: -3 + rnd() * 5, life: 1 + rnd() * 0.9, max: 1.9, big: k < big });
           }
         };
-        dump(st.groveClumps, gx, 0, 6, 2);
-        dump(st.fgClumps, fx, fyy, 9, 3);
+        dump(st.groveClumps, gx, 0, 8, 3);
+        dump(st.fgClumps, fx, fyy, 12, 4);
+        // ground drift: loose snow skating across the fields
+        if (gust > 0.2) for (let k = 0; k < 4; k++) if (rnd() < dt * 30 * gust) st.puffs.add({ x: rnd() * (w + 60), y: G - 4 + rnd() * (h - G - 6), vx: -70 - rnd() * 60, vy: -1 - rnd() * 2, life: 0.6 + rnd() * 0.6, max: 1.2, big: false, g: 2 });
         // spindrift torn off the cottage ridge
         if (gust > 0.35) for (let k = 0; k < 3; k++) if (rnd() < dt * 18) st.puffs.add({ x: E.roof.l + rnd() * (E.roof.r - E.roof.l) + gx, y: E.roof.y - 1 + rnd() * 3, vx: -30 - rnd() * 30, vy: -6 + rnd() * 4, life: 0.7 + rnd() * 0.5, max: 1.2, big: false });
       }
-      st.puffs.step(dt, (q) => { q.vy += 40 * dt; q.vx *= 1 - dt; });
+      st.puffs.step(dt, (q) => { q.vy += (q.g == null ? 40 : q.g) * dt; q.vx *= 1 - dt; });
       for (const q of st.puffs.p) {
         const a = Math.min(1, q.life / 0.8);
         ctx.fillStyle = `rgba(236,236,248,${a.toFixed(2)})`;
@@ -1470,8 +1472,8 @@
 
       // wind streaks: the gust, and the squall that whites out the valley between visits
       const squall = ph < 0 ? 0 : ph >= E.P - 0.7 ? Math.ceil(((ph - (E.P - 0.7)) / 0.7) * 4) / 4 : loop > 0 && ph < 0.6 ? Math.ceil((1 - ph / 0.6) * 4) / 4 : 0;
-      const sRate = gust * 110 + squall * 160;
-      for (let k = 0; k < 4; k++) if (rnd() < dt * sRate / 4) st.streaks.add({ x: w + rnd() * 40, y: rnd() * h, vx: -170 - rnd() * 110, vy: 12 + rnd() * 10, life: 1.2, max: 1.2, n: 3 + Math.floor(rnd() * 6) });
+      const sRate = gust * 280 + squall * 220;
+      for (let k = 0; k < 4; k++) if (rnd() < dt * sRate / 4) st.streaks.add({ x: w + rnd() * 40, y: rnd() * h, vx: -170 - rnd() * 110, vy: 12 + rnd() * 10, life: 1.2, max: 1.2, n: 3 + Math.floor(rnd() * 9) });
       st.streaks.step(dt, (q) => { if (q.x < -12) q.life = 0; });
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       for (const q of st.streaks.p) ctx.fillRect(Math.round(q.x), Math.round(q.y), q.n, 1);
