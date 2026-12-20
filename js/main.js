@@ -259,6 +259,31 @@
     motion.addEventListener('click', () => setPaused(!PX.paused));
   }
 
+  /* ---------- folded text (About › Background): a few lines until "Read more" ---------- */
+  $$('.fold-toggle').forEach((btn) => {
+    const fold = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!fold) return;
+    btn.hidden = false;
+    fold.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'max-height' && fold.classList.contains('open')) fold.style.maxHeight = 'none';
+    });
+    btn.addEventListener('click', () => {
+      const open = !fold.classList.contains('open');
+      fold.style.maxHeight = fold.scrollHeight + 'px';
+      if (open) {
+        fold.classList.add('open');
+      } else {
+        void fold.offsetHeight; // start the close from the full height
+        fold.classList.remove('open');
+        fold.style.maxHeight = '';
+        const panel = btn.closest('.panel');
+        if (panel && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start' });
+      }
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Show less' : 'Read more';
+    });
+  });
+
   const year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 })();

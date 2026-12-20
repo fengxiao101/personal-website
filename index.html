@@ -153,11 +153,15 @@
         <div class="about-text">
           <div class="panel reveal">
             <h3 class="panel-title">Background</h3>
+            <!-- starts folded to a few lines; the button below opens the rest -->
+            <div class="fold" id="bgFold">
             <p class="dropcap">I keep a notebook of things that annoy me, and a lot of them turn into fixes. Some are 3D-printed: a sponge holder that drains straight into the sink so it never molds, a self-watering planter that leaves no puddle for mosquitoes. Some are software: before my first quarter at Stanford, I got tired of piecing my degree plan together from a dozen bulletin pages, so I built GradTree in two weeks, and 230 students signed up.</p>
             <p>My research started the same way. While building single-cell pipelines at SingulOmics, I noticed one client, Professor Chu’s lab, had raw data it never had the hands to analyze. I offered to take it on, taught myself the immunology from 50+ papers, and it became my first-author paper in <i>BMC Research Notes</i>.</p>
             <p>What I love is the people side. As miRcore’s Education Chair (a year before I became President), I inherited seven stalled projects. I split 30 volunteers into rotating teams with peer-chosen leads, and in six months we finished a tutorial suite projected to take five years. My favorite moment wasn’t a number, though. At a cancer workshop I directed for 77 middle schools, a girl told me science had never felt like hers until that day.</p>
             <p>Lately the notebook is filling up with AI and security. I built Tidegate, a Mac app that stops programs you never opened from phoning home while you’re away. I also ran three studies on whether AI “digital twins” of real people persuade and donate like the people they copy. Spoiler: they’re great at being a person, just not their person. I want to help build AI that strengthens human connection instead of replacing it, and whose benefits reach beyond a few companies and countries.</p>
             <p>I grew up close to the Mexican border, went to school mostly in Spanish, and speak four languages. Every evening I take a walk, often with someone I’ve just met. And I’m a little obsessed with China’s Three Kingdoms (hence this site), enough that I once wrote a program to analyze the stats of hundreds of its characters.</p>
+            </div>
+            <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="bgFold" hidden>Read more</button>
           </div>
 
           <div class="panel reveal">
@@ -496,7 +500,7 @@
       <div class="finale-card">
         <p class="chapter-no" aria-hidden="true">Chapter 6</p>
         <h2 id="contact-title" class="reveal">Contact</h2>
-        <p class="lede reveal">Stanford, CA</p>
+        <p class="lede reveal">San Diego &amp; Stanford, CA</p>
         <ul class="tokens reveal">
           <li><a href="mailto:graceyl@stanford.edu"><span class="icon" data-icon="letter"></span>graceyl@stanford.edu</a></li>
           <li><a href="https://www.linkedin.com/in/grace-y-l/" target="_blank" rel="noopener"><span class="icon" data-icon="linkedin"></span>LinkedIn</a></li>
