@@ -124,15 +124,22 @@
           io.unobserve(e.target);
         }
       }),
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
+      { rootMargin: '0px 0px 12% 0px', threshold: 0.01 } // start just before it scrolls into view
     );
     reveals.forEach((el, i) => {
       // tiny stagger among siblings
       const sib = el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : 0;
-      el.style.transitionDelay = Math.min(sib, 6) * 70 + 'ms';
+      el.style.transitionDelay = Math.min(sib, 3) * 40 + 'ms';
       io.observe(el);
     });
   } else reveals.forEach((el) => el.classList.add('in'));
+  // jumping to a section (nav, map, hero buttons): show its content straight away rather than as it scrolls past
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    const target = a && a.getAttribute('href').length > 1 && document.querySelector(a.getAttribute('href'));
+    const sec = target && (target.closest('section') || target);
+    if (sec) sec.querySelectorAll('.reveal').forEach((el) => { el.style.transitionDelay = '0ms'; el.classList.add('in'); });
+  });
 
   /* ---------- hero text: shown at once (no intro curtain, so content is never held back) ---------- */
   $$('.hero .reveal').forEach((el) => el.classList.add('in'));

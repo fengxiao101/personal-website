@@ -13,8 +13,8 @@
   --edge-lo: #07060b;
   --line: rgba(232, 180, 74, 0.32);
   --cream: #f1e4c6;
-  --cream-dim: #d8c9a8;
-  --muted: #b3a9c4;
+  --cream-dim: #e4d7b9;
+  --muted: #c6bdd6;
   --gold: #e8b44a;
   --gold-lo: #a8742a;
   --cinnabar: #c8372d;
@@ -387,8 +387,8 @@ h2 {
 }
 
 /* reveal (stepped, like a sprite fading in) */
-html.js .reveal { opacity: 0; transform: translateY(18px); }
-html.js .reveal.in { opacity: 1; transform: none; transition: opacity 0.6s steps(5), transform 0.6s steps(5); }
+html.js .reveal { opacity: 0; transform: translateY(10px); }
+html.js .reveal.in { opacity: 1; transform: none; transition: opacity 0.3s steps(3), transform 0.3s steps(3); }
 @media (prefers-reduced-motion: reduce) { html.js .reveal { opacity: 1; transform: none; } }
 
 /* ---------------------------------------------------------------------
@@ -535,7 +535,7 @@ html.js .in .stats i::after { transform: scaleX(1); transition: transform 1.2s s
 .arsenal li:hover { transform: translateY(-3px); }
 .arsenal .icon { grid-row: span 2; width: 52px; height: 52px; display: grid; place-items: center; background: rgba(0,0,0,.3); box-shadow: inset 0 0 0 3px rgba(0,0,0,.35); }
 .arsenal b { font-family: var(--f-pixel); font-weight: 400; font-size: 22px; line-height: 1; }
-.arsenal em { font-size: 15px; color: var(--muted); line-height: 1.25; }
+.arsenal em { font-size: 16px; color: var(--muted); line-height: 1.3; }
 .icon canvas { width: 32px; height: 32px; }
 
 /* ---------------------------------------------------------------------
@@ -570,7 +570,7 @@ html.js .in .stats i::after { transform: scaleX(1); transition: transform 1.2s s
    III · Writings — cream bamboo slips (竹簡) bound with cord
    --------------------------------------------------------------------- */
 .slips { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-.slip a {
+.slip-card {
   position: relative;
   display: grid; grid-template-columns: 96px 1fr auto; grid-template-rows: auto auto; column-gap: 26px; row-gap: 4px;
   align-items: center;
@@ -587,7 +587,6 @@ html.js .in .stats i::after { transform: scaleX(1); transition: transform 1.2s s
     10px 12px 0 0 rgba(0, 0, 0, 0.3);
   transition: transform 0.15s steps(2), filter 0.15s steps(2);
 }
-.slip a:hover { transform: translateX(8px); filter: brightness(1.05); }
 .slip time {
   grid-row: span 2; justify-self: start;
   font-family: var(--f-pixel); font-size: 20px; line-height: 1.05; text-align: center;
@@ -703,7 +702,7 @@ html:not(.js) .curtain { display: none; }
   .about-grid { grid-template-columns: 1fr; }
   .portrait { position: static; max-width: 320px; margin: 0 auto; }
   .campaigns { grid-template-columns: 1fr; }
-  .slip a {
+  .slip-card {
     grid-template-columns: 1fr; padding: 24px 20px;
     background:
       linear-gradient(#7a5a34, #7a5a34) 0 9px / 100% 2px no-repeat,
@@ -822,7 +821,7 @@ html:not(.js) .curtain { display: none; }
 .findings li::marker { color: var(--accent); content: '◆  '; font-size: 12px; }
 
 /* publications on bamboo slips */
-.slip a { grid-template-rows: auto auto auto; }
+.slip-card { grid-template-rows: auto auto auto; }
 .slip time { grid-row: span 3; }
 .slip-kind { grid-row: 1 / span 3; }
 .slip-cite { grid-column: 2; font-size: 17px; color: #3e3024; }
@@ -931,7 +930,7 @@ h2 { font-size: clamp(44px, 5.2vw, 72px); line-height: 0.95; }
 .roles.three { grid-template-columns: repeat(3, 1fr); }
 .role h4 { margin: 0 0 10px; font-family: var(--f-body); font-weight: 600; font-size: 19px; line-height: 1.35; color: var(--cream); }
 .role h4 .when { font-size: 17px; margin-left: 6px; }
-.points { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 17px; line-height: 1.5; color: var(--cream-dim); }
+.points { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 18.5px; line-height: 1.55; color: var(--cream-dim); }
 .points li::marker { color: var(--accent); }
 .points a { color: var(--cream); text-underline-offset: 3px; }
 .orgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start; }
@@ -952,7 +951,7 @@ h2 { font-size: clamp(44px, 5.2vw, 72px); line-height: 0.95; }
 .arsenal.skills em { font-size: 16px; color: var(--cream-dim); }
 
 /* research slips: dates, role, paper, citation, what I did */
-.slip a { grid-template-columns: 110px 1fr; grid-template-rows: auto; row-gap: 6px; }
+.slip-card { grid-template-columns: 110px 1fr; grid-template-rows: auto; row-gap: 6px; }
 .slip time { grid-row: 1 / span 4; font-size: 19px; }
 .slip-role, .slip-title, .slip-cite, .slip-points { grid-column: 2; }
 .slip-role { font-family: var(--f-pixel); font-size: 20px; line-height: 1; color: #8a2420; }
@@ -964,7 +963,7 @@ h2 { font-size: clamp(44px, 5.2vw, 72px); line-height: 0.95; }
 }
 @media (max-width: 760px) {
   .roles.two, .arsenal.skills, .campaigns { grid-template-columns: 1fr; }
-  .slip a { grid-template-columns: 1fr; }
+  .slip-card { grid-template-columns: 1fr; }
   .slip time { grid-row: auto; }
   .slip-role, .slip-title, .slip-cite, .slip-points { grid-column: 1; }
   .hero-facts li { font-size: 15px; }
@@ -1061,7 +1060,7 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 
 /* research slips: the right-hand bamboo strip is narrower and the text keeps clear of it */
 @media (min-width: 761px) {
-  .slip a {
+  .slip-card {
     padding-right: 64px;
     background:
       linear-gradient(#7a5a34, #7a5a34) 0 9px / 100% 2px no-repeat,
@@ -1075,7 +1074,7 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 
 /* research slips, dark: lacquered bamboo strips (竹簡) bound by two cords,
    in the same dark palette as every other card */
-.slip a {
+.slip-card {
   color: var(--cream);
   background:
     linear-gradient(#a8804a, #a8804a) 0 10px / 100% 3px no-repeat,
@@ -1091,7 +1090,6 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
     0 -4px 0 0 var(--edge), 0 4px 0 0 color-mix(in srgb, var(--panel), #000 75%), -4px 0 0 0 var(--edge), 4px 0 0 0 color-mix(in srgb, var(--panel), #000 75%),
     10px 12px 0 0 rgba(0, 0, 0, 0.35);
 }
-.slip a:hover { filter: brightness(1.15); }
 .slip-title { color: #f6ead0; }
 .slip-role { color: var(--accent); }
 .slip-cite { color: var(--cream-dim); }
@@ -1133,3 +1131,13 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 }
 /* the finale's contact card fills the bottom of the painting, so its plaque sits in the top-left corner instead */
 .finale .plaque { bottom: auto; top: calc(var(--nav-h) + 14px); }
+
+/* the hero's Projects button lands on the project cards, clear of the nav */
+#projects { scroll-margin-top: calc(var(--nav-h) + 24px); }
+/* research slips: bullets as large and bright as the rest of the page's body copy */
+.slip-points { font-size: 18.5px; color: #e0d6bf; }
+/* research slips: the paper is a plain text link, like the other links on the page */
+.slip-links { grid-column: 2; margin: 10px 0 0; font-size: 17px; }
+.slip-links a { color: var(--cream); text-underline-offset: 3px; }
+.slip-links a:hover { color: var(--accent); }
+@media (max-width: 760px) { .slip-links { grid-column: 1; } }

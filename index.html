@@ -79,13 +79,13 @@
       <h1 class="hero-name reveal">Grace Lee</h1>
       <p class="hero-tag reveal"><span>I build for labs, students, and my kitchen sink.</span></p>
       <ul class="hero-facts reveal" aria-label="Highlights">
-        <li><b>First author</b>, single-cell RNA-seq study in <i>BMC Research Notes</i>; second author on a Top 5 Article of 2023 (<i>Innate Immunity</i>)</li>
-        <li><b>Bioinformatics Developer</b>, SingulOmics: pipelines generating ~$300K in annual service revenue</li>
-        <li><b>President</b>, miRcore, the world’s largest student-led computational biology nonprofit (150 chapters)</li>
-        <li><b>Two-time finalist</b> (2024, 2025), Breakthrough Junior Challenge: top 16 of 2,500 competitors from 100+ countries</li>
+        <li><b>Bioinformatics Developer</b>, SingulOmics: built pipelines supporting ~$300K in annual service revenue and a platform managing 1,000+ client projects.</li>
+        <li><b>First author</b> of a single-cell RNA-seq study in <i>BMC Research Notes</i>; second author of an <i>Innate Immunity</i> Top 5 Article of 2023.</li>
+        <li><b>AI Projects</b>: Created AI digital twins of 72 real people and designed a persuasion round-robin in which they attempted to convince one another to donate.</li>
+        <li><b>President</b>, miRcore: elected to lead the world’s largest student-led computational biology nonprofit (150 chapters worldwide).</li>
       </ul>
       <div class="hero-actions reveal">
-        <a class="btn btn-primary" href="#technical"><span>Projects</span></a>
+        <a class="btn btn-primary" href="#projects"><span>Projects</span></a>
         <a class="btn" href="#research"><span>Research</span></a>
         <a class="btn" href="#contact"><span>Contact</span></a>
         <!-- ✎ EDIT: drop your résumé PDF in as assets/Grace-Lee-Resume.pdf and this button appears by itself -->
@@ -108,7 +108,7 @@
       <div class="map-paper">
         <div class="map-host" data-scene="map" id="mapHost">
           <!-- pins are positioned by js/scenes/map.js (PINS); order matches the chapters -->
-          <a class="pin" href="#about" data-pin="about" style="--x:0;--y:0"><span class="pin-label"><b>1</b> About <em>River Mists</em></span></a>
+          <a class="pin" href="#about" data-pin="about" style="--x:0;--y:0"><span class="pin-label"><b>1</b> About <em>Straw Boats</em></span></a>
           <a class="pin" href="#technical" data-pin="technical" style="--x:0;--y:0"><span class="pin-label"><b>2</b> Technical &amp; Projects <em>Hulao Pass</em></span></a>
           <a class="pin" href="#research" data-pin="research" style="--x:0;--y:0"><span class="pin-label"><b>3</b> Research <em>Wuzhang Plains</em></span></a>
           <a class="pin" href="#leadership" data-pin="leadership" style="--x:0;--y:0"><span class="pin-label"><b>4</b> Leadership <em>Bronze Bird Terrace</em></span></a>
@@ -119,7 +119,7 @@
       <div class="scroll-roller right" aria-hidden="true"></div>
     </div>
     <ol class="routes reveal" aria-label="Destinations">
-      <li><a href="#about" data-pin="about"><b>1</b><span>About</span><em>River Mists</em></a></li>
+      <li><a href="#about" data-pin="about"><b>1</b><span>About</span><em>Straw Boats</em></a></li>
       <li><a href="#technical" data-pin="technical"><b>2</b><span>Technical &amp; Projects</span><em>Hulao Pass</em></a></li>
       <li><a href="#research" data-pin="research"><b>3</b><span>Research</span><em>Wuzhang Plains</em></a></li>
       <li><a href="#leadership" data-pin="leadership"><b>4</b><span>Leadership</span><em>Bronze Bird Terrace</em></a></li>
@@ -234,7 +234,7 @@
 
       <h3 class="subhead reveal">Select projects</h3>
       <!-- one <article class="campaign"> per project; data-emblem picks the banner (see js/icons.js EMBLEMS) -->
-      <div class="campaigns">
+      <div class="campaigns" id="projects">
         <article class="campaign featured reveal" data-emblem="twin">
           <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
           <div class="campaign-body">
@@ -262,7 +262,7 @@
               <li>Enabled degree plan comparison and tracking of graduation requirements, prerequisites, and transfer credits.</li>
             </ul>
             <ul class="tags"><li>React</li><li>AI agents</li><li>Full stack</li></ul>
-            <p class="links"><a href="https://www.gradtree.app" target="_blank" rel="noopener">gradtree.app</a> · <a href="https://github.com/fengxiao101/grad-tree#readme" target="_blank" rel="noopener">README on GitHub</a></p>
+            <p class="links"><a href="https://www.gradtree.app" target="_blank" rel="noopener">gradtree.app</a></p>
           </div>
         </article>
 
@@ -312,28 +312,28 @@
       <!-- one slip per role: the role, its paper, and what I did -->
       <ol class="slips">
         <li class="slip reveal">
-          <a href="https://link.springer.com/article/10.1186/s13104-025-07255-7" target="_blank" rel="noopener">
+          <div class="slip-card">
             <time datetime="2024">2024–25</time>
             <span class="slip-role">First author / research lead</span>
             <span class="slip-title">Comprehensive single-cell RNA-sequencing study of Tollip deficiency effect in IL-13-stimulated human airway epithelial cells</span>
-            <span class="slip-cite"><b>Lee, G.Y.</b>, Schaunaman, N., et al. (2025) · <i>BMC Research Notes</i> 18(1)</span>
             <ul class="slip-points">
               <li>Published in <i>BMC Research Notes</i>; wrote manuscript, managed peer review; work supported NIH R01 applications.</li>
               <li>Led a computational single-cell study on TOLLIP, a key asthma gene involved in lung inflammation; conducted data analysis, identified impacted pathways and potential therapeutic targets, and synthesized insights from 50+ papers.</li>
             </ul>
-          </a>
+            <p class="links slip-links"><a href="https://link.springer.com/article/10.1186/s13104-025-07255-7" target="_blank" rel="noopener">Paper</a></p>
+          </div>
         </li>
         <li class="slip reveal">
-          <a href="https://journals.sagepub.com/doi/full/10.1177/17534259231181029" target="_blank" rel="noopener">
+          <div class="slip-card">
             <time datetime="2023">2023–24</time>
             <span class="slip-role">Second author</span>
             <span class="slip-title">Single-cell RNA-sequencing of human precision-cut lung slices: a novel approach to study the effect of vaping and viral infection on lung health</span>
-            <span class="slip-cite">Crue, T., <b>Lee, G.Y.</b>, et al. (2023) · <i>Innate Immunity</i> 29(5), 61–70</span>
             <ul class="slip-points">
               <li>Published in <i>Innate Immunity</i>; cited 20×; selected by editors as a Top 5 Article of 2023 for innovation and impact.</li>
               <li>Conducted full single-cell RNA-seq analysis, including cell-type annotation, data integration, differential gene expression, and pathway analysis, to uncover how vaping impacts influenza immunity across cell types.</li>
             </ul>
-          </a>
+            <p class="links slip-links"><a href="https://journals.sagepub.com/doi/full/10.1177/17534259231181029" target="_blank" rel="noopener">Paper</a></p>
+          </div>
         </li>
       </ol>
     </div>
