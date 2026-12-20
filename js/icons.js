@@ -112,6 +112,8 @@
     tiger: ['虎', '#a8432f'], moon: ['月', '#3f5f86'], cloud: ['月', '#3f5f86'], crane: ['月', '#3f5f86'], fire: ['火', '#b8432f'], dragon: ['龍', '#2f6b5a'], phoenix: ['鳳', '#c0782a'],
     tortoise: ['玄', '#5a4a7a'], horse: ['馬', '#7a4e2a'], mountain: ['山', '#4f6a34'], wave: ['水', '#24707a'],
     star: ['星', '#34386e'], gate: ['門', '#7a2a3a'],
+    // project emblems: twin 雙 (digital twins), tree 木 (GradTree), cell 胞 (single-cell omics), teach 教 (tutorials)
+    twin: ['雙', '#3f5f86'], tree: ['木', '#4f6a34'], cell: ['胞', '#a8432f'], teach: ['教', '#c0782a'],
   };
   const banners = [];
   let bannerIndex = 0;

@@ -1,6 +1,6 @@
-# Chronicle of the Three Kingdoms: a personal site
+# Grace Yihua Lee: Chronicle of the Three Kingdoms
 
-A single-page personal website set in the landscapes of *Romance of the Three Kingdoms*.
+Grace Yihua Lee's personal website, a single page set in the landscapes of *Romance of the Three Kingdoms*.
 Every image is **procedural pixel art painted in code**: no image files, no build step, no framework.
 
 ```
@@ -9,45 +9,47 @@ css/style.css         ← design tokens at the top (:root), then components
 js/px.js              ← the pixel runtime (scenes, canvases, particles, glyphs, flags, birds…)
 js/art.js             ← the ART KIT / art bible: crisp shape painter, sky bands, clouds, karst ranges, Han halls,
                         towers, walls, pines, blossoms (every scene is composed from these)
-js/scenes/*.js        ← one file per painted scene (hero, map, terrace, hulao, fog, wuzhang, redcliffs, sunset)
+js/scenes/*.js        ← one file per painted scene (hero, map, terrace, hulao, fog, longzhong, wuzhang, redcliffs)
+                        flood, emptyfort and sunset are kept but not loaded by the page
 js/icons.js           ← pixel icons, war-banner emblems, portrait placeholder
 js/sound.js           ← synthesised guqin ambience (off by default)
-js/main.js            ← nav, reveals, intro curtain, mounting scenes
+js/main.js            ← nav, reveals, intro curtain, mounting scenes, handscroll unroll, journey rail
 tools/shot.mjs        ← dev-only: headless-Chrome screenshots (not needed to host)
 ```
 
 ## The journey (top to bottom)
 
-| Section | Scene | Moment |
+| Section | Content | Scene |
 |---|---|---|
-| Hero | 滾滾長江 the Yangtze gorge at dawn | karst peaks, a cliff fortress, a wall on the ridge, geese, a junk sailing upriver |
-| Realm | 天下三分 hand-coloured map | Wei / Shu / Wu, rivers that flow, coastal ripples, a pin for each chapter |
-| I · Origins | 銅雀臺 Bronze Bird Terrace, Ye, AD 210 | three terraces joined by flying galleries, que gate towers, willows, swallows |
-| II · Campaigns | 虎牢關 Hulao Pass | loess defile, a flat-topped Han gate, banners, a column marching up the road |
-| III · Writings | 草船借箭 straw boats in the fog | volleys of arrows arc out of the mist and stick in the straw |
-| IV · Chronicle | 五丈原 Wuzhang Plains, AD 234 | autumn night, Milky Way, the ring of life-lamps, the great red star falls |
-| V · Send Word | 赤壁 Red Cliffs, AD 208 | a timed moment: the chained fleet waits in the dark, the south-east wind arises (gusts, every banner flips), fire ships ignite and the blaze leaps ship to ship ("Doom fire" heat simulation) |
-| Interlude | 隆中 Longzhong in the snow | a thatched hermitage under snow-capped shan-shui peaks, a red plum, cranes |
-| Interlude | 水淹七軍 Flooding of the Seven Armies | Fancheng half-drowned in a storm, breaking crests, lightning, war boats |
-| Interlude | 空城計 The Empty Fort | the gates thrown open at golden hour, a lone qin on the wall, an army halted in dust |
-| Epilogue | 青山依舊在，幾度夕陽紅 | green hills under a red setting sun, geese going home |
+| Hero | name, tagline, highlights | 滾滾長江 the Yangtze gorge at dawn |
+| The Map | the six chapters as places; click one to travel there | 天下三分 hand-coloured map of Wei / Shu / Wu |
+| I · Origins | bio, "Now" (studies), Arsenal (skills) | 銅雀臺 Bronze Bird Terrace, Ye |
+| II · Campaigns | projects (one featured card) | 虎牢關 Hulao Pass |
+| III · Borrowed Arrows | publications on bamboo slips, talks & teaching | 草船借箭 straw boats in the fog |
+| IV · Chronicle | experience & leadership timeline | 隆中 Longzhong in the snow (the "three visits") |
+| V · Stars | featured honors, more honors, scholarships, press | 五丈原 Wuzhang Plains: the great red star falls |
+| VI · Send Word | contact links | 赤壁 Red Cliffs: the wind turns and the fleet burns |
+
+Chapter paintings are short banners (about 46% of the screen), so content stays the majority of the page.
 
 ## Editing content
 
-Open `index.html` and search for `✎ EDIT`. Everything you'll want to change is marked.
+Content is plain HTML in `index.html`. Spots that still need something from you are marked `✎ EDIT`
+(portrait, résumé PDF, GitHub, Tidegate and tutorial links).
 
-- **Name / tagline:** hero section, nav brand, footer, `<title>`, meta description.
 - **Portrait:** inside `.portrait-frame`, replace the placeholder `<div … data-scene="portrait">` with
-  `<img src="assets/portrait.png" alt="Your Name">`. A pixelated portrait suits the style; any image works.
-- **Attributes:** rename each `<span>` and set `style="--v:NN"` (0–100) plus the number in `<b>`.
+  `<img src="assets/portrait.jpg" alt="Grace Yihua Lee">`. A pixelated portrait suits the style; any image works.
+- **Highlights:** the `.hero-facts` chips under the tagline.
+- **Now:** the `<dl class="now">` in Origins (update each quarter).
 - **Arsenal (skills):** each `<li>` has `data-icon` with one of `brush sword fan scroll compass abacus lute tea seal lantern horse`.
 - **Campaigns (projects):** copy an `<article class="campaign">`. `data-emblem` picks the banner:
-  `tiger 虎, moon 月, fire 火, dragon 龍, phoenix 鳳, tortoise 玄, horse 馬, mountain 山, wave 水, star 星, gate 門`.
-  The whole card is clickable via its "View campaign" link. Banners alternate between three silhouettes
+  `twin 雙, tree 木, cell 胞, teach 教, gate 門, tiger 虎, moon 月, fire 火, dragon 龍, phoenix 鳳, tortoise 玄, horse 馬, mountain 山, wave 水, star 星`.
+  Add `featured` to the class to span two columns. A card with a `.campaign-link` becomes clickable as a whole. Banners alternate between three silhouettes
   (toothed, swallowtail, pennant); force one with `data-shape="toothed|swallow|pennant"`.
-- **Writings:** one `<li class="slip">` per post (they render as bamboo slips with a seal-stamp date).
-- **Chronicle:** one `<li>` per milestone in `.timeline`, newest first.
-- **Send Word:** the `.tokens` links (email, GitHub…).
+- **Publications:** one `<li class="slip">` per paper (bamboo slip with a seal-stamp year, citation, role).
+- **Chronicle:** one `<li>` per role in `.timeline`, newest first.
+- **Stars:** `.feats` for the three headline honors, `.list.stars` for the rest, `.scholarships`, and the `.press` outlets.
+- **Send Word:** the `.tokens` links (email, LinkedIn; GitHub and résumé are commented out until they exist).
 
 To add a new banner emblem, add a line to `EMBLEMS` in `js/icons.js`: `name: ['字', '#hexcolour']`.
 
@@ -65,11 +67,16 @@ To host it, upload the folder to any static host (GitHub Pages, Netlify, Cloudfl
 
 ## Interface
 
-- **Chapter title cards:** the first time a chapter's painting scrolls into view, a paper scroll unrolls over it
-  with the chapter number, title and place (built automatically from the section's heading and plaque).
-- **Progress rail:** seals down the right edge (desktop) mark every chapter and interlude; click to jump.
-- **Map travel:** choosing a place on the map inks a route across it before the page journeys there.
-- **Interludes:** full-bleed paintings between chapters with letterbox bars; they carry no content to edit.
+Moving through the site is ordinary scrolling; the art responds to it.
+
+- **Handscroll unroll:** each chapter painting opens from the centre like a Chinese handscroll as you scroll to it,
+  with wooden rollers riding the edges. It is scrubbed by scroll position, so scrolling back up rolls it closed.
+- **Journey rail:** seals down the right edge (desktop) mark each stop; a boat sails down the cord as you read,
+  showing how far through the current chapter you are. Click a seal to jump.
+- **Map travel:** choosing a place on the map inks a route from where you last went, then the page travels there.
+  A gold marker remembers the last place you visited.
+- **Timed moments on arrival:** scenes only run while on screen, so the red star falls at Wuzhang and the wind
+  turns at Red Cliffs as you reach them.
 - **Cursor:** a pixel brush on mouse/trackpad devices.
 
 ## Design notes

@@ -23,14 +23,17 @@
     han: [[0.3, 0.42], [0.36, 0.44], [0.42, 0.47], [0.46, 0.52], [0.5, 0.575]],
   };
   // chapter pins (fractions of the map)
+  // keyed by chapter id, in chapter order (the order sets the I–VI tags)
   const PINS = {
-    terrace: [0.56, 0.2],
-    hulao: [0.485, 0.315],
-    fog: [0.72, 0.47],
-    wuzhang: [0.27, 0.37],
-    redcliffs: [0.46, 0.6],
+    about: [0.56, 0.2], //       Bronze Bird Terrace, Ye
+    projects: [0.485, 0.315], // Hulao Pass
+    research: [0.72, 0.47], //   the river mists below Jiankang
+    experience: [0.39, 0.5], //  Longzhong, by Xiangyang on the Han
+    honors: [0.27, 0.37], //     Wuzhang Plains
+    contact: [0.52, 0.62], //    Red Cliffs on the Yangtze
   };
   const capitals = [[0.52, 0.38], [0.18, 0.55], [0.745, 0.515], [0.455, 0.335]];
+  let here = null; // the chapter the traveller last went to
 
   const bn = PX.noise1(42);
   function region(fx, fy) {
@@ -324,7 +327,7 @@
 
       // ---- roman numeral tags for the pins (tiny 3x5 pixel glyphs)
       const G = { I: ['#', '#', '#', '#', '#'], V: ['#...#', '#...#', '.#.#.', '.#.#.', '..#..'] };
-      st.tags = ['I', 'II', 'III', 'IV', 'V'].map((num) => {
+      st.tags = ['I', 'II', 'III', 'IV', 'V', 'VI'].map((num) => {
         const mk = (bg, fg, edge) => {
           const glyphs = num.split('').map((ch) => G[ch]);
           const tw = glyphs.reduce((a, g) => a + g[0].length, 0) + glyphs.length - 1;
@@ -347,11 +350,12 @@
       st.boats = [{ f: rivers.yangtze, t: 0.35, v: 0.006 }, { f: rivers.yangtze, t: 0.75, v: -0.004 }];
 
       // ---- travel routes: an inked path drawn from the last place visited
+      // (where the traveller stands lives outside st, so it survives a rebuild on resize)
       st.route = null;
-      st.lastPin = null;
       PX.mapTravel = (key) => {
-        const from = st.lastPin ? PINS[st.lastPin] : capitals[3];
-        st.route = { from, to: key, t: 0 };
+        const from = here && PINS[here] ? PINS[here] : capitals[3];
+        s.st.route = { from, to: key, t: 0 };
+        here = key;
       };
 
       // ---- position HTML pins and wire hover
@@ -420,6 +424,13 @@
         const tag = st.tags[idx];
         ctx.drawImage(hov ? tag.hot : tag.cv, x - Math.floor(tag.cv.width / 2), y + 2);
       });
+      // the traveller: a little gold seal bobbing over the last place visited
+      if (here && PINS[here] && !st.route) {
+        const x = Math.round(PINS[here][0] * W), y = Math.round(PINS[here][1] * H) - 16 - (Math.floor(t * 3) % 2);
+        ctx.fillStyle = C.ink; ctx.fillRect(x - 2, y - 2, 5, 5); ctx.fillRect(x, y + 3, 1, 2);
+        ctx.fillStyle = C.gold; ctx.fillRect(x - 1, y - 1, 3, 3);
+        ctx.fillStyle = '#fff1c0'; ctx.fillRect(x - 1, y - 1, 1, 1);
+      }
       // an inked route being drawn toward the chosen place
       if (st.route) {
         const r = st.route;
@@ -441,7 +452,7 @@
           const ring = Math.round(2 + ((r.t - 0.85) * 12) % 6);
           ctx.fillStyle = C.seal;
           ringPx(ctx, Math.round(x1), Math.round(y1), ring);
-          if (r.t > 2.4) { st.lastPin = r.to; st.route = null; }
+          if (r.t > 2.4) st.route = null;
         }
       }
       // drifting clouds + shadows

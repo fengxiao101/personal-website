@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Your Name — Chronicle of the Three Kingdoms</title>
-  <meta name="claude:search" content="A personal website themed on Romance of the Three Kingdoms, painted entirely in animated pixel art. Visitors scroll through a dawn Yangtze gorge, an illustrated map of Wei, Shu and Wu, and chapters set at the Bronze Bird Terrace, Hulao Pass, straw boats in fog, the Wuzhang Plains and the burning of Red Cliffs, each holding sections for an about page, projects, writing, a timeline and contact links. It looks like a retro video game crossed with Chinese landscape painting." />
-  <meta name="description" content="Personal website of Your Name — projects, writing, and a chronicle, painted in pixels across the landscapes of the Three Kingdoms." />
+  <title>Grace Yihua Lee — AI, computational biology &amp; teaching</title>
+  <meta name="claude:search" content="Personal website of Grace Yihua Lee, a Stanford computer science student working on AI tools and computational biology, themed on Romance of the Three Kingdoms and painted in animated pixel art. It covers her background and skills, projects (a multi-agent LLM digital-twin study, the GradTree degree planner, a macOS network security app, bioinformatics pipelines, YouTube tutorials), two single-cell genomics publications, experience and leadership at miRcore and SingulOmics, honors and press, and contact links." />
+  <meta name="description" content="Grace Yihua Lee: Stanford CS student building AI tools, from single-cell genomics to LLM agents. Projects, publications, experience and honors." />
   <meta name="theme-color" content="#14111c" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,9 +17,9 @@
   <!--
     ╔══════════════════════════════════════════════════════════════╗
     ║  HOW TO EDIT                                                  ║
-    ║  Every placeholder you should replace is marked  ✎ EDIT       ║
-    ║  The art lives in js/scenes/*.js — you never need to touch it ║
-    ║  to change content. See README.md for the full guide.         ║
+    ║  Content is plain HTML below; spots that still need input     ║
+    ║  are marked  ✎ EDIT. The art lives in js/scenes/*.js.         ║
+    ║  See README.md for the full guide.                            ║
     ╚══════════════════════════════════════════════════════════════╝
   -->
 
@@ -35,26 +35,26 @@
   <header class="nav" id="nav">
     <a class="nav-brand" href="#top" aria-label="Back to top">
       <span class="brand-seal" aria-hidden="true"><span data-glyph="名" data-size="13" data-color="#f1e4c6" data-gs="2"></span></span>
-      <span class="brand-name">Your Name</span> <!-- ✎ EDIT -->
+      <span class="brand-name">Grace Lee</span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">
       <span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr">Menu</span>
     </button>
     <nav class="nav-links" id="navLinks" aria-label="Sections">
-      <a href="#realm">Realm</a>
-      <a href="#about">Origins</a>
-      <a href="#projects">Campaigns</a>
-      <a href="#writing">Writings</a>
-      <a href="#chronicle">Chronicle</a>
-      <a href="#contact">Send Word</a>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#research">Research</a>
+      <a href="#experience">Experience</a>
+      <a href="#honors">Honors</a>
+      <a href="#contact">Contact</a>
     </nav>
     <button class="sound" id="sound" aria-pressed="false" title="Toggle guqin ambience">
       <span class="sound-icon" aria-hidden="true"></span><span class="sr">Sound</span>
     </button>
   </header>
 
-  <!-- chapter progress rail (built in js/main.js) -->
-  <nav class="rail" id="rail" aria-label="Chapter progress"></nav>
+  <!-- journey rail: a seal per chapter and a boat that sails down as you read (built in js/main.js) -->
+  <nav class="rail" id="rail" aria-label="Chapters"></nav>
 
   <main id="main">
 
@@ -68,59 +68,63 @@
         <span class="hero-seal" aria-hidden="true"><span data-glyph="印" data-size="16" data-color="#f1e4c6" data-gs="2"></span></span>
         The Chronicle of
       </p>
-      <h1 class="hero-name reveal">Your Name</h1> <!-- ✎ EDIT -->
-      <p class="hero-tag reveal">A one-line tagline goes here: what you make, what you study, what you wander toward.</p> <!-- ✎ EDIT -->
+      <h1 class="hero-name reveal">Grace Lee</h1>
+      <p class="hero-tag reveal">Stanford CS student building AI tools, from single-cell genomics to LLM agents, and teaching others to build them.</p>
+      <ul class="hero-facts reveal" aria-label="Highlights">
+        <li><b>2</b> publications</li>
+        <li><b>230</b> GradTree users</li>
+        <li><b>17K</b> tutorial views</li>
+        <li>President, <b>miRcore</b></li>
+      </ul>
       <div class="hero-actions reveal">
-        <a class="btn btn-primary" href="#realm"><span>Enter the Realm</span></a>
-        <a class="btn" href="#contact"><span>Send Word</span></a>
+        <a class="btn btn-primary" href="#realm"><span>Enter the realm</span></a>
+        <a class="btn" href="#projects"><span>Jump to projects</span></a>
+        <!-- ✎ EDIT: add your résumé PDF as assets/Grace-Lee-Resume.pdf, then uncomment:
+        <a class="btn" href="assets/Grace-Lee-Resume.pdf"><span>Résumé</span></a> -->
       </div>
     </div>
     <div class="hero-quote" aria-hidden="true">
       <em>“On and on the Long River flows east;<br />its waves wash away the heroes.”</em>
       <small>— Yang Shen, opening verse of <cite>Romance of the Three Kingdoms</cite></small>
     </div>
-    <a class="scroll-cue" href="#realm" aria-label="Scroll to the map">
+    <a class="scroll-cue" href="#realm" aria-label="Go to the map">
       <span class="scroll-cue-arrow" aria-hidden="true"></span>
     </a>
   </section>
 
-  <!-- ───────────────────────── MAP ───────────────────────── -->
+  <!-- ───────────────────────── THE MAP (hub) ───────────────────────── -->
   <section class="realm" id="realm" aria-labelledby="realm-title">
     <header class="chapter-head center">
       <p class="chapter-no"><span data-glyph="天下三分" data-size="12" data-color="#c8372d" data-gs="2"></span></p>
-      <h2 id="realm-title" class="reveal">The Realm Divided</h2>
-      <p class="lede reveal">“The empire, long divided, must unite; long united, must divide.” Choose a place on the map to travel there.</p>
+      <h2 id="realm-title" class="reveal">Choose Your Path</h2>
+      <p class="lede reveal">Six places, six chapters. Keep scrolling to travel them in order, or choose a place on the map to go straight there.</p>
     </header>
     <div class="map-wrap reveal">
       <div class="scroll-roller left" aria-hidden="true"></div>
       <div class="map-paper">
         <div class="map-host" data-scene="map" id="mapHost">
-          <!-- Pins are positioned by js/scenes/map.js; their order matches the chapters -->
-          <a class="pin" href="#about" data-pin="terrace" style="--x:0;--y:0"><span class="pin-label"><b>I</b> Bronze Bird Terrace <em>Origins</em></span></a>
-          <a class="pin" href="#projects" data-pin="hulao" style="--x:0;--y:0"><span class="pin-label"><b>II</b> Hulao Pass <em>Campaigns</em></span></a>
-          <a class="pin" href="#writing" data-pin="fog" style="--x:0;--y:0"><span class="pin-label"><b>III</b> River Mists <em>Writings</em></span></a>
-          <a class="pin" href="#chronicle" data-pin="wuzhang" style="--x:0;--y:0"><span class="pin-label"><b>IV</b> Wuzhang Plains <em>Chronicle</em></span></a>
-          <a class="pin" href="#contact" data-pin="redcliffs" style="--x:0;--y:0"><span class="pin-label"><b>V</b> Red Cliffs <em>Send Word</em></span></a>
+          <!-- pins are positioned by js/scenes/map.js (PINS); order matches the chapters -->
+          <a class="pin" href="#about" data-pin="about" style="--x:0;--y:0"><span class="pin-label"><b>I</b> Bronze Bird Terrace <em>About</em></span></a>
+          <a class="pin" href="#projects" data-pin="projects" style="--x:0;--y:0"><span class="pin-label"><b>II</b> Hulao Pass <em>Projects</em></span></a>
+          <a class="pin" href="#research" data-pin="research" style="--x:0;--y:0"><span class="pin-label"><b>III</b> River Mists <em>Research</em></span></a>
+          <a class="pin" href="#experience" data-pin="experience" style="--x:0;--y:0"><span class="pin-label"><b>IV</b> Longzhong <em>Experience</em></span></a>
+          <a class="pin" href="#honors" data-pin="honors" style="--x:0;--y:0"><span class="pin-label"><b>V</b> Wuzhang Plains <em>Honors</em></span></a>
+          <a class="pin" href="#contact" data-pin="contact" style="--x:0;--y:0"><span class="pin-label"><b>VI</b> Red Cliffs <em>Contact</em></span></a>
         </div>
       </div>
       <div class="scroll-roller right" aria-hidden="true"></div>
     </div>
     <ol class="routes reveal" aria-label="Destinations">
-      <li><a href="#about" data-pin="terrace"><b>I</b><span>Bronze Bird Terrace</span><em>Origins</em></a></li>
-      <li><a href="#projects" data-pin="hulao"><b>II</b><span>Hulao Pass</span><em>Campaigns</em></a></li>
-      <li><a href="#writing" data-pin="fog"><b>III</b><span>River Mists</span><em>Writings</em></a></li>
-      <li><a href="#chronicle" data-pin="wuzhang"><b>IV</b><span>Wuzhang Plains</span><em>Chronicle</em></a></li>
-      <li><a href="#contact" data-pin="redcliffs"><b>V</b><span>Red Cliffs</span><em>Send Word</em></a></li>
+      <li><a href="#about" data-pin="about"><b>I</b><span>Bronze Bird Terrace</span><em>About me</em></a></li>
+      <li><a href="#projects" data-pin="projects"><b>II</b><span>Hulao Pass</span><em>Projects</em></a></li>
+      <li><a href="#research" data-pin="research"><b>III</b><span>River Mists</span><em>Research</em></a></li>
+      <li><a href="#experience" data-pin="experience"><b>IV</b><span>Longzhong</span><em>Experience</em></a></li>
+      <li><a href="#honors" data-pin="honors"><b>V</b><span>Wuzhang Plains</span><em>Honors</em></a></li>
+      <li><a href="#contact" data-pin="contact"><b>VI</b><span>Red Cliffs</span><em>Contact</em></a></li>
     </ol>
-    <ul class="legend reveal" aria-label="Kingdoms">
-      <li><span class="swatch cap"></span><b>城</b> capitals</li>
-      <li><span class="swatch wei"></span><b>魏 Wei</b> the north</li>
-      <li><span class="swatch shu"></span><b>蜀 Shu</b> the west</li>
-      <li><span class="swatch wu"></span><b>吳 Wu</b> the south-east</li>
-    </ul>
   </section>
 
-  <!-- ───────────────────────── I · ORIGINS ───────────────────────── -->
+  <!-- ───────────────────────── I · ABOUT ───────────────────────── -->
   <section class="chapter" id="about" aria-labelledby="about-title" style="--accent:#e8b44a;--bg:#0e1a1b;--panel:#152628;--panel-2:#1c3133;--edge:#2a4846">
     <div class="scene" data-scene="terrace">
       <div class="plaque reveal">
@@ -130,79 +134,69 @@
     </div>
     <div class="chapter-body">
       <header class="chapter-head">
-          <div class="chapter-head-main">
-            <p class="chapter-no"><span class="cjk">第一回</span> Chapter I</p>
-            <h2 id="about-title" class="reveal">Origins</h2>
-            <p class="lede reveal">Who I am, where I come from, and what I am after. The record of a wanderer, kept on a terrace above the river.</p> <!-- ✎ EDIT -->
-          </div>
-          <aside class="verse reveal" aria-label="Verse">
-            <span class="verse-col"><span data-glyph="對酒當歌" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
-            <p><em>“Facing wine, sing — for how long is a life?”</em><small>Cao Cao</small></p>
-          </aside>
-        </header>
+        <div class="chapter-head-main">
+          <p class="chapter-no"><span class="cjk">第一回</span> Chapter I</p>
+          <h2 id="about-title" class="reveal">Origins</h2>
+          <p class="lede reveal">From single-cell biology to AI: what I study, what I build, and the tools I use.</p>
+        </div>
+        <aside class="verse reveal" aria-label="Verse">
+          <span class="verse-col"><span data-glyph="對酒當歌" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
+          <p><em>“Facing wine, sing — for how long is a life?”</em><small>Cao Cao</small></p>
+        </aside>
+      </header>
 
       <div class="about-grid">
         <figure class="portrait reveal">
           <div class="portrait-frame">
-            <!-- ✎ EDIT: replace this placeholder with <img src="assets/portrait.png" alt="Your Name"> -->
+            <!-- ✎ EDIT: replace this placeholder with <img src="assets/portrait.jpg" alt="Grace Yihua Lee"> -->
             <div class="portrait-placeholder" data-scene="portrait"></div>
           </div>
           <figcaption>
-            <span class="portrait-name">Your Name</span> <!-- ✎ EDIT -->
-            <span class="portrait-title">Title · Role · Place</span> <!-- ✎ EDIT -->
+            <span class="portrait-name">Grace Yihua Lee</span>
+            <span class="portrait-title">Computer Science · Stanford</span>
           </figcaption>
         </figure>
 
         <div class="about-text">
           <div class="panel reveal">
             <h3 class="panel-title">The Record</h3>
-            <!-- ✎ EDIT: your bio -->
-            <p class="dropcap">A few sentences about who you are go here. Where you come from, what you are building, and what keeps you curious. Keep it warm and specific, like the opening of a chronicle.</p>
-            <p>A second paragraph for what you’re doing now: the work, the study, the side quests. Placeholder text stands in until the real story is written.</p>
+            <p class="dropcap">I study computer science at Stanford, and I came to it through biology. In high school I ran the single-cell RNA-seq analyses behind two papers from Professor Chu’s lab at National Jewish Health, one as first author, and built the analysis pipelines for SingulOmics’ bioinformatics services.</p>
+            <p>These days I build with AI: multi-agent LLM simulations, a degree planner Stanford students use, and agents that take over tedious work. I also like teaching. I led miRcore, the world’s largest student-led computational biology nonprofit, and I make story-driven science videos. I’m native in English, Spanish and Mandarin, and I taught myself French starting at 12.</p>
           </div>
 
           <div class="panel reveal">
-            <h3 class="panel-title">Attributes</h3>
-            <!-- ✎ EDIT: rename the attributes and set --v (0–100) -->
-            <ul class="stats">
-              <li><span>Curiosity</span><i style="--v:92"></i><b>92</b></li>
-              <li><span>Craft</span><i style="--v:84"></i><b>84</b></li>
-              <li><span>Strategy</span><i style="--v:78"></i><b>78</b></li>
-              <li><span>Patience</span><i style="--v:66"></i><b>66</b></li>
-              <li><span>Wanderlust</span><i style="--v:97"></i><b>97</b></li>
-            </ul>
+            <h3 class="panel-title">Now</h3>
+            <dl class="now">
+              <dt>Studying</dt>
+              <dd>B.S. Computer Science, Stanford University, class of 2029</dd>
+              <dt>Taken</dt>
+              <dd>Programming Abstractions (CS106B) · Discrete Math (CS103) · AI in Precision Biology (BIOS276)</dd>
+              <dt>Next</dt>
+              <dd>Systems, probability, matrix theory and physical AI this winter; machine learning (CS229), operating systems and AI security in the spring</dd>
+              <dt>Self-taught</dt>
+              <dd>Transformers &amp; LLMs (CME295), NLP (CS224N) and AI Agents (CS329Z) from the full lectures; three Stanford Online machine learning certificates</dd>
+            </dl>
           </div>
         </div>
       </div>
 
       <div class="panel reveal arsenal-panel">
         <h3 class="panel-title">Arsenal</h3>
-        <!-- ✎ EDIT: skills / tools. data-icon picks the pixel icon: brush, sword, fan, scroll, lute, tea, bow, seal, lantern, compass, abacus, horse -->
         <ul class="arsenal">
-          <li><span class="icon" data-icon="brush"></span><b>Skill One</b><em>short note</em></li>
-          <li><span class="icon" data-icon="sword"></span><b>Skill Two</b><em>short note</em></li>
-          <li><span class="icon" data-icon="fan"></span><b>Skill Three</b><em>short note</em></li>
-          <li><span class="icon" data-icon="scroll"></span><b>Skill Four</b><em>short note</em></li>
-          <li><span class="icon" data-icon="compass"></span><b>Skill Five</b><em>short note</em></li>
-          <li><span class="icon" data-icon="abacus"></span><b>Skill Six</b><em>short note</em></li>
-          <li><span class="icon" data-icon="lute"></span><b>Skill Seven</b><em>short note</em></li>
-          <li><span class="icon" data-icon="tea"></span><b>Skill Eight</b><em>short note</em></li>
+          <li><span class="icon" data-icon="sword"></span><b>Python · PyTorch</b><em>ML, data, simulations</em></li>
+          <li><span class="icon" data-icon="fan"></span><b>LLM agents</b><em>Claude, Codex, OpenClaw</em></li>
+          <li><span class="icon" data-icon="abacus"></span><b>C++ · Java · Swift</b><em>systems &amp; macOS apps</em></li>
+          <li><span class="icon" data-icon="compass"></span><b>JavaScript · React</b><em>full web apps, NoSQL</em></li>
+          <li><span class="icon" data-icon="scroll"></span><b>R · Seurat</b><em>single-cell &amp; spatial omics</em></li>
+          <li><span class="icon" data-icon="lantern"></span><b>AWS · Linux</b><em>S3, genomic data delivery</em></li>
+          <li><span class="icon" data-icon="brush"></span><b>Video</b><em>Premiere, After Effects</em></li>
+          <li><span class="icon" data-icon="seal"></span><b>Languages</b><em>English, Spanish, Mandarin, French</em></li>
         </ul>
       </div>
     </div>
   </section>
 
-
-  <!-- ───────────── Interlude (pure art, no content to edit) ───────────── -->
-  <section class="interlude" id="interlude-longzhong" aria-label="Interlude: Longzhong in the snow">
-    <div class="interlude-scene" data-scene="longzhong"></div>
-    <div class="interlude-caption reveal">
-      <span class="ic-glyph"><span data-glyph="隆中" data-vertical data-size="20" data-color="#fff3e0" data-gs="2"></span></span>
-      <p><b>Longzhong in the Snow</b><em>A thatched hut on a snowy hill, where the realm was first divided in thought.</em></p>
-    </div>
-  </section>
-
-  <!-- ───────────────────────── II · CAMPAIGNS ───────────────────────── -->
+  <!-- ───────────────────────── II · PROJECTS ───────────────────────── -->
   <section class="chapter" id="projects" aria-labelledby="projects-title" style="--accent:#e8924a;--bg:#170f0b;--panel:#231812;--panel-2:#2e2018;--edge:#4a3322">
     <div class="scene" data-scene="hulao">
       <div class="plaque reveal">
@@ -212,97 +206,85 @@
     </div>
     <div class="chapter-body">
       <header class="chapter-head">
-          <div class="chapter-head-main">
-            <p class="chapter-no"><span class="cjk">第二回</span> Chapter II</p>
-            <h2 id="projects-title" class="reveal">Campaigns</h2>
-            <p class="lede reveal">Projects, expeditions and things built. Each banner is a campaign.</p>
-          </div>
-          <aside class="verse reveal" aria-label="Verse">
-            <span class="verse-col"><span data-glyph="兵貴神速" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
-            <p><em>“In war, speed is everything.”</em><small>Guo Jia, to Cao Cao</small></p>
-          </aside>
-        </header>
+        <div class="chapter-head-main">
+          <p class="chapter-no"><span class="cjk">第二回</span> Chapter II</p>
+          <h2 id="projects-title" class="reveal">Campaigns</h2>
+          <p class="lede reveal">Projects I’ve designed and shipped, from AI research to tools people use every day.</p>
+        </div>
+        <aside class="verse reveal" aria-label="Verse">
+          <span class="verse-col"><span data-glyph="兵貴神速" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
+          <p><em>“In war, speed is everything.”</em><small>Guo Jia, to Cao Cao</small></p>
+        </aside>
+      </header>
 
-      <!-- ✎ EDIT: one <article class="campaign"> per project. data-emblem picks the banner art:
-           tiger 虎, cloud 雲, dragon 龍, phoenix 鳳, tortoise 玄, horse 馬, mountain 山, wave 水, star 星, gate 門.
-           Optional data-shape="toothed|swallow|pennant" (otherwise the three alternate) -->
+      <!-- one <article class="campaign"> per project; data-emblem picks the banner (see js/icons.js EMBLEMS) -->
       <div class="campaigns">
-        <article class="campaign reveal" data-emblem="tiger">
+        <article class="campaign featured reveal" data-emblem="twin">
           <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
           <div class="campaign-body">
-            <p class="campaign-meta">2026 · Role</p>
-            <h3>Project One</h3>
-            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
-            <ul class="tags"><li>Tag</li><li>Tag</li><li>Tag</li></ul>
-            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+            <p class="campaign-meta">Research · multi-agent LLM simulation</p>
+            <h3>Digital Twin Persuasion</h3>
+            <p>Can an LLM “twin” built from someone’s survey answers stand in for them? I ran a persuasion round-robin with 72 twins and 8 controls (7,033 conversations), then replayed 982 real human conversations with the matching twins.</p>
+            <ul class="findings">
+              <li>Twins’ donations tracked their own economic-game choices far more closely than their humans’ did.</li>
+              <li>Of four personalization methods tested on 600 respondents, adding a person’s past choices tripled the twin’s correlation with decisions it hadn’t seen. Other people’s choices added nothing.</li>
+              <li>95K Claude API calls in Python for about $26, using prompt caching and resumable runs.</li>
+            </ul>
+            <ul class="tags"><li>Python</li><li>Claude API</li><li>Agents</li><li>Experiment design</li></ul>
           </div>
         </article>
-        <article class="campaign reveal" data-emblem="moon">
+
+        <article class="campaign reveal" data-emblem="tree">
           <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
           <div class="campaign-body">
-            <p class="campaign-meta">2025 · Role</p>
-            <h3>Project Two</h3>
-            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
-            <ul class="tags"><li>Tag</li><li>Tag</li></ul>
-            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+            <p class="campaign-meta">2026 · Founder</p>
+            <h3>GradTree</h3>
+            <p>A full Stanford degree planner I built and launched in two weeks before my first quarter. AI agents and parsers encode 100+ major and coterm requirements; students compare plans and track prerequisites and transfer credit. 230 registered users.</p>
+            <ul class="tags"><li>React</li><li>AI agents</li><li>Full stack</li></ul>
+            <a class="campaign-link" href="https://www.gradtree.app" target="_blank" rel="noopener">Visit gradtree.app <span aria-hidden="true">→</span></a>
           </div>
         </article>
-        <article class="campaign reveal" data-emblem="dragon">
+
+        <article class="campaign reveal" data-emblem="gate">
           <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
           <div class="campaign-body">
-            <p class="campaign-meta">2025 · Role</p>
-            <h3>Project Three</h3>
-            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
-            <ul class="tags"><li>Tag</li><li>Tag</li><li>Tag</li></ul>
-            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+            <p class="campaign-meta">macOS · Swift</p>
+            <h3>Tidegate</h3>
+            <p>A menu bar app that guards your Mac while you’re away. It attributes every connection to a process and filters packets on the fly to cut off unknown apps’ outbound traffic, then writes an on-device AI report of what tried to get out.</p>
+            <ul class="tags"><li>Swift</li><li>Networking</li><li>On-device AI</li></ul>
+            <!-- ✎ EDIT: add a link if Tidegate is public, e.g.
+            <a class="campaign-link" href="https://github.com/…">View on GitHub <span aria-hidden="true">→</span></a> -->
           </div>
         </article>
-        <article class="campaign reveal" data-emblem="phoenix">
+
+        <article class="campaign reveal" data-emblem="cell">
           <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
           <div class="campaign-body">
-            <p class="campaign-meta">2024 · Role</p>
-            <h3>Project Four</h3>
-            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
-            <ul class="tags"><li>Tag</li><li>Tag</li></ul>
-            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+            <p class="campaign-meta">2024–26 · SingulOmics</p>
+            <h3>Omics pipelines &amp; project platform</h3>
+            <p>Automated R pipelines for single-cell RNA-seq and spatial transcriptomics that bring in about $300K a year in analysis services; a platform for 1,000+ client projects that replaced Monday.com; and OpenClaw agents that turn purchase orders into invoices.</p>
+            <ul class="tags"><li>R</li><li>Seurat</li><li>Automation</li></ul>
+            <a class="campaign-link" href="https://singulomics.com/" target="_blank" rel="noopener">SingulOmics <span aria-hidden="true">→</span></a>
           </div>
         </article>
-        <article class="campaign reveal" data-emblem="tortoise">
+
+        <article class="campaign reveal" data-emblem="teach">
           <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
           <div class="campaign-body">
-            <p class="campaign-meta">2024 · Role</p>
-            <h3>Project Five</h3>
-            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
-            <ul class="tags"><li>Tag</li><li>Tag</li><li>Tag</li></ul>
-            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
-          </div>
-        </article>
-        <article class="campaign reveal" data-emblem="wave">
-          <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
-          <div class="campaign-body">
-            <p class="campaign-meta">2023 · Role</p>
-            <h3>Project Six</h3>
-            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
-            <ul class="tags"><li>Tag</li><li>Tag</li></ul>
-            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+            <p class="campaign-meta">YouTube · 17K+ views</p>
+            <h3>Loupe Browser tutorials</h3>
+            <p>A tutorial series on 10x Genomics’ Loupe Browser that became the #1 YouTube result for it, used by researchers around the world.</p>
+            <ul class="tags"><li>Teaching</li><li>Video</li><li>Single-cell</li></ul>
+            <!-- ✎ EDIT: link the playlist:
+            <a class="campaign-link" href="https://www.youtube.com/…">Watch the series <span aria-hidden="true">→</span></a> -->
           </div>
         </article>
       </div>
     </div>
   </section>
 
-
-  <!-- ───────────── Interlude (pure art, no content to edit) ───────────── -->
-  <section class="interlude" id="interlude-flood" aria-label="Interlude: the flooding of the seven armies">
-    <div class="interlude-scene" data-scene="flood"></div>
-    <div class="interlude-caption reveal">
-      <span class="ic-glyph"><span data-glyph="水淹七軍" data-vertical data-size="20" data-color="#fff3e0" data-gs="2"></span></span>
-      <p><b>The Flooding of the Seven Armies</b><em>Fancheng, autumn AD 219. The Han River rises in the rains and swallows seven armies.</em></p>
-    </div>
-  </section>
-
-  <!-- ───────────────────────── III · WRITINGS ───────────────────────── -->
-  <section class="chapter" id="writing" aria-labelledby="writing-title" style="--accent:#9cc0d0;--bg:#0e141b;--panel:#16202a;--panel-2:#1e2a36;--edge:#2c3e50">
+  <!-- ───────────────────────── III · RESEARCH ───────────────────────── -->
+  <section class="chapter" id="research" aria-labelledby="research-title" style="--accent:#9cc0d0;--bg:#0e141b;--panel:#16202a;--panel-2:#1e2a36;--edge:#2c3e50">
     <div class="scene" data-scene="fog">
       <div class="plaque reveal">
         <span data-glyph="草船借箭" data-size="14" data-color="#2b2230" data-gs="2"></span>
@@ -311,68 +293,133 @@
     </div>
     <div class="chapter-body">
       <header class="chapter-head">
-          <div class="chapter-head-main">
-            <p class="chapter-no"><span class="cjk">第三回</span> Chapter III</p>
-            <h2 id="writing-title" class="reveal">Borrowed Arrows</h2>
-            <p class="lede reveal">Essays, notes and dispatches, gathered out of the fog the way the straw boats gathered arrows.</p>
-          </div>
-          <aside class="verse reveal" aria-label="Verse">
-            <span class="verse-col"><span data-glyph="大霧漫天" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
-            <p><em>“Thick fog filled the sky.”</em><small><cite>Romance</cite>, ch. 46</small></p>
-          </aside>
-        </header>
+        <div class="chapter-head-main">
+          <p class="chapter-no"><span class="cjk">第三回</span> Chapter III</p>
+          <h2 id="research-title" class="reveal">Borrowed Arrows</h2>
+          <p class="lede reveal">Single-cell genomics with Professor Chu’s lab at National Jewish Health (2023–2025). Like the straw boats gathering arrows out of the fog, each study gathered answers from thousands of cells.</p>
+        </div>
+        <aside class="verse reveal" aria-label="Verse">
+          <span class="verse-col"><span data-glyph="大霧漫天" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
+          <p><em>“Thick fog filled the sky.”</em><small><cite>Romance</cite>, ch. 46</small></p>
+        </aside>
+      </header>
 
-      <!-- ✎ EDIT: one <li> per piece of writing -->
       <ol class="slips">
         <li class="slip reveal">
-          <a href="#">
-            <time datetime="2026-11-01">Nov 2026</time>
-            <span class="slip-title">Title of an essay or post</span>
-            <span class="slip-note">A sentence that tells the reader why to open it.</span>
-            <span class="slip-kind">Essay</span>
+          <a href="https://link.springer.com/article/10.1186/s13104-025-07255-7" target="_blank" rel="noopener">
+            <time datetime="2025">2025</time>
+            <span class="slip-title">Comprehensive single-cell RNA-sequencing study of Tollip deficiency effect in IL-13-stimulated human airway epithelial cells</span>
+            <span class="slip-cite"><b>Lee, G.Y.</b>, Schaunaman, N., et al. · <i>BMC Research Notes</i> 18(1)</span>
+            <span class="slip-note">I led the study of TOLLIP, an asthma gene involved in lung inflammation: ran the analysis, identified affected pathways and possible drug targets, wrote the manuscript and managed peer review. The work supported NIH R01 applications.</span>
+            <span class="slip-kind">First author</span>
           </a>
         </li>
         <li class="slip reveal">
-          <a href="#">
-            <time datetime="2026-08-14">Aug 2026</time>
-            <span class="slip-title">Another title, perhaps a little longer than the first one</span>
-            <span class="slip-note">A sentence that tells the reader why to open it.</span>
-            <span class="slip-kind">Notes</span>
-          </a>
-        </li>
-        <li class="slip reveal">
-          <a href="#">
-            <time datetime="2026-05-02">May 2026</time>
-            <span class="slip-title">A third piece of writing</span>
-            <span class="slip-note">A sentence that tells the reader why to open it.</span>
-            <span class="slip-kind">Dispatch</span>
-          </a>
-        </li>
-        <li class="slip reveal">
-          <a href="#">
-            <time datetime="2026-01-20">Jan 2026</time>
-            <span class="slip-title">Fourth title</span>
-            <span class="slip-note">A sentence that tells the reader why to open it.</span>
-            <span class="slip-kind">Essay</span>
+          <a href="https://journals.sagepub.com/doi/full/10.1177/17534259231181029" target="_blank" rel="noopener">
+            <time datetime="2023">2023</time>
+            <span class="slip-title">Single-cell RNA-sequencing of human precision-cut lung slices: a novel approach to study the effect of vaping and viral infection on lung health</span>
+            <span class="slip-cite">Crue, T., <b>Lee, G.Y.</b>, et al. · <i>Innate Immunity</i> 29(5), 61–70</span>
+            <span class="slip-note">I ran the full single-cell analysis (cell-type annotation, integration, differential expression, pathways) to show how vaping changes flu immunity across cell types. Chosen by the editors as one of the journal’s top 5 articles of 2023; cited 20 times.</span>
+            <span class="slip-kind">Second author</span>
           </a>
         </li>
       </ol>
-      <p class="more reveal"><a class="btn btn-primary" href="#"><span>All writings</span></a></p>
+
+      <div class="panel reveal talks">
+        <h3 class="panel-title">Talks &amp; teaching</h3>
+        <ul class="list">
+          <li><b>Scripps Research</b><span>talks on computational biology, as miRcore’s Education Chair</span></li>
+          <li><b>Keynote, Sweetwater Union High School District</b><span>the district’s largest STEM event, 32 schools</span></li>
+          <li><b>R programming for 200 students</b><span>through the miRcore curriculum I helped write</span></li>
+        </ul>
+      </div>
     </div>
   </section>
 
+  <!-- ───────────────────────── IV · EXPERIENCE ───────────────────────── -->
+  <section class="chapter" id="experience" aria-labelledby="experience-title" style="--accent:#e8b44a;--bg:#14111c;--panel:#211b2e;--panel-2:#2a2339;--edge:#3d3254">
+    <div class="scene" data-scene="longzhong">
+      <div class="plaque reveal">
+        <span data-glyph="隆中" data-size="14" data-color="#2b2230" data-gs="2"></span>
+        <span class="plaque-text"><b>Longzhong</b> · in the snow, AD 207</span>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <header class="chapter-head">
+        <div class="chapter-head-main">
+          <p class="chapter-no"><span class="cjk">第四回</span> Chapter IV</p>
+          <h2 id="experience-title" class="reveal">Chronicle</h2>
+          <p class="lede reveal">Where I’ve worked, led and taught, newest first.</p>
+        </div>
+        <aside class="verse reveal" aria-label="Verse">
+          <span class="verse-col"><span data-glyph="三顧茅廬" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
+          <p><em>“Three visits to the thatched cottage.”</em><small><cite>Romance</cite>, ch. 37</small></p>
+        </aside>
+      </header>
 
-  <!-- ───────────── Interlude (pure art, no content to edit) ───────────── -->
-  <section class="interlude" id="interlude-emptyfort" aria-label="Interlude: the empty fort">
-    <div class="interlude-scene" data-scene="emptyfort"></div>
-    <div class="interlude-caption reveal">
-      <span class="ic-glyph"><span data-glyph="空城計" data-vertical data-size="20" data-color="#fff3e0" data-gs="2"></span></span>
-      <p><b>The Empty Fort</b><em>The gates thrown open, a lone qin on the wall, and a great army halts in the dust.</em></p>
+      <ol class="timeline">
+        <li class="reveal">
+          <span class="tl-year">2026</span>
+          <div class="tl-card">
+            <h3>ASES Bootcamp Fellow</h3>
+            <p class="tl-where">Stanford Asian American Students in Entrepreneurship</p>
+            <p>1 of 32 chosen from 600+ undergraduates for a two-quarter incubator that builds startup MVPs in teams. In the Sprint challenge, a teammate and I pitched 98 startups and raised $1,000 overnight from two YC-backed companies for a three-day Halloweekend campaign.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="tl-year">2025</span>
+          <div class="tl-card">
+            <h3>President</h3>
+            <p class="tl-where"><a href="https://www.mircore.org/" target="_blank" rel="noopener">miRcore Volunteer Program</a> · 2025–26</p>
+            <p>Elected to lead the world’s largest student-led computational biology nonprofit (150 chapters). I direct a 20-member executive board across fundraising, PR and analytics, and help organize international research summits and talks with genomics scientists.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="tl-year">2025</span>
+          <div class="tl-card">
+            <h3>Director, National Cancer Computation Workshop</h3>
+            <p class="tl-where">miRcore</p>
+            <p>Reached 77 middle schools, the workshop’s best year yet. Trained 75 volunteers across 4 sites, including the University of Michigan and Scripps Research; mobilized 200+ students to promote it and coached 5 student presenters.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="tl-year">2024</span>
+          <div class="tl-card">
+            <h3>Bioinformatics Developer</h3>
+            <p class="tl-where">SingulOmics · 2024–26</p>
+            <p>Built the single-cell and spatial pipelines, client project platform and invoice agents under Campaigns, plus the Loupe Browser tutorial series.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="tl-year">2023</span>
+          <div class="tl-card">
+            <h3>Education Chair &amp; Vice Chair</h3>
+            <p class="tl-where">miRcore · 2023–25</p>
+            <p>Led a 30-member international team running 5 projects a month to build curriculum for 150 chapters. Wrote a full tutorial suite for miRcore’s research pipeline in 6 months, work expected to take 5 years at the earlier pace.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="tl-year">2022</span>
+          <div class="tl-card">
+            <h3>Operations Assistant</h3>
+            <p class="tl-where">SingulOmics · 2022–24</p>
+            <p>Customer-segment analysis, the website, marketing campaigns and financial records. Managed Amazon S3 storage, access and delivery for clients’ genomic data.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="tl-year">2022</span>
+          <div class="tl-card">
+            <h3>Eastlake High School</h3>
+            <p class="tl-where">Chula Vista, California · 2022–26</p>
+            <p>President of the Full Hearts Foundation (grew it from 40 to 200+ members, partnered with 12+ nonprofits) and of the French Club.</p>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <!-- ───────────────────────── IV · CHRONICLE ───────────────────────── -->
-  <section class="chapter" id="chronicle" aria-labelledby="chronicle-title" style="--accent:#ff8a6a;--bg:#0b0d1f;--panel:#141833;--panel-2:#1c2142;--edge:#2c3366">
+  <!-- ───────────────────────── V · HONORS ───────────────────────── -->
+  <section class="chapter" id="honors" aria-labelledby="honors-title" style="--accent:#ff8a6a;--bg:#0b0d1f;--panel:#141833;--panel-2:#1c2142;--edge:#2c3366">
     <div class="scene" data-scene="wuzhang">
       <div class="plaque reveal">
         <span data-glyph="五丈原" data-size="14" data-color="#2b2230" data-gs="2"></span>
@@ -381,56 +428,79 @@
     </div>
     <div class="chapter-body">
       <header class="chapter-head">
-          <div class="chapter-head-main">
-            <p class="chapter-no"><span class="cjk">第四回</span> Chapter IV</p>
-            <h2 id="chronicle-title" class="reveal">Chronicle</h2>
-            <p class="lede reveal">Every life is a sky of such moments; here are mine.</p>
-          </div>
-          <aside class="verse reveal" aria-label="Verse">
-            <span class="verse-col"><span data-glyph="長星墜營" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
-            <p><em>“A long star fell before the camp.”</em><small><cite>Romance</cite>, ch. 104</small></p>
-          </aside>
-        </header>
+        <div class="chapter-head-main">
+          <p class="chapter-no"><span class="cjk">第五回</span> Chapter V</p>
+          <h2 id="honors-title" class="reveal">Stars</h2>
+          <p class="lede reveal">Honors, scholarships and press.</p>
+        </div>
+        <aside class="verse reveal" aria-label="Verse">
+          <span class="verse-col"><span data-glyph="志在千里" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
+          <p><em>“Its heart is still set on a thousand li.”</em><small>Cao Cao</small></p>
+        </aside>
+      </header>
 
-      <!-- ✎ EDIT: one <li> per milestone, newest first -->
-      <ol class="timeline">
-        <li class="reveal">
-          <span class="tl-year">2026</span>
-          <div class="tl-card">
-            <h3>Milestone title</h3>
-            <p class="tl-where">Place · Organisation</p>
-            <p>What happened, what you learned, what changed.</p>
+      <div class="feats">
+        <article class="feat reveal">
+          <p class="feat-meta">Columbia University · 2026</p>
+          <h3>I.I. Rabi Scholar</h3>
+          <p>1 of 10 students selected from 50,000+ applicants for exceptional promise in science.</p>
+        </article>
+        <article class="feat reveal">
+          <p class="feat-meta">Yale University · 2026</p>
+          <h3>YES Scholar</h3>
+          <p>Yale Engineering &amp; Science Scholar: one of Yale’s top 100 STEM admits, for exceptional scientific achievement.</p>
+        </article>
+        <article class="feat reveal">
+          <p class="feat-meta">Breakthrough Junior Challenge</p>
+          <h3>Global Finalist</h3>
+          <p>Top 16 of 2,500 entrants from 100+ countries in the world’s top STEM video competition.</p>
+          <a class="feat-link" href="https://youtu.be/pCYXvzygmsI" target="_blank" rel="noopener">Watch the film <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+
+      <div class="honors-grid">
+        <div class="panel reveal">
+          <h3 class="panel-title">More honors</h3>
+          <ul class="list stars">
+            <li><b>Jane Street NCWIT Visit Program</b><span>1 of 50 chosen from ~400 national award winners and honorable mentions</span></li>
+            <li><b>Top 5 Articles of 2023, <i>Innate Immunity</i></b><span>chosen by the journal’s editors for innovation and impact</span></li>
+            <li><b>Honorable Mention, NIH Eye on the Future</b><span>1 of 13 U.S. students; awarded a paid visit to the NIH</span></li>
+            <li><b>2nd place, World of 8 Billion</b><span>3,170 entries from 58 countries; a true-crime-style video on invasive species</span></li>
+            <li><b>Most Unique, AAPT Physics Photo Contest</b><span>400+ international entries; a dollhouse that simulates zero gravity</span></li>
+            <li><b>National Honorable Mention, NCWIT Aspirations in Computing</b></li>
+            <li><b>Harvard Book Prize</b></li>
+            <li><b>Elks Chula Vista Teenager of the Month &amp; Year</b><span>2025–26</span></li>
+          </ul>
+        </div>
+        <div class="honors-side">
+          <div class="panel reveal">
+            <h3 class="panel-title">Scholarships · 2026</h3>
+            <ul class="scholarships">
+              <li class="lead">AFCEA 4-Year Scholarship</li>
+              <li>Ford Salute to Education</li>
+              <li>Taiwanese American Foundation</li>
+              <li>North Island Credit Union Foundation</li>
+              <li>Digital Credit Union for Kids</li>
+              <li>Phil Creaser Foundation</li>
+              <li>Rho Nu Nu</li>
+              <li>InspirASIAN National</li>
+              <li>Community Health Group</li>
+              <li>San Diego Chinese Women’s Association</li>
+              <li>Eastlake Alumni &amp; Friends</li>
+            </ul>
           </div>
-        </li>
-        <li class="reveal">
-          <span class="tl-year">2024</span>
-          <div class="tl-card">
-            <h3>Milestone title</h3>
-            <p class="tl-where">Place · Organisation</p>
-            <p>What happened, what you learned, what changed.</p>
+          <div class="panel press reveal">
+            <h3 class="panel-title">Press</h3>
+            <ul class="outlets">
+              <li>NBC7 Nightly News</li><li>ABC10</li><li>Times of San Diego</li><li>iHeart Radio</li><li>The Star News</li><li>Teens Talk San Diego</li>
+            </ul>
           </div>
-        </li>
-        <li class="reveal">
-          <span class="tl-year">2022</span>
-          <div class="tl-card">
-            <h3>Milestone title</h3>
-            <p class="tl-where">Place · Organisation</p>
-            <p>What happened, what you learned, what changed.</p>
-          </div>
-        </li>
-        <li class="reveal">
-          <span class="tl-year">2019</span>
-          <div class="tl-card">
-            <h3>Milestone title</h3>
-            <p class="tl-where">Place · Organisation</p>
-            <p>What happened, what you learned, what changed.</p>
-          </div>
-        </li>
-      </ol>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- ───────────────────────── V · SEND WORD ───────────────────────── -->
+  <!-- ───────────────────────── VI · CONTACT ───────────────────────── -->
   <section class="chapter finale" id="contact" aria-labelledby="contact-title" style="--accent:#ff8a1f;--bg:#07060d;--panel:#1d0b10;--panel-2:#2a1016;--edge:#4a1c22">
     <div class="scene tall" data-scene="redcliffs">
       <div class="plaque reveal">
@@ -438,15 +508,15 @@
         <span class="plaque-text"><b>Red Cliffs</b> · winter, AD 208</span>
       </div>
       <div class="finale-card">
-        <p class="chapter-no"><span class="cjk">第五回</span> Chapter V</p>
+        <p class="chapter-no"><span class="cjk">第六回</span> Chapter VI</p>
         <h2 id="contact-title" class="reveal">Send Word</h2>
-        <p class="lede reveal">“Everything is ready; all that is lacking is the east wind.” If something here sparked, send a messenger.</p>
-        <!-- ✎ EDIT: your links -->
+        <p class="lede reveal">“Everything is ready; all that is lacking is the east wind.” I’m always glad to talk about research, AI tools or teaching computational biology.</p>
         <ul class="tokens reveal">
-          <li><a href="mailto:you@example.com"><span class="icon" data-icon="seal"></span>Email</a></li>
-          <li><a href="#"><span class="icon" data-icon="scroll"></span>GitHub</a></li>
-          <li><a href="#"><span class="icon" data-icon="horse"></span>LinkedIn</a></li>
-          <li><a href="#"><span class="icon" data-icon="lantern"></span>Résumé</a></li>
+          <li><a href="mailto:graceyl@stanford.edu"><span class="icon" data-icon="seal"></span>graceyl@stanford.edu</a></li>
+          <li><a href="https://www.linkedin.com/in/grace-y-l/" target="_blank" rel="noopener"><span class="icon" data-icon="horse"></span>LinkedIn</a></li>
+          <!-- ✎ EDIT: uncomment once these exist
+          <li><a href="https://github.com/…"><span class="icon" data-icon="scroll"></span>GitHub</a></li>
+          <li><a href="assets/Grace-Lee-Resume.pdf"><span class="icon" data-icon="lantern"></span>Résumé</a></li> -->
         </ul>
       </div>
     </div>
@@ -455,13 +525,12 @@
   </main>
 
   <footer class="footer">
-    <div class="footer-scene" data-scene="sunset" aria-hidden="true"></div>
     <div class="footer-poem" aria-label="Closing verse">
       <span data-glyph="青山依舊在" data-vertical data-size="20" data-color="#7fa89a" data-gs="2"></span>
       <span data-glyph="幾度夕陽紅" data-vertical data-size="20" data-color="#e0503f" data-gs="2"></span>
     </div>
     <p class="footer-line"><em>“The green hills remain; how many times has the sunset glowed red.”</em></p>
-    <p class="footer-small">© <span id="year">2026</span> Your Name · every pixel painted in code · <a href="#top">return to the river ↑</a></p> <!-- ✎ EDIT -->
+    <p class="footer-small">© <span id="year">2026</span> Grace Yihua Lee · every pixel painted in code · <a href="#top">back to the river ↑</a></p>
   </footer>
 
   <script src="js/px.js"></script>
@@ -471,12 +540,9 @@
   <script src="js/scenes/terrace.js"></script>
   <script src="js/scenes/hulao.js"></script>
   <script src="js/scenes/fog.js"></script>
+  <script src="js/scenes/longzhong.js"></script>
   <script src="js/scenes/wuzhang.js"></script>
   <script src="js/scenes/redcliffs.js"></script>
-  <script src="js/scenes/sunset.js"></script>
-  <script src="js/scenes/longzhong.js"></script>
-  <script src="js/scenes/flood.js"></script>
-  <script src="js/scenes/emptyfort.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/main.js"></script>

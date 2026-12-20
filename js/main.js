@@ -152,67 +152,81 @@
     ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach((ev) => window.addEventListener(ev, openCurtain, { once: true, passive: true }));
   }
 
-  /* ---------- chapter title cards: a scroll unrolls the first time a chapter's scene appears ---------- */
-  if (!PX.reduced && !SHOT && 'IntersectionObserver' in window) {
-    $$('.chapter').forEach((ch) => {
-      const scene = ch.querySelector('.scene');
-      if (!scene) return;
-      const no = ch.querySelector('.chapter-no .cjk');
-      const title = ch.querySelector('h2');
-      const place = ch.querySelector('.plaque-text b');
-      const card = document.createElement('div');
-      card.className = 'title-card';
-      card.setAttribute('aria-hidden', 'true');
-      card.innerHTML = '<span class="tc-no"></span><span class="tc-title"></span><span class="tc-place"></span>';
-      card.children[0].textContent = no ? no.textContent : '';
-      card.children[1].textContent = title ? title.textContent : '';
-      card.children[2].textContent = place ? place.textContent : '';
-      scene.appendChild(card);
-      const io = new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting && e.intersectionRatio > 0.55) { card.classList.add('play'); io.disconnect(); }
-      }), { threshold: [0.55] });
-      io.observe(scene);
-    });
+  /* ---------- handscroll unroll: each chapter painting opens from the centre as you scroll to it ----------
+     Scrubbed by scroll position (not a timed animation), so scrolling back up rolls it closed again.
+     The rollers are siblings of the scene so the clip doesn't hide them. */
+  const unrolls = PX.reduced || SHOT ? [] : $$('.chapter > .scene').map((scene) => {
+    const sec = scene.parentElement;
+    const rl = document.createElement('span'), rr = document.createElement('span');
+    rl.className = 'roller l'; rr.className = 'roller r';
+    rl.setAttribute('aria-hidden', 'true'); rr.setAttribute('aria-hidden', 'true');
+    sec.prepend(rl, rr);
+    sec.classList.add('unroll');
+    return { scene, sec, last: -1 };
+  });
+  function updateUnrolls() {
+    const vh = window.innerHeight;
+    for (const u of unrolls) {
+      const r = u.scene.getBoundingClientRect();
+      // closed while the painting's top edge sits at the bottom of the screen, fully open by 40% of the way up
+      let v = PX.clamp((vh - r.top) / (vh * 0.6), 0, 1);
+      v = Math.round(v * 20) / 20; // stepped, like the rest of the pixel motion
+      if (v === u.last) continue;
+      u.last = v;
+      u.sec.style.setProperty('--u', v);
+      u.sec.style.setProperty('--sh', u.scene.offsetHeight + 'px');
+      u.sec.classList.toggle('open', v >= 1);
+    }
   }
+  window.addEventListener('scroll', updateUnrolls, { passive: true });
+  window.addEventListener('resize', () => { unrolls.forEach((u) => (u.last = -1)); updateUnrolls(); });
+  updateUnrolls();
 
-  /* ---------- interludes: letterbox bars close in when they come into view ---------- */
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('in-view', e.isIntersecting)), { threshold: 0.35 });
-    $$('.interlude').forEach((el) => io.observe(el));
-  }
-
-  /* ---------- progress rail: a seal per chapter, dots for interludes ---------- */
+  /* ---------- journey rail: a seal per stop, and a boat that sails down the cord as you read ---------- */
   const rail = $('#rail');
   if (rail) {
     const nums = ['一', '二', '三', '四', '五', '六', '七'];
     let n = 0;
-    const items = [{ id: 'top', label: 'The River', glyph: '江' }, { id: 'realm', label: 'The Realm', glyph: '圖' }];
-    $$('main > section.chapter, main > section.interlude').forEach((sec) => {
-      if (sec.classList.contains('interlude')) items.push({ id: sec.id, label: sec.querySelector('.interlude-caption b')?.textContent || '', dot: true });
-      else items.push({ id: sec.id, label: sec.querySelector('h2')?.textContent || '', glyph: nums[n++] });
+    const items = [{ id: 'top', label: 'The River', glyph: '江' }, { id: 'realm', label: 'The Map', glyph: '圖' }];
+    $$('main > section.chapter').forEach((sec) => {
+      const title = sec.querySelector('h2')?.textContent || '';
+      const place = sec.querySelector('.plaque-text b')?.textContent;
+      items.push({ id: sec.id, label: place ? `${title} · ${place}` : title, glyph: nums[n++] });
     });
     items.forEach((it) => {
       const a = document.createElement('a');
       a.href = '#' + it.id;
-      if (it.dot) a.className = 'dot';
-      a.textContent = it.glyph || '';
+      a.textContent = it.glyph;
       const sp = document.createElement('span');
       sp.textContent = it.label;
       a.appendChild(sp);
       a.setAttribute('aria-label', it.label);
       rail.appendChild(a);
     });
+    const boat = document.createElement('i');
+    boat.className = 'rail-boat';
+    boat.setAttribute('aria-hidden', 'true');
+    rail.appendChild(boat);
     const links = $$('a', rail);
     const secs = items.map((it) => document.getElementById(it.id));
     const update = () => {
+      const vh = window.innerHeight, line = vh * 0.45;
       const foot = document.querySelector('.footer');
-      const overFooter = foot && foot.getBoundingClientRect().top < window.innerHeight * 0.6;
-      rail.classList.toggle('on', window.scrollY > window.innerHeight * 0.5 && !overFooter);
+      const overFooter = foot && foot.getBoundingClientRect().top < vh * 0.6;
+      rail.classList.toggle('on', window.scrollY > vh * 0.5 && !overFooter);
+      const tops = secs.map((el) => (el ? el.getBoundingClientRect().top : Infinity));
       let cur = 0;
-      secs.forEach((el, i) => { if (el && el.getBoundingClientRect().top < window.innerHeight * 0.45) cur = i; });
+      tops.forEach((t, i) => { if (t < line) cur = i; });
       links.forEach((a, i) => a.classList.toggle('active', i === cur));
+      // the boat sits between this stop's seal and the next, by how far through this stop the reader is
+      const next = Math.min(cur + 1, links.length - 1);
+      const f = next === cur ? 0 : PX.clamp((line - tops[cur]) / Math.max(1, tops[next] - tops[cur]), 0, 1);
+      const y0 = links[cur].offsetTop + links[cur].offsetHeight / 2;
+      const y1 = links[next].offsetTop + links[next].offsetHeight / 2;
+      boat.style.transform = `translateY(${Math.round(y0 + (y1 - y0) * f)}px) scale(1.4)`;
     };
     window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
     update();
   }
 
