@@ -1053,3 +1053,25 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 }
 .hero-tag { max-width: none; }
 @media (max-width: 760px) { .finale-card .tokens { grid-template-columns: 1fr; } }
+
+/* research slips, dark: lacquered bamboo strips (竹簡) bound by two cords,
+   in the same dark palette as every other card */
+.slip a {
+  color: var(--cream);
+  background:
+    linear-gradient(#a8804a, #a8804a) 0 10px / 100% 3px no-repeat,
+    linear-gradient(#5e4226, #5e4226) 0 13px / 100% 1px no-repeat,
+    linear-gradient(#a8804a, #a8804a) 0 calc(100% - 13px) / 100% 3px no-repeat,
+    linear-gradient(#5e4226, #5e4226) 0 calc(100% - 10px) / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, #1a2522 0 2px, #1d2a26 2px 33px, #26352f 33px 34px, #070b0a 34px 36px);
+  box-shadow:
+    0 -4px 0 0 #31443c, 0 4px 0 0 #040706, -4px 0 0 0 #31443c, 4px 0 0 0 #040706,
+    10px 12px 0 0 rgba(0, 0, 0, 0.35);
+}
+.slip a:hover { filter: brightness(1.15); }
+.slip-title { color: #f6ead0; }
+.slip-role { color: var(--accent); }
+.slip-cite { color: var(--cream-dim); }
+.slip-cite b { color: var(--cream); }
+.slip-points { color: #cfc4ab; }
+.slip-points li::marker { color: var(--accent); }
