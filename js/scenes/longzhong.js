@@ -6,6 +6,13 @@
    valley already lies in the hills' blue shade, and only the peaks and
    the hermitage terrace still hold the last pale-gold light.
    One colour accent: a red plum in full blossom by the gate.
+   The moment (三顧茅廬, the third visit), keyed to s.lt and looping every ~12.5 s:
+   a gust strips snow off the bamboo and petals off the plum as Liu Bei, Guan Yu and
+   Zhang Fei hurry up from the bridge (their horses and groom wait behind); the boy
+   servant pops up at the gate and runs to fetch his master; the door slides open on
+   lamplight, the crane on the ridge takes flight, Zhuge Liang steps out with his fan,
+   bows are exchanged (Zhang Fei stamping, last to bow); they file in, the door shuts,
+   and their shadows talk on the window paper until a squall whites out the valley.
    ===================================================================== */
 (function () {
   const K = PX.K;
@@ -663,6 +670,47 @@
   /** {frame: [facing right, facing left]} */
   const sheet = (frames, pal) => { const o = {}; for (const k in frames) o[k] = [PX.sprite(frames[k], pal), PX.sprite(mirror(frames[k]), pal)]; return o; };
 
+  /**
+   * A red-crowned crane flying close to the viewer (heading left), wing phase a in -1 (down) .. 1 (up).
+   * Painted at native resolution with a dark keyline so it reads against snow and sky alike.
+   */
+  function bigCrane(a, S) {
+    const Wd = Math.round(50 * S), Hd = Math.round(50 * S), cy = Math.round(Hd / 2);
+    const p = new K.Painter(Wd, Hd);
+    const X = (v) => (v + 2) * S, Y = (v) => cy + v * S;
+    const k = '#1a1a26', wh = '#f8f6fc', sh = '#bcc0da';
+    // a tapered wing: broad at the body, swept back, white primaries fingering at the tip, black secondaries
+    const wing = (T, dx, col, sec) => {
+      p.poly([[X(15 + dx), Y(-0.5)], [X(17 + dx), Y(T * 0.45)], [X(20 + dx), Y(T * 0.84)], [X(23 + dx), Y(T)], [X(27 + dx), Y(T * 0.97)], [X(29.5 + dx), Y(T * 0.78)], [X(29 + dx), Y(T * 0.42)], [X(29 + dx), Y(-0.5)]], col);
+      for (const [a0, b0] of [[21.5, 0.92], [24, 1], [26.5, 0.98]]) p.line(X(a0 + dx), Y(T * b0), X(a0 - 1.2 + dx), Y(T * (b0 + 0.13)), col);
+      if (sec) p.poly([[X(25.5 + dx), Y(-0.5)], [X(29 + dx), Y(-0.5)], [X(29 + dx), Y(T * 0.42)], [X(29.5 + dx), Y(T * 0.78)], [X(27.6 + dx), Y(T * 0.76)], [X(26.2 + dx), Y(T * 0.38)]], sec);
+    };
+    wing(-19 * a, 2, sh, '#2a2836');
+    // legs trailing, the black bustle
+    p.line(X(29), Y(1.2), X(46), Y(2.4), '#3a3644');
+    p.line(X(44), Y(2.2), X(47), Y(1.6), '#3a3644');
+    p.poly([[X(26), Y(-1.5)], [X(33), Y(-0.5)], [X(32), Y(2)], [X(26), Y(2)]], k);
+    // body
+    p.ellipse(X(22), Y(0), 7.5 * S, 2.6 * S, wh);
+    p.ellipse(X(23), Y(1.2), 6.5 * S, 1.1 * S, sh);
+    // neck stretched forward, black, with the white nape; red crown; pale bill
+    for (let q = 0; q < Math.max(2, Math.round(1.6 * S)); q++) p.line(X(15), Y(-1) + q, X(5), Y(-2.2) + q, k);
+    p.rect(X(1.5), Y(-3.4), Math.round(4 * S), Math.round(2.6 * S), k);
+    p.rect(X(2.5), Y(-4.4), Math.round(2 * S), Math.max(1, Math.round(1 * S)), '#d8283a');
+    p.rect(X(6), Y(-2.4), Math.max(1, Math.round(1.5 * S)), Math.max(1, Math.round(1 * S)), wh);
+    p.rect(X(-1.5), Y(-2.3), Math.round(3.2 * S), Math.max(1, Math.round(0.8 * S)), '#d8c090');
+    wing(-22 * a, 0, wh, k);
+    // keyline
+    const d = p.buf.d, out = new Uint32Array(d), kl = p.c('#3c3c5c');
+    for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
+      const i = y * Wd + x;
+      if (d[i]) continue;
+      if ((x > 0 && d[i - 1]) || (x < Wd - 1 && d[i + 1]) || (y > 0 && d[i - Wd]) || (y < Hd - 1 && d[i + Wd])) out[i] = kl;
+    }
+    d.set(out);
+    return p.canvas();
+  }
+
   PX.define('longzhong', {
     prewarm: 3.7,
     pixelH: 240,
@@ -994,6 +1042,8 @@
           perch: { x: hut.x - Math.round(hut.rhw * 0.5), y: hut.ry + 1 }, roof: { l: hut.eL, r: hut.eR, y: hut.ry },
           horses, groom: horses.length ? { x: bL - 9, y: bY } : null,
           wood: wcR - wcL > 40 ? { l: wcL, r: wcR, y: wcY } : null,
+          wins: hut.windows.filter((wd) => !wd.door),
+          eave: { l: hut.eL, r: hut.eR, y: hut.top - 3 },
         };
         st.W = W;
         st.cast = {
@@ -1001,6 +1051,9 @@
           km: sheet(KM, CAST.km), boy: sheet(BOY, CAST.boy), groom: sheet(BRO.lb, CAST.groom), wood: sheet(WOOD, CAST.wood),
           dilu: sheet(HORSE, CAST.dilu), hare: sheet(HORSE, CAST.hare), crane: PX.sprite(CRANE_SIT, C.crane),
         };
+        // the pair of cranes that sweep across close to the viewer as the scene arrives
+        const S = PX.clamp(h / 82, 1.3, 2);
+        st.bigCrane = [1, 0.55, -0.2, -0.9, -0.45, 0.35].map((a) => bigCrane(a, S));
       }
       st.mid = pg.canvas();
 
@@ -1089,6 +1142,8 @@
       st.streaks = new PX.Particles(140);
       st.breath = new PX.Particles(40);
       st.spark = new PX.Particles(40);
+      st.aval = new PX.Particles(560);
+      st.powder = new PX.Particles(220);
       st.cranes = { x: w * 0.72, y: tall ? G - 156 : G - 118, v: 5 };
       st.craneCv = CRANE.map((rows) => PX.sprite(rows, C.crane));
       st.mist = (() => {
@@ -1157,7 +1212,7 @@
       ctx.globalAlpha = 1;
       const gx = par(0.6), ox = gx;
       const flutter = Math.sin(t * 11) * gust;
-      swayDraw(ctx, st.grove, gx, 0, G - 12, 1.4, t, 0.5, 3, -gust * 4 + flutter);
+      swayDraw(ctx, st.grove, gx, 0, G - 12, 1.4, t, 0.5, 3, -gust * 6 + flutter);
       ctx.drawImage(st.mid, gx, 0);
       for (let i = 0; i < st.windows.length; i++) {
         const wd = st.windows[i];
@@ -1191,6 +1246,21 @@
       const breathe = (x, y, dir, n = 1) => {
         for (let k = 0; k < n; k++) st.breath.add({ x: x + ox, y, vx: dir * (3 + rnd() * 4) - gust * 20, vy: -3 - rnd() * 3, life: 0.8 + rnd() * 0.6, max: 1.4 });
       };
+
+      // once the door shuts, the talk by lamplight (the Longzhong Plan): shadows on the window paper,
+      // Liu Bei leaning in at the left window, Zhuge Liang and his fan at the right
+      if (E.wins.length >= 2 && ph > T.doorClose + 0.3) {
+        ctx.fillStyle = 'rgba(58,22,10,0.78)';
+        const sil = (wd, face, fan) => {
+          const hx = wd.x + ox + Math.round(wd.w * (face > 0 ? 0.35 : 0.65)), hy = wd.y + Math.max(1, wd.h - 7);
+          const lean = face > 0 ? Math.round(Math.sin(t * 1.3) * 0.6 + 0.4) : 0;
+          ctx.fillRect(hx - 1 + lean, hy, 3, 3); ctx.fillRect(hx + lean, hy - 1, 1, 1);
+          ctx.fillRect(hx - 3, hy + 3, 6, wd.y + wd.h - hy - 3);
+          if (fan) { const fy = hy + (Math.floor(t * 2.6) % 2 ? -1 : 1); ctx.fillRect(hx + face * 3, fy, 2, 3); ctx.fillRect(hx + face * 2, fy + 3, 1, 2); }
+        };
+        sil(E.wins[0], 1, false);
+        sil(E.wins[E.wins.length - 1], -1, true);
+      }
 
       // the cottage door slides open on lamplight, then shuts again once everyone is inside
       const open = ph < 0 ? 0 : PX.clamp((ph - T.doorOpen) / 0.45, 0, 1) - PX.clamp((ph - T.doorClose) / 0.5, 0, 1);
@@ -1260,7 +1330,16 @@
           if (d >= E.dDoor) continue;
         }
         if (fr === 'walk') fr = ['walk1', 'stand', 'walk2', 'stand'][Math.floor(d / 3.5) % 4];
-        const [x, y] = at(d);
+        // they line up abreast on the snowy lip before the gate (whatever the track's slope), and file in from there
+        const Lx = E.gX - off, Ly = E.G + 1;
+        let x, y;
+        if (ph >= T.go && d < E.dGate) { x = E.gX - (E.dGate - d); y = Ly; }
+        else if (ph >= T.arrive && ph < T.go) { x = Lx; y = Ly; }
+        else {
+          [x, y] = at(d);
+          const k = ph < 0 || ph >= T.arrive ? 0 : PX.smooth(PX.clamp((ph - (T.arrive - 0.7)) / 0.7, 0, 1));
+          x += (Lx - x) * k; y += (Ly - y) * k;
+        }
         bros.push({ id, i, d, x, y, fr, jig, back: d > E.dGate + 0.5 });
       }
       const weapon = (b) => {
@@ -1313,14 +1392,38 @@
       if (boy) fig(CS.boy, boy.fr, boy.flip, boy.x, boy.y);
       const back = bros.filter((b) => b.back).sort((a, b) => b.d - a.d);
       for (const b of back) { fig(CS[b.id], b.fr, false, b.x, b.y - b.jig); weapon(b); }
+      // the door slams open and the whole snow load avalanches off the front eave
+      if (ph >= T.doorOpen && ph < T.doorOpen + 0.4) {
+        const ev = E.eave, n = Math.round((520 * dt) / 0.4);
+        for (let k = 0; k < n; k++) st.aval.add({ x: ev.l - 2 + rnd() * (ev.r - ev.l + 4), y: ev.y - rnd() * 6, vx: -4 + rnd() * 8, vy: 2 + rnd() * 18, life: 2, max: 2, sz: 2 + Math.floor(rnd() * 2.5) });
+        // the slab breaking off the eave throws up a burst of powder at roof height
+        for (let k = 0; k < n / 6; k++) st.powder.add({ x: ev.l + rnd() * (ev.r - ev.l), y: ev.y - 2 - rnd() * 6, vx: (rnd() - 0.5) * 30, vy: -6 - rnd() * 10, life: 0.8 + rnd() * 0.8, max: 1.6 });
+      }
+      if (st.aval.p.length) {
+        st.aval.step(dt, (q) => {
+          q.vy += 170 * dt;
+          if (q.y >= E.G - 12) { q.life = 0; if (rnd() < 0.55) st.powder.add({ x: q.x, y: E.G - 13 - rnd() * 3, vx: (rnd() - 0.5) * 50, vy: -5 - rnd() * 12, life: 1 + rnd() * 1.2, max: 2.2 }); }
+        });
+        for (const q of st.aval.p) { ctx.fillStyle = q.sz > 2 ? '#fbf8fc' : q.sz > 1 ? '#eceaf6' : '#d4d4ea'; ctx.fillRect(Math.round(q.x) + ox, Math.round(q.y), q.sz, q.sz + 1); }
+      }
       // whoever is on the terrace passes behind the wall: paint the wall back over their legs
-      if (km || boy || back.length) for (const [a, b] of E.strips) ctx.drawImage(st.mid, a, E.G - 12, b - a + 1, 12, a + ox, E.G - 12, b - a + 1, 12);
+      if (km || boy || back.length || st.aval.p.length) for (const [a, b] of E.strips) ctx.drawImage(st.mid, a, E.G - 12, b - a + 1, 12, a + ox, E.G - 12, b - a + 1, 12);
       if (open > 0) {
         // lamplight across the snow on the wall's coping
         ctx.fillStyle = `rgba(255,214,150,${(0.6 * open).toFixed(2)})`;
         ctx.fillRect(D.x + ox - 3, E.G - 12, D.w + 6, 2);
         ctx.fillStyle = `rgba(255,214,150,${(0.3 * open).toFixed(2)})`;
         ctx.fillRect(D.x + ox - 8, E.G - 12, 5, 1); ctx.fillRect(D.x + ox + D.w + 3, E.G - 12, 6, 1);
+      }
+
+      // the powder cloud billows up over the wall and slowly clears from the lit doorway
+      if (st.powder.p.length) {
+        st.powder.step(dt, (q) => { q.vx *= 1 - dt * 2; q.vy *= 1 - dt * 1.5; });
+        for (const q of st.powder.p) {
+          const age = 1 - q.life / q.max;
+          ctx.fillStyle = `rgba(242,240,250,${age < 0.35 ? 0.85 : age < 0.7 ? 0.55 : 0.28})`;
+          PX.disc(ctx, q.x + ox, q.y, 1 + Math.round(age * 5));
+        }
       }
 
       // fresh footprints behind the brothers on the trodden track
@@ -1407,7 +1510,7 @@
           st.petals.add({ x: px0, y: py0, vx: -4 - Math.random() * 4, vy: 4 + Math.random() * 3, life: 8, max: 8, p: Math.random() * 6 });
         }
         // the gust strips the plum: a red flurry streams off downwind
-        if (gust > 0.3 && ph < 1.2) for (let k = 0; k < 2; k++) if (rnd() < dt * 22) {
+        if (gust > 0.3 && ph < 1.2) for (let k = 0; k < 3; k++) if (rnd() < dt * 30) {
           const [px0, py0] = st.flowers[Math.floor(rnd() * st.flowers.length)];
           st.petals.add({ x: px0, y: py0, vx: -16 - rnd() * 22, vy: 2 + rnd() * 8, life: 6, max: 6, p: rnd() * 6 });
         }
@@ -1435,8 +1538,8 @@
             for (let k = 0; k < n; k++) st.puffs.add({ x: px0 + ox2 + (rnd() - 0.5) * 5, y: py0 + oy + (rnd() - 0.5) * 2, vx: -8 - rnd() * 24, vy: -3 + rnd() * 5, life: 1 + rnd() * 0.9, max: 1.9, big: k < big });
           }
         };
-        dump(st.groveClumps, gx, 0, 8, 3);
-        dump(st.fgClumps, fx, fyy, 12, 4);
+        dump(st.groveClumps, gx, 0, 10, 4);
+        dump(st.fgClumps, fx, fyy, 16, 6);
         // ground drift: loose snow skating across the fields
         if (gust > 0.2) for (let k = 0; k < 4; k++) if (rnd() < dt * 30 * gust) st.puffs.add({ x: rnd() * (w + 60), y: G - 4 + rnd() * (h - G - 6), vx: -70 - rnd() * 60, vy: -1 - rnd() * 2, life: 0.6 + rnd() * 0.6, max: 1.2, big: false, g: 2 });
         // spindrift torn off the cottage ridge
@@ -1466,17 +1569,70 @@
         }
       }
 
+      // as the master appears the low sun breaks through: shafts of gold fan out across the valley
+      if (ph >= T.kmIn - 0.15 && ph < T.kmIn + 4.4) {
+        const grow = PX.clamp((ph - (T.kmIn - 0.15)) / 0.55, 0, 1);
+        const fade = 1 - PX.clamp(Math.ceil(((ph - (T.kmIn + 2.9)) / 1.4) * 4) / 4, 0, 1);
+        const sx = st.sunX + par(0.06), sy = st.sunY, reach = (w + 30 - sx) * grow;
+        PX.glow(ctx, sx, sy, Math.round(26 + 16 * grow), '#fff4dc', 0.5 * fade);
+        const rays = [0.03, 0.11, 0.2, 0.31, 0.46];
+        for (let r = 0; r < rays.length; r++) {
+          const tn = Math.tan(rays[r] + Math.sin(t * 0.4 + r * 1.7) * 0.015);
+          for (let dx = 8; dx < reach; dx += 3) {
+            const y = sy + dx * tn, th = 1 + dx * (r % 2 ? 0.05 : 0.08);
+            if (y - th > h) break;
+            ctx.fillStyle = `rgba(255,228,176,${(0.15 * fade).toFixed(3)})`;
+            ctx.fillRect(Math.round(sx + dx), Math.round(y - th / 2), 3, Math.round(th));
+            ctx.fillStyle = `rgba(255,240,206,${(0.18 * fade).toFixed(3)})`;
+            ctx.fillRect(Math.round(sx + dx), Math.round(y - th * 0.15), 3, Math.max(1, Math.round(th * 0.3)));
+          }
+        }
+      }
+      // the cranes' shadows race across the snow
+      const craneU = (i) => (ph - 0.05 - i * 0.4) / 2.6;
+      if (ph >= 0 && ph < 3.2) {
+        const cw = st.bigCrane[0].width;
+        ctx.fillStyle = 'rgba(64,66,132,0.22)';
+        for (let i = 0; i < 2; i++) {
+          const u = craneU(i);
+          if (u < 0 || u > 1) continue;
+          const x = w + 10 - u * (w + cw + 30), sy2 = Math.round(G + 22 + i * 8);
+          ctx.fillRect(Math.round(x + cw * 0.35), sy2, Math.round(cw * 0.5), 2);
+          ctx.fillRect(Math.round(x + cw * 0.45), sy2 + 2, Math.round(cw * 0.3), 1);
+        }
+      }
       ctx.drawImage(st.fg, fx, fyy);
-      swayDraw(ctx, st.fgBam, fx, fyy, h - 40, 2.5, t, 2.2, 3, -gust * 7 + flutter * 1.5);
+      swayDraw(ctx, st.fgBam, fx, fyy, h - 40, 2.5, t, 2.2, 3, -gust * 11 + flutter * 2);
       snowLayer(st.snow[2], '#ffffff', 2, 1);
+      // a pair of red-crowned cranes sweeps across the whole frame, close to the viewer
+      if (ph >= 0 && ph < 3.2) {
+        const cw = st.bigCrane[0].width, ch = st.bigCrane[0].height;
+        for (let i = 0; i < 2; i++) {
+          const u = craneU(i);
+          if (u < 0 || u > 1) continue;
+          const x = w + 10 - u * (w + cw + 30);
+          const y = h * (0.3 + i * 0.1) + Math.sin(u * Math.PI) * h * 0.1;
+          ctx.drawImage(st.bigCrane[Math.floor(ph * 11 + i * 3) % 6], Math.round(x), Math.round(y - ch / 2));
+        }
+      }
 
       // wind streaks: the gust, and the squall that whites out the valley between visits
       const squall = ph < 0 ? 0 : ph >= E.P - 0.7 ? Math.ceil(((ph - (E.P - 0.7)) / 0.7) * 4) / 4 : loop > 0 && ph < 0.6 ? Math.ceil((1 - ph / 0.6) * 4) / 4 : 0;
       const sRate = gust * 280 + squall * 220;
-      for (let k = 0; k < 4; k++) if (rnd() < dt * sRate / 4) st.streaks.add({ x: w + rnd() * 40, y: rnd() * h, vx: -170 - rnd() * 110, vy: 12 + rnd() * 10, life: 1.2, max: 1.2, n: 3 + Math.floor(rnd() * 9) });
-      st.streaks.step(dt, (q) => { if (q.x < -12) q.life = 0; });
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      for (const q of st.streaks.p) ctx.fillRect(Math.round(q.x), Math.round(q.y), q.n, 1);
+      const streak = (x) => st.streaks.add({ x, y: rnd() * h, vx: -220 - rnd() * 140, vy: 14 + rnd() * 12, life: 0.3 + rnd() * 0.3, max: 0.6, n: 4 + Math.floor(rnd() * 11) });
+      for (let k = 0; k < 4; k++) if (rnd() < dt * sRate / 4) streak(rnd() * (w + 40));
+      // the gust front: a wall of blown snow sweeping right to left across the valley
+      if (ph >= 0 && ph < 1.3) {
+        const fX = st.W + 10 - ((ph - 0.05) / 1.1) * (st.W + 40) + gx;
+        for (let k = 0; k < 6; k++) if (rnd() < dt * 40) streak(fX + rnd() * 50);
+      }
+      st.streaks.step(dt, (q) => { if (q.x < -16) q.life = 0; });
+      for (const q of st.streaks.p) {
+        const x = Math.round(q.x), y = Math.round(q.y);
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x, y, Math.ceil(q.n * 0.4), 1);
+        ctx.fillStyle = 'rgba(238,238,250,0.5)'; ctx.fillRect(x + Math.ceil(q.n * 0.4), y, q.n - Math.ceil(q.n * 0.4), 1);
+        ctx.fillStyle = 'rgba(112,114,170,0.35)'; ctx.fillRect(x + 1, y + 1, Math.ceil(q.n * 0.6), 1);
+      }
       if (squall > 0) {
         ctx.fillStyle = `rgba(230,228,242,${(squall * 0.88).toFixed(2)})`;
         ctx.fillRect(0, 0, w, h);

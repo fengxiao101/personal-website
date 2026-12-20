@@ -99,7 +99,7 @@
   function onScroll() {
     const y = window.scrollY;
     nav.classList.toggle('scrolled', y > 40);
-    if (hero) hero.scroll = Math.min(1, y / Math.max(1, hero.ch));
+    if (hero) hero.scroll = Math.min(1, y / Math.max(1, hero.ch || 1));
     // scroll progress of each visible scene: -1 (entering at the bottom) … 1 (leaving at the top)
     const vh = window.innerHeight;
     for (const s of scenes) {

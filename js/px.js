@@ -745,6 +745,14 @@
       this.mx = 0; this.my = 0; this.tmx = 0; this.tmy = 0;
       this.scroll = 0;
       this.st = {}; // scene state
+      // Painting a scene is the expensive part, so it waits until the reader scrolls near it (see PX.mount).
+      this.ready = false;
+      this.resize();
+    }
+    /** paint the scene for the first time (idempotent) */
+    ensure() {
+      if (this.ready) return;
+      this.ready = true;
       this.resize();
     }
     resize() {
@@ -759,6 +767,11 @@
       }
       scale = clamp(scale, d.minScale || 2, d.maxScale || 6);
       if (!d.fixedW) while (scale > (d.minScale || 2) && cw / scale < (d.minW || 160)) scale--;
+      if (!this.ready) {
+        // not painted yet: only reserve the space a fixed-size scene will take, so nothing jumps later
+        if (d.fixedW) { this.host.style.width = d.fixedW * scale + 'px'; this.host.style.height = d.fixedH * scale + 'px'; }
+        return;
+      }
       if (this.cw === cw && this.ch === ch && this.scale === scale) return;
       this.cw = cw; this.ch = ch; this.scale = scale;
       this.w = Math.ceil(cw / scale);
@@ -784,6 +797,7 @@
       // Still frames (reduced motion) should catch each scene mid-moment:
       // run the simulation forward silently before the first paint.
       if (PX.reduced && d.prewarm) {
+        this.t = d.t0 || 0; // rebuilt (resize, fonts): simulate from the start again, not on top of the last run
         for (let i = 0; i < d.prewarm * 30; i++) { this.t += 1 / 30; this.lt = this.t - this.arrive; d.frame(this, this.t, 1 / 30); }
       }
       this.draw(0);
@@ -807,8 +821,19 @@
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting && !s.visible) s.entered = true; // scrolled (back) into view
         s.visible = e.isIntersecting;
+        if (s.visible) s.ensure(); // on screen: paint now
       }), { rootMargin: '120px' });
       io.observe(host);
+      // About a screen ahead: paint it while the browser is idle, so it's ready before the reader gets there.
+      if (!def.eager) {
+        const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+        const pre = new IntersectionObserver((es) => {
+          if (!es.some((e) => e.isIntersecting)) return;
+          pre.disconnect();
+          idle(() => s.ensure(), { timeout: 700 });
+        }, { rootMargin: '100% 0px 100% 0px' });
+        pre.observe(host);
+      }
       // arrival: once about a third of the painting (or of the screen, for tall ones) is showing.
       // Leaving the screen entirely re-arms it, so the moment plays again on the way back.
       if (!PX.reduced) {
@@ -822,6 +847,7 @@
         io2.observe(host);
       }
     } else { s.visible = true; s.arrive = 0; }
+    if (def.eager || !('IntersectionObserver' in window)) s.ensure();
     return s;
   };
 
@@ -830,7 +856,7 @@
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     for (const s of PX.live) {
-      if (!s.visible || PX.paused) continue;
+      if (!s.visible || !s.ready || PX.paused) continue;
       s.t += dt;
       s.draw(dt);
     }
@@ -843,15 +869,7 @@
     requestAnimationFrame((n) => { last = n; tick(n); });
   };
 
-  // shared input
-  window.addEventListener('pointermove', (e) => {
-    for (const s of PX.live) {
-      if (!s.visible) continue;
-      const r = s.host.getBoundingClientRect();
-      s.tmx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
-      s.tmy = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
-    }
-  }, { passive: true });
+  // (paintings used to drift with the mouse; that was distracting, so s.mx / s.my stay 0 and only scroll moves them)
   let rz;
   window.addEventListener('resize', () => {
     clearTimeout(rz);

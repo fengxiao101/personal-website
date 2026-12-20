@@ -210,6 +210,57 @@
     BIRD.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (map[row[i]]) { ctx.fillStyle = map[row[i]]; ctx.fillRect(x + i, y + j, 1, 1); } });
   }
 
+  /**
+   * The bronze bird come alive, seen from above as it flies (facing right): spread 'M' wings,
+   * crested head, long phoenix tail streamers, all in the gilt ramp with a dark outline so it
+   * reads against both the bright sky and the pale terraces. dy = wingtip lift (−up, +down).
+   * Returns [facing right, facing left].
+   */
+  function mkGoldBird(dy) {
+    const P = new K.Painter(42, 30), cx = 21, cy = 14;
+    const G0 = C.gold[0], G1 = C.gold[1], G2 = C.gold[2], G3 = C.gold[3];
+    // phoenix tail: a short fan and two long streamers that curl behind
+    P.poly([[cx - 4, cy], [cx - 9, cy - 1], [cx - 11, cy + 1], [cx - 9, cy + 3], [cx - 4, cy + 2]], G1);
+    P.rect(cx - 9, cy, 4, 1, G2);
+    const curl = (pts, col, tipCol) => pts.forEach(([x, y], i) => P.px(cx + x, cy + y, i >= pts.length - 2 ? tipCol : col));
+    curl([[-11, 0], [-12, 0], [-13, -1], [-14, -1], [-15, -1], [-16, 0], [-17, 1], [-18, 1], [-19, 0], [-20, -1]], G2, G3);
+    curl([[-11, 2], [-12, 3], [-13, 3], [-14, 4], [-15, 5], [-16, 5], [-17, 5], [-18, 4]], G1, G3);
+    for (const sd of [-1, 1]) {
+      const tip = [cx + sd * 18, cy + dy], elb = [cx + sd * 9, cy + Math.round(dy * 0.55) - 2];
+      const wing = [[cx + sd, cy - 1], elb, tip, [cx + sd * 11, cy + 2 + Math.round(dy * 0.55)], [cx + sd * 3, cy + 2]];
+      P.poly(wing, G1);
+      P.poly(wing.map(([x, y], i) => [x, i < 3 ? y : y - 1]), G2);
+      // lit leading edge and feather notches on the trailing edge
+      const seg = (a, b) => { const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); for (let i = 0; i <= n; i++) P.px(Math.round(a[0] + ((b[0] - a[0]) * i) / n), Math.round(a[1] + ((b[1] - a[1]) * i) / n), G3); };
+      seg([cx + sd, cy - 1], elb); seg(elb, tip);
+      for (let k = 10; k <= 17; k += 2) P.px(cx + sd * k, cy + 1 + Math.round(dy * (k / 18)) + (dy < 0 ? 1 : 0), G0);
+    }
+    // body
+    P.ellipse(cx, cy + 1, 5, 1.6, G2);
+    P.rect(cx - 4, cy + 2, 8, 1, G1);
+    P.rect(cx - 3, cy, 5, 1, G3);
+    // head with a swept crest, eye and beak
+    P.circle(cx + 7, cy, 2.2, G2);
+    P.px(cx + 6, cy - 1, G3); P.px(cx + 7, cy - 2, G3);
+    P.px(cx + 5, cy - 3, G3); P.px(cx + 4, cy - 4, G3); P.px(cx + 3, cy - 5, G2); P.px(cx + 6, cy - 3, G2);
+    P.px(cx + 8, cy - 1, '#2a1a10');
+    P.px(cx + 10, cy, '#d8701e'); P.px(cx + 11, cy, '#d8701e'); P.px(cx + 10, cy + 1, '#a04a18');
+    // dark outline around the whole silhouette
+    const cv = P.canvas(), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const id = g.getImageData(0, 0, W, H), d = id.data, a0 = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) a0[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+    const oc = rgb('#3c2410');
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (a0[i]) continue;
+      if ((x > 0 && a0[i - 1]) || (x < W - 1 && a0[i + 1]) || (y > 0 && a0[i - W]) || (y < H - 1 && a0[i + W])) { d[i * 4] = oc[0]; d[i * 4 + 1] = oc[1]; d[i * 4 + 2] = oc[2]; d[i * 4 + 3] = 255; }
+    }
+    g.putImageData(id, 0, 0);
+    const fl = PX.canvas(W, H);
+    fl.ctx.scale(-1, 1); fl.ctx.drawImage(cv, -W, 0);
+    return [cv, fl];
+  }
+
   /** a great Wei banner: navy field, gold hem, the character 魏, red flame-tongues below */
   function mkBanner(bw, bh, size) {
     const c = PX.canvas(bw, bh + 3), g = c.ctx;
@@ -384,7 +435,7 @@
 
   /* -------------------------------------------------------------- scene */
   PX.define('terrace', {
-    prewarm: 2.1, // still frame (reduced motion) lands on the blaze, banners up, sparrows bursting
+    prewarm: 2.75, // still frame (reduced motion): the bronze bird in flight trailing gold, banners up, sparrows bursting
     pixelH: 200,
     minW: 190,
     seed: 210,
@@ -524,7 +575,12 @@
       pa.rect(fx, h3.roofY - 5, 1, 5, C.gold[0]);
       pa.px(fx - 1, h3.roofY - 2, C.gold[1]); pa.px(fx + 1, h3.roofY - 2, C.gold[0]);
       const birdX = fx - 7, birdY = h3.roofY - 14;
-      drawBird(pa, birdX, birdY);
+      // the finial is drawn live (not baked) so it can leave its perch and fly
+      {
+        const fp = new K.Painter(16, 10);
+        drawBird(fp, 0, 0);
+        st.finial = rimLight(fp.canvas(), { left: 0.3, top: 0.3 });
+      }
       st.bird = { x: birdX, y: birdY };
       // Metal Tiger (left): hall + a tall tower behind its right shoulder
       {
@@ -564,20 +620,35 @@
       }
       // sparrows perched along the three eaves of the Bronze Bird — they burst when the bird blazes
       const bx = birdX + 7, by = birdY + 5;
-      st.glintAt = { x: bx, y: by - 2 };
+      // (on short, narrow canvases the finial can sit at the very top edge: keep the blaze's centre on screen)
+      const gy0 = Math.max(by - 2, 5);
+      st.glintAt = { x: bx, y: gy0 };
       const ray = (set) => {
         const r = new K.Painter(W, G + 4);
-        set.forEach(([a, wd]) => r.poly([[bx, by - 2], [bx + Math.cos(a - wd) * 700, by - 2 + Math.sin(a - wd) * 700], [bx + Math.cos(a + wd) * 700, by - 2 + Math.sin(a + wd) * 700]], '#fff0b8'));
+        set.forEach(([a, wd]) => r.poly([[bx, gy0], [bx + Math.cos(a - wd) * 700, gy0 + Math.sin(a - wd) * 700], [bx + Math.cos(a + wd) * 700, gy0 + Math.sin(a + wd) * 700]], '#fff0b8'));
         return r.canvas();
       };
-      st.bRays = ray([[-2.9, 0.035], [-2.35, 0.025], [-1.85, 0.03], [-1.3, 0.035], [-0.78, 0.025], [-0.25, 0.035], [0.2, 0.02], [2.95, 0.02]]);
-      st.bRays2 = ray([[-2.62, 0.025], [-2.1, 0.035], [-1.57, 0.02], [-1.05, 0.03], [-0.5, 0.03], [0.02, 0.025], [3.1, 0.02]]);
+      st.bRays = ray([[-2.9, 0.035], [-2.35, 0.025], [-1.85, 0.03], [-1.3, 0.035], [-0.78, 0.025], [-0.25, 0.035], [0.18, 0.03], [0.5, 0.035], [2.65, 0.035], [2.95, 0.03]]);
+      st.bRays2 = ray([[-2.62, 0.025], [-2.1, 0.035], [-1.57, 0.02], [-1.05, 0.03], [-0.5, 0.03], [0.02, 0.03], [0.34, 0.025], [0.8, 0.03], [2.35, 0.03], [2.8, 0.025], [3.12, 0.03]]);
       const ctrl = [[bx, by + 16], [bx + w * 0.08, by + 1], [bx + w * 0.2, by - 2], [bx + w * 0.29, by + 12], [bx + w * 0.24, by + 30], [bx + w * 0.1, by + 27], [bx - w * 0.08, by + 13], [bx - w * 0.26, by + 2], [bx - w * 0.42, by - 14], [bx - w * 0.62, by - 44]];
       st.fpath = K.spline(ctrl, 10);
+      // the bronze bird's flight: lift off left past the sun, swoop low across the front of the three
+      // terraces, climb on the right and glide back down onto its perch (one circuit of the terrace)
+      {
+        const lo = Math.max(26, G - 60 - by); // the low pass skims the galleries, against the far hills
+        const fc = [[bx, by], [bx - w * 0.07, by - 5], [bx - w * 0.21, by + 3], [bx - w * 0.31, by + lo * 0.45], [bx - w * 0.2, by + lo * 0.9],
+          [bx, by + lo], [bx + w * 0.2, by + lo * 0.88], [bx + w * 0.31, by + lo * 0.42], [bx + w * 0.2, by - 1], [bx + w * 0.07, by - 6], [bx, by]];
+        const pts = K.spline(fc.map(([x, y]) => [x, Math.max(9, y)]).map((p, i, a) => (i === 0 || i === a.length - 1 ? [bx, by] : p)), 12);
+        const cum = [0];
+        for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        st.flight = { pts, cum, L: cum[cum.length - 1] };
+      }
+      st.gold = [-11, -5, 6, -5].map((dy) => mkGoldBird(dy));
+      st.sparks = new PX.Particles(220);
       const RF = PX.rng(1210);
       st.sparrows = [];
       const halls = [h1, h2, h3];
-      const nSp = w > 300 ? 30 : 18;
+      const nSp = w > 300 ? 22 : 14;
       for (let i = 0; i < nSp; i++) {
         const hh = halls[i % 3];
         const x0 = Math.round(hh.left + 2 + RF() * (hh.right - hh.left - 4)), y0 = hh.eaveY - 1;
@@ -789,12 +860,12 @@
         const k = (ev - b0) / 1.1;
         if (k < 0 || k >= 1) continue;
         const r = 3 + 58 * ease(k), dx = st.drum.x + ax, dy = st.drum.y + ay;
-        ctx.fillStyle = `rgba(255,246,214,${(0.95 * (1 - k)).toFixed(2)})`; ring(ctx, dx, dy, r, 0.45);
+        ctx.fillStyle = `rgba(255,246,214,${(0.95 * (1 - k)).toFixed(2)})`; ring(ctx, dx, dy, r, 0.45); ring(ctx, dx, dy - 1, r, 0.45);
         ctx.fillStyle = `rgba(214,140,52,${(0.8 * (1 - k)).toFixed(2)})`; ring(ctx, dx, dy + 1, Math.max(1, r - 1.5), 0.45);
       }
 
       // halberd guards lining the stair (they lift their halberds as Cao Cao passes)
-      const caoY = on ? st.G - 2 - 25 * ev : 1e9;
+      const caoY = on ? st.G - 6 - 22.5 * ev : 1e9;
       for (const g of st.guards) {
         const x = g.x + ax, y = g.y + ay;
         const up = Math.abs(caoY - g.y) < 7 ? 2 : 0;
@@ -804,33 +875,70 @@
         ctx.fillStyle = up ? '#fffbe6' : '#d8d4e4'; ctx.fillRect(hx, y - 10 - up, 1, 2); ctx.fillRect(hx - g.sx, y - 8 - up, 1, 1);
       }
 
-      // the procession up the central stair (emerges from behind the gatehouse roof, enters the hall)
+      // the procession up the central stair (emerges from behind the gatehouse roof, enters the hall):
+      // two halberdiers abreast, Cao Cao in red under the yellow canopy, its bearer, two officials abreast
       if (on) {
-        const order = ['guardB', 'guardB', 'cao', 'offB', 'offB', 'offB'];
-        for (let i = order.length - 1; i >= 0; i--) {
-          const fy = st.G - 14 + i * 6 - 25 * ev;
+        const V = 22.5, troop = [[0, -3, 'guardB', -1], [0, 1, 'guardB', 1], [1, -1, 'cao'], [2, -1, 'offB'], [3, -3, 'offB'], [3, 1, 'offB']];
+        let caoTop = null;
+        for (const [row, dx, k, hal] of troop) {
+          const fy = st.G - 16 + [0, 10, 17, 24][row] - V * ev;
           if (fy < st.cT2 - 2 || fy > st.G) continue;
-          const x = st.fx - 1 + ax, y = Math.round(fy) - 5 + ay - (Math.floor(ev * 8 + i) & 1);
-          ctx.drawImage(spr(order[i]), x, y);
-          if (order[i] === 'guardB') { ctx.fillStyle = '#4a3a34'; ctx.fillRect(x + 3, y - 3, 1, 8); ctx.fillStyle = '#d8d4e4'; ctx.fillRect(x + 3, y - 5, 1, 2); }
-          if (i === 3) {
-            // the canopy-bearer holds the yellow 華蓋 over Cao Cao
-            const cy = y - 6 - 5;
-            ctx.fillStyle = '#4a3a34'; ctx.fillRect(x + 3, cy + 2, 1, y - cy - 1);
-            ctx.fillStyle = '#6e4a20'; ctx.fillRect(x - 3, cy + 1, 9, 1); ctx.fillRect(x, cy - 3, 3, 1);
-            ctx.fillStyle = '#e8a83a'; ctx.fillRect(x - 3, cy, 9, 1); ctx.fillRect(x - 2, cy - 1, 7, 1); ctx.fillRect(x - 1, cy - 2, 5, 1);
-            ctx.fillStyle = '#fff0a8'; ctx.fillRect(x - 2, cy - 1, 2, 1); ctx.fillRect(x - 1, cy - 2, 1, 1);
-            ctx.fillStyle = C.red; for (let k = -3; k <= 5; k += 2) ctx.fillRect(x + k, cy + 2, 1, 1);
+          const x = st.fx + dx + ax, y = Math.round(fy) - 5 + ay - (Math.floor(ev * 8 + row + dx) & 1);
+          ctx.drawImage(spr(k), x, y);
+          if (hal) {
+            const hx = x + (hal > 0 ? 3 : -1);
+            ctx.fillStyle = '#4a3a34'; ctx.fillRect(hx, y - 3, 1, 8); ctx.fillStyle = '#d8d4e4'; ctx.fillRect(hx, y - 5, 1, 2);
+          }
+          if (k === 'cao') caoTop = y;
+          if (row === 2 && caoTop != null) {
+            // the bearer holds the 華蓋 canopy over Cao Cao
+            const x0 = st.fx - 1 + ax, cy = caoTop - 4;
+            ctx.fillStyle = '#4a3a34'; ctx.fillRect(x0 + 3, cy + 2, 1, y - cy);
+            ctx.fillStyle = '#6e4a20'; ctx.fillRect(x0 - 3, cy + 1, 9, 1); ctx.fillRect(x0, cy - 3, 3, 1);
+            ctx.fillStyle = '#e8a83a'; ctx.fillRect(x0 - 3, cy, 9, 1); ctx.fillRect(x0 - 2, cy - 1, 7, 1); ctx.fillRect(x0 - 1, cy - 2, 5, 1);
+            ctx.fillStyle = '#fff0a8'; ctx.fillRect(x0 - 2, cy - 1, 2, 1); ctx.fillRect(x0 - 1, cy - 2, 1, 1);
+            ctx.fillStyle = C.red; for (let q = -3; q <= 5; q += 2) ctx.fillRect(x0 + q, cy + 2, 1, 1);
           }
         }
       }
+
+      // the bronze bird comes alive: it leaves the roof at the blaze, flies one circuit of the terrace
+      // trailing gold, and glides back onto its perch
+      const TO = GL, LAND = GL + 4.4;
+      let fb = null;
+      if (on && ev >= TO && ev < LAND) {
+        const F = st.flight, f = (ev - TO) / (LAND - TO), dd = 0.4 * PX.smooth(f) + 0.6 * f;
+        const at = (q) => {
+          const Lq = q * F.L;
+          let i = 1;
+          while (i < F.cum.length - 1 && F.cum[i] < Lq) i++;
+          const k = (Lq - F.cum[i - 1]) / Math.max(1e-6, F.cum[i] - F.cum[i - 1]), a = F.pts[i - 1], b = F.pts[i];
+          return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+        };
+        const p = at(dd), p2 = at(Math.min(1, dd + 0.012));
+        // flapping, then a long glide with wings spread for the landing
+        const fr = f > 0.86 ? 1 : f > 0.62 && f < 0.7 ? 1 : Math.floor(ev * 11) % 4;
+        const trail = [];
+        for (let k = 1; k <= 14; k++) { const q = dd - k * 0.0045; if (q <= 0) break; trail.push(at(q)); }
+        fb = { x: p[0], y: p[1], dir: p2[0] >= p[0] ? 0 : 1, fr, f, trail };
+        // gold sparks shed from the wings (a burst as it shakes free of the roof)
+        const burst = ev - TO < 0.22;
+        let n = dt * (burst ? 300 : 110);
+        while (n > 0) {
+          if (n < 1 && Math.random() > n) break;
+          n--;
+          const a = Math.random() * 6.283, v = burst ? 22 + Math.random() * 30 : 3 + Math.random() * 6;
+          st.sparks.add({ x: p[0] + (Math.random() - 0.5) * 8, y: p[1] + (Math.random() - 0.5) * 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 + 4, life: 0.35 + Math.random() * 0.7 });
+        }
+      }
+      st.sparks.step(dt, (q) => { q.vy += 16 * dt; q.vx *= 0.96; });
 
       // the bronze bird catches the sun
       {
         const b = st.bird, bx = b.x + ax, by = b.y + ay;
         const cyc = (t % 4.2) / 4.2;
-        PX.glow(ctx, bx + 7, by + 5, 6 + Math.round(Math.sin(t * 2) * 1), '#ffe08a', 0.22);
-        const busy = on && ev > GL - 1 && ev < GL + 1.6;
+        if (!fb) { ctx.drawImage(st.finial, bx, by); PX.glow(ctx, bx + 7, by + 5, 6 + Math.round(Math.sin(t * 2) * 1), '#ffe08a', 0.22); }
+        const busy = on && ev > GL - 1 && ev < LAND + 0.8;
         if (cyc < 0.16 && !busy) {
           const k = Math.sin((cyc / 0.16) * Math.PI);
           const L = Math.round(1 + k * 5), sx = bx + 2, sy = by + 1;
@@ -848,19 +956,11 @@
           // the blaze: rays fan across the sky, stepped halo, the bird white-hot, a four-point star
           const gx = st.glintAt.x + ax, gy = st.glintAt.y + ay;
           const sw = 0.5 + 0.5 * Math.sin(ev * 3);
-          ctx.globalAlpha = 0.42 * env * sw; ctx.drawImage(st.bRays, ax, ay);
-          ctx.globalAlpha = 0.42 * env * (1 - sw); ctx.drawImage(st.bRays2, ax, ay);
+          ctx.globalAlpha = 0.6 * env * (0.4 + 0.6 * sw); ctx.drawImage(st.bRays, ax, ay);
+          ctx.globalAlpha = 0.6 * env * (1 - 0.6 * sw); ctx.drawImage(st.bRays2, ax, ay);
           ctx.globalAlpha = 1;
-          PX.glow(ctx, gx, gy, Math.round(8 + 22 * env), '#ffe8a0', 0.9 * env);
-          if (env > 0.35) drawBirdHot(ctx, bx, by);
-          const Lh = Math.round(3 + 34 * env), Lv = Math.round(2 + 20 * env), Ld = Math.round(9 * env);
-          ctx.fillStyle = '#ffe9a0';
-          ctx.fillRect(gx - Lh, gy, Lh * 2 + 1, 1); ctx.fillRect(gx, gy - Lv, 1, Lv * 2 + 1);
-          for (let k = 1; k <= Ld; k++) { ctx.fillRect(gx - k, gy - k, 1, 1); ctx.fillRect(gx + k, gy - k, 1, 1); ctx.fillRect(gx - k, gy + k, 1, 1); ctx.fillRect(gx + k, gy + k, 1, 1); }
-          ctx.fillStyle = '#ffffff';
-          const c = Math.round(Lh * 0.4), cv = Math.round(Lv * 0.4);
-          ctx.fillRect(gx - c, gy, c * 2 + 1, 1); ctx.fillRect(gx, gy - cv, 1, cv * 2 + 1);
-          if (env > 0.5) { ctx.fillRect(gx - 1, gy - 1, 3, 3); ctx.fillRect(gx - c, gy - 1, 1, 3); ctx.fillRect(gx + c, gy - 1, 1, 3); }
+          PX.glow(ctx, gx, gy, Math.round(10 + 30 * env), '#ffe8a0', env);
+          if (env > 0.35 && !fb) drawBirdHot(ctx, bx, by);
         }
         // golden shockwave as the bird blazes
         if (on && ev >= GL && ev < GL + 1.1) {
@@ -871,7 +971,7 @@
       }
 
       // sparrows: perched on the eaves, then bursting out and wheeling across the sky as one flock
-      {
+      const drawSparrows = (flying) => {
         const T = on ? ev - GL : -1, path = st.fpath, n = path.length - 1;
         const u = PX.clamp(T / 4.4, 0, 1) * n, i0 = Math.min(n - 1, Math.floor(u)), fu = u - i0;
         const cxF = path[i0][0] + (path[i0 + 1][0] - path[i0][0]) * fu, cyF = path[i0][1] + (path[i0 + 1][1] - path[i0][1]) * fu;
@@ -879,18 +979,61 @@
           const q = st.sparrows[i];
           const tau = T - q.dl;
           if (tau < 0) {
+            if (flying) continue;
             ctx.fillStyle = '#3a2a30';
             ctx.fillRect(q.x0 + ax, q.y0 + ay, 2, 1); ctx.fillRect(q.x0 + ax + (i & 1), q.y0 + ay - 1, 1, 1);
             continue;
           }
-          if (T > 5.4) continue;
+          if (T > 5.4 || !flying) continue;
           const e = ease(Math.min(1, tau / 0.55)), bl = PX.smooth(PX.clamp((tau - 0.25) / 1.1, 0, 1));
           const br = 1 + 0.35 * Math.sin(T * 2.3 + q.a);
           const ox = Math.cos(q.a + T * q.w) * q.r * br, oy = Math.sin(q.a + T * q.w) * q.r * 0.55 * br;
           const x = PX.lerp(q.x0 + q.dx * q.D * e, cxF + ox, bl), y = PX.lerp(q.y0 + q.dy * q.D * e, cyF + oy, bl);
-          PX.bird(ctx, x + ax, y + ay, Math.floor(t * 16 + q.ph * 3), '#33242c');
+          // a sunlit under-edge keeps the flock legible over dark willow canopy as well as pale sky
+          const fr = Math.floor(t * 16 + q.ph * 3);
+          PX.bird(ctx, x + ax, y + ay + 1, fr, '#ffe6a4');
+          PX.bird(ctx, x + ax, y + ay, fr, '#33242c');
         }
-      }
+      };
+      drawSparrows(false);
+      // the flying bird, its halo and trail of sparks, and the flash as it lands (over the willows)
+      const drawGoldBird = () => {
+        for (const q of st.sparks.p) {
+          const big = q.life > 0.6;
+          ctx.fillStyle = big ? '#fff2b0' : q.life > 0.28 ? '#ffc840' : '#c8862c';
+          ctx.fillRect(Math.round(q.x + ax), Math.round(q.y + ay), big ? 2 : 1, big ? 2 : 1);
+        }
+        // a comet-trail of light along the path just flown
+        if (fb) for (const [k, [tx, ty]] of fb.trail.entries()) {
+          ctx.fillStyle = k < 4 ? 'rgba(255,246,200,0.85)' : k < 9 ? 'rgba(255,214,110,0.6)' : 'rgba(232,168,60,0.35)';
+          ctx.fillRect(Math.round(tx + ax), Math.round(ty + ay), k < 6 ? 2 : 1, 1);
+        }
+        if (fb) {
+          const x = Math.round(fb.x + ax), y = Math.round(fb.y + ay);
+          PX.glow(ctx, x, y, 15, '#ffe08a', 0.6);
+          ctx.drawImage(st.gold[fb.fr][fb.dir], x - 21, y - 14);
+        }
+        if (on && ev >= LAND && ev < LAND + 0.7) {
+          const k = (ev - LAND) / 0.7, gx = st.glintAt.x + ax, gy = st.glintAt.y + ay + 2, L = Math.round(2 + 12 * (1 - k));
+          PX.glow(ctx, gx, gy, Math.round(6 + 10 * (1 - k)), '#ffe8a0', 1 - k);
+          ctx.fillStyle = '#fff6d0'; ctx.fillRect(gx - L, gy, L * 2 + 1, 1); ctx.fillRect(gx, gy - (L >> 1), 1, L + 1);
+          ctx.fillStyle = `rgba(255,226,140,${(0.85 * (1 - k)).toFixed(2)})`; ring(ctx, gx, gy, 4 + 34 * ease(k), 0.5);
+        }
+      };
+      // the four-point star of the blaze (drawn over the willows: it is light, not a thing); it rides
+      // on the bird once it has left the roof
+      const drawStar = () => {
+        if (env <= 0) return;
+        const gx = Math.round(fb ? fb.x + ax : st.glintAt.x + ax), gy = Math.round(fb ? fb.y + ay : st.glintAt.y + ay);
+        const Lh = Math.round(3 + 34 * env), Lv = Math.round(2 + 20 * env), Ld = Math.round(9 * env);
+        ctx.fillStyle = '#ffe9a0';
+        ctx.fillRect(gx - Lh, gy, Lh * 2 + 1, 1); ctx.fillRect(gx, gy - Lv, 1, Lv * 2 + 1);
+        for (let k = 1; k <= Ld; k++) { ctx.fillRect(gx - k, gy - k, 1, 1); ctx.fillRect(gx + k, gy - k, 1, 1); ctx.fillRect(gx - k, gy + k, 1, 1); ctx.fillRect(gx + k, gy + k, 1, 1); }
+        ctx.fillStyle = '#ffffff';
+        const c = Math.round(Lh * 0.4), cv = Math.round(Lv * 0.4);
+        ctx.fillRect(gx - c, gy, c * 2 + 1, 1); ctx.fillRect(gx, gy - cv, 1, cv * 2 + 1);
+        if (env > 0.5) { ctx.fillRect(gx - 1, gy - 1, 3, 3); ctx.fillRect(gx - c, gy - 1, 1, 3); ctx.fillRect(gx + c, gy - 1, 1, 3); }
+      };
 
       for (const f of st.flags) {
         if (f.front) continue;
@@ -1051,9 +1194,10 @@
       drawSwallows(true);
 
       // the blaze warms the whole view for a moment
-      if (env > 0.02) { ctx.fillStyle = `rgba(255,224,150,${(0.16 * env).toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
+      if (env > 0.02) { ctx.fillStyle = `rgba(255,224,150,${(0.2 * env).toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
 
       /* ---------- willows (strands sheared by the breeze) ---------- */
+      const willowsDone = () => { drawSparrows(true); drawGoldBird(); drawStar(); };
       const wx = Math.round(-s.mx * 4), wy = Math.round(-sc * 8);
       for (const wl of st.willows) {
         const shear = (cv, amp, ph) => {
@@ -1078,6 +1222,7 @@
         ctx.fillStyle = Math.sin(t * 4 + q.p) > 0.3 ? '#fff6dc' : '#e8dcc0';
         ctx.fillRect(Math.round(q.x + Math.sin(t * 2 + q.p) * 2), Math.round(q.y), 1, 1);
       }
+      willowsDone();
       ctx.drawImage(st.edge, 0, h - st.edge.height);
     },
   });

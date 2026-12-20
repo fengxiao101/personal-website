@@ -434,6 +434,9 @@
     return r;
   }
 
+  // arrow trail colours, one per depth and step back along the trail (built once, not per pixel)
+  const TRAIL = [0.45, 0.75, 1].map((dim) => Array.from({ length: 23 }, (_, k) => `rgba(${C.flyTrail.join(',')},${(0.5 * (1 - k / 23) * dim).toFixed(2)})`));
+
   /* ---------- arrows ---------- */
   function drawFlyArrow(ctx, x, y, dx, dy, len, col) {
     // (x, y) = tip; (dx, dy) unit vector toward the tail
@@ -779,12 +782,12 @@
           const vy = a.vy0 + a.g * a.age, vl = Math.hypot(a.vx, vy);
           const col = a.b ? a.b.fly : C.fly;
           // a long silver streak along the path behind the arrow
-          const tr = C.flyTrail, dim = depth === 0 ? 0.45 : depth === 1 ? 0.75 : 1;
+          const ts = TRAIL[depth];
           for (let k = 1; k <= 22; k++) {
             const ag = a.age - k * 0.0065;
             if (ag < 0) break;
             const [qx, qy] = pos(ag);
-            ctx.fillStyle = `rgba(${tr[0]},${tr[1]},${tr[2]},${(0.5 * (1 - k / 23) * dim).toFixed(2)})`;
+            ctx.fillStyle = ts[k];
             ctx.fillRect(Math.round(qx - (a.vx / vl) * a.len), Math.round(qy - (vy / vl) * a.len), 1, 1);
           }
           drawFlyArrow(ctx, x, y, -a.vx / vl, -vy / vl, a.len, col);

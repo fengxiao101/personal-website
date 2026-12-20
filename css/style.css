@@ -836,7 +836,7 @@ html:not(.js) .curtain { display: none; }
   /* a four-point star, the honours chapter's motif */
   content: ''; display: block; width: 28px; height: 28px; margin: 0 auto 14px; background: #ffe2b8;
   clip-path: polygon(43% 0, 57% 0, 57% 29%, 71% 29%, 71% 43%, 100% 43%, 100% 57%, 71% 57%, 71% 71%, 57% 71%, 57% 100%, 43% 100%, 43% 71%, 29% 71%, 29% 57%, 0 57%, 0 43%, 29% 43%, 29% 29%, 43% 29%);
-  filter: drop-shadow(0 0 6px rgba(255, 138, 106, 0.8));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent));
 }
 .feat-meta { font-family: var(--f-label); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
 .feat h3 { font-family: var(--f-pixel); font-weight: 400; font-size: 36px; line-height: 0.95; margin: 0 0 12px; color: #fff3dc; }
@@ -1064,9 +1064,13 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
     linear-gradient(#5e4226, #5e4226) 0 13px / 100% 1px no-repeat,
     linear-gradient(#a8804a, #a8804a) 0 calc(100% - 13px) / 100% 3px no-repeat,
     linear-gradient(#5e4226, #5e4226) 0 calc(100% - 10px) / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, #1a2522 0 2px, #1d2a26 2px 33px, #26352f 33px 34px, #070b0a 34px 36px);
+    repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--panel), #000 14%) 0 2px,
+      var(--panel) 2px 33px,
+      color-mix(in srgb, var(--panel), #fff 8%) 33px 34px,
+      color-mix(in srgb, var(--panel), #000 60%) 34px 36px);
   box-shadow:
-    0 -4px 0 0 #31443c, 0 4px 0 0 #040706, -4px 0 0 0 #31443c, 4px 0 0 0 #040706,
+    0 -4px 0 0 var(--edge), 0 4px 0 0 color-mix(in srgb, var(--panel), #000 75%), -4px 0 0 0 var(--edge), 4px 0 0 0 color-mix(in srgb, var(--panel), #000 75%),
     10px 12px 0 0 rgba(0, 0, 0, 0.35);
 }
 .slip a:hover { filter: brightness(1.15); }
@@ -1076,3 +1080,36 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 .slip-cite b { color: var(--cream); }
 .slip-points { color: #cfc4ab; }
 .slip-points li::marker { color: var(--accent); }
+
+/* ---------------------------------------------------------------------
+   Every box is a bound bamboo-slip book (竹簡), like the research slips,
+   but in its own chapter colours: vertical strips of --bam with a lit
+   edge and a dark seam, tied top and bottom by a gold cord.
+   --------------------------------------------------------------------- */
+.panel, .campaign, .tl-card, .finale-card, .feat, .arsenal li {
+  --bam: var(--panel);
+  --cord: #a8804a;
+  --bamboo:
+    linear-gradient(var(--cord), var(--cord)) 0 10px / 100% 3px no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)) 0 13px / 100% 1px no-repeat,
+    linear-gradient(var(--cord), var(--cord)) 0 calc(100% - 13px) / 100% 3px no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)) 0 calc(100% - 10px) / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--bam), #000 14%) 0 2px,
+      var(--bam) 2px 33px,
+      color-mix(in srgb, var(--bam), #fff 8%) 33px 34px,
+      color-mix(in srgb, var(--bam), #000 60%) 34px 36px);
+  background: var(--bamboo);
+}
+.feat { background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--bamboo); }
+/* skill tiles are small slips bundled inside their panel: their own colour, narrower strips, one cord */
+.arsenal li {
+  --bam: var(--panel-2);
+  background:
+    linear-gradient(var(--cord), var(--cord)) 0 5px / 100% 2px no-repeat,
+    linear-gradient(var(--cord), var(--cord)) 0 calc(100% - 7px) / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg,
+      var(--bam) 0 22px,
+      color-mix(in srgb, var(--bam), #fff 8%) 22px 23px,
+      color-mix(in srgb, var(--bam), #000 55%) 23px 25px);
+}

@@ -52,7 +52,7 @@ curtain and there are no title cards.
   there. A gold marker remembers your last stop.
 - **Timed moments:** scenes only run while they're on screen, so the arrows fly, the star falls and the wind turns
   when you arrive.
-- **Depth:** scenes drift slightly with the mouse and with scrolling (parallax), and banners animate at 12 fps like
+- **Depth:** scenes drift slightly as you scroll (parallax; they deliberately ignore the mouse), and banners animate at 12 fps like
   game sprites.
 - **Pixel brush cursor** on mouse and trackpad devices.
 - **Reduced motion:** a motion toggle and `prefers-reduced-motion` both switch each scene to a still frame. Every
