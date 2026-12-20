@@ -451,6 +451,7 @@
       const G = tall ? h - 84 : Math.max(h - 64, Math.min(h - 30, 118));
       const Wy = G + 20; // water line
       const fx = cx + (tall ? 4 : Math.min(36, Math.round(w * 0.07)));
+      st.focusX = fx - pad; // phones: keep the terrace in the middle
       const sd = tall ? 94 : Math.min(150, Math.round(w * 0.31));
       const lx = fx - sd, rx = fx + sd;
       Object.assign(st, { pad, G, Wy, tall });

@@ -776,15 +776,12 @@
       this.cw = cw; this.ch = ch; this.scale = scale;
       this.w = Math.ceil(cw / scale);
       this.h = Math.ceil(ch / scale);
-      // Narrow landscape banners (phones): paint a wider scene and show its middle, so the
+      // Narrow landscape banners (phones): paint a wider scene and show only part of it, so the
       // framing trees and banks at either edge fall off-screen instead of covering the view.
+      // The window centres on the scene's subject (st.focusX, set in build) or else the middle.
       const artMinW = d.artMinW == null ? 420 : d.artMinW;
-      let left = 0;
-      if (!d.fixedW && this.h <= this.w * 0.9 && this.w < artMinW) {
-        left = -Math.round(((artMinW - this.w) * scale) / 2);
-        this.w = artMinW;
-      }
-      this.cv.style.left = left ? left + 'px' : '';
+      const widened = !d.fixedW && this.h <= this.w * 0.9 && this.w < artMinW;
+      if (widened) this.w = artMinW;
       if (d.fixedW) {
         this.w = d.fixedW; this.h = d.fixedH;
         this.host.style.width = this.w * scale + 'px';
@@ -803,6 +800,12 @@
       const m = bgc && bgc.match(/\d+/g);
       this.ground = m && m.length >= 3 && !(m.length === 4 && +m[3] === 0) ? [+m[0], +m[1], +m[2]] : PX.hex('#14111c');
       d.build && d.build(this);
+      let left = 0;
+      if (widened) {
+        const fx = typeof this.st.focusX === 'number' ? this.st.focusX : this.w / 2;
+        left = clamp(Math.round(cw / 2 - fx * scale), cw - this.w * scale, 0);
+      }
+      this.cv.style.left = left ? left + 'px' : '';
       // Still frames (reduced motion) should catch each scene mid-moment:
       // run the simulation forward silently before the first paint.
       if (PX.reduced && d.prewarm) {

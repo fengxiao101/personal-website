@@ -10,8 +10,7 @@
    a gust strips snow off the bamboo and petals off the plum as Liu Bei, Guan Yu and
    Zhang Fei hurry up from the bridge
    (their horses and groom wait behind); the boy servant pops up at the gate and runs to
-   fetch his master; the door slides open on lamplight and the roof's snow load avalanches
-   off the eave, and as the powder clears Zhuge Liang
+   fetch his master; the door slides open on lamplight and Zhuge Liang
    steps out with his fan while the low sun breaks through in shafts of gold;
    bows are exchanged (Zhang Fei stamping, last to bow); they file in, the door shuts,
    and their shadows talk on the window paper until a short stepped fade starts the next visit.
@@ -904,6 +903,7 @@
           ? { hut: 66, hw: 80, wallH: 24, roofH: 21, side: 0, sw: 0, wall0: -4, wall1: 128, gate: 22, plum: -26, pine: 118, pineS: 58, plumS: 1.05 }
           : { hut: 96, hw: 88, wallH: 25, roofH: 22, side: 180, sw: 42, wall0: 14, wall1: 206, gate: 44, plum: -6, pine: 146, pineS: 62, plumS: 1.15 };
       const hc = cx + Lh.hut, gyH = G - 9;
+      st.focusX = cx + Math.round((Lh.gate + Lh.hut) / 2) - pad - 6; // phones: plum, gate and cottage in view
       const shadow = (x0, x1, y, len, lift) => pg.poly([[x0, y], [x1, y], [x1 + len, y - lift], [x0 + len * 0.6, y - lift]], sl.sh);
       shadow(hc - Lh.hw / 2, hc + Lh.hw / 2 + 8, G - 4, 46, 4);
       shadow(cx + Lh.pine - 3, cx + Lh.pine + 3, G - 13, 40, 2);
@@ -1088,8 +1088,6 @@
       st.petals = new PX.Particles(70);
       st.breath = new PX.Particles(40);
       st.spark = new PX.Particles(40);
-      st.aval = new PX.Particles(560);
-      st.powder = new PX.Particles(220);
       st.mist = (() => {
         const p = new K.Painter(W * 2, 10);
         K.mistBand(p, 3, 10, C.mist[3], { a: 2, f: 0.07 });
@@ -1293,22 +1291,8 @@
       if (boy) fig(CS.boy, boy.fr, boy.flip, boy.x, boy.y);
       const back = bros.filter((b) => b.back).sort((a, b) => b.d - a.d);
       for (const b of back) { fig(CS[b.id], b.fr, false, b.x, b.y - b.jig); weapon(b); }
-      // the door slams open and the whole snow load avalanches off the front eave
-      if (ph >= T.doorOpen && ph < T.doorOpen + 0.3) {
-        const ev = E.eave, n = Math.round((420 * dt) / 0.3);
-        for (let k = 0; k < n; k++) st.aval.add({ x: ev.l - 2 + rnd() * (ev.r - ev.l + 4), y: ev.y - rnd() * 6, vx: -4 + rnd() * 8, vy: 2 + rnd() * 18, life: 2, max: 2, sz: 2 + Math.floor(rnd() * 2.5) });
-        // the slab breaking off the eave throws up a burst of powder at roof height
-        for (let k = 0; k < n / 6; k++) st.powder.add({ x: ev.l + rnd() * (ev.r - ev.l), y: ev.y - 2 - rnd() * 6, vx: (rnd() - 0.5) * 30, vy: -6 - rnd() * 10, life: 0.5 + rnd() * 0.5, max: 1 });
-      }
-      if (st.aval.p.length) {
-        st.aval.step(dt, (q) => {
-          q.vy += 170 * dt;
-          if (q.y >= E.G - 12) { q.life = 0; if (rnd() < 0.55) st.powder.add({ x: q.x, y: E.G - 13 - rnd() * 3, vx: (rnd() - 0.5) * 50, vy: -5 - rnd() * 12, life: 0.4 + rnd() * 0.4, max: 0.8 }); }
-        });
-        for (const q of st.aval.p) { ctx.fillStyle = q.sz > 2 ? '#fbf8fc' : q.sz > 1 ? '#eceaf6' : '#d4d4ea'; ctx.fillRect(Math.round(q.x) + ox, Math.round(q.y), q.sz, q.sz + 1); }
-      }
       // whoever is on the terrace passes behind the wall: paint the wall back over their legs
-      if (km || boy || back.length || st.aval.p.length) for (const [a, b] of E.strips) ctx.drawImage(st.mid, a, E.G - 12, b - a + 1, 12, a + ox, E.G - 12, b - a + 1, 12);
+      if (km || boy || back.length) for (const [a, b] of E.strips) ctx.drawImage(st.mid, a, E.G - 12, b - a + 1, 12, a + ox, E.G - 12, b - a + 1, 12);
       if (open > 0) {
         // lamplight across the snow on the wall's coping
         ctx.fillStyle = `rgba(255,214,150,${(0.6 * open).toFixed(2)})`;
@@ -1317,15 +1301,6 @@
         ctx.fillRect(D.x + ox - 8, E.G - 12, 5, 1); ctx.fillRect(D.x + ox + D.w + 3, E.G - 12, 6, 1);
       }
 
-      // the powder cloud billows up over the wall and slowly clears from the lit doorway
-      if (st.powder.p.length) {
-        st.powder.step(dt, (q) => { q.vx *= 1 - dt * 2; q.vy *= 1 - dt * 1.5; });
-        for (const q of st.powder.p) {
-          const age = 1 - q.life / q.max;
-          ctx.fillStyle = `rgba(242,240,250,${age < 0.35 ? 0.85 : age < 0.7 ? 0.55 : 0.28})`;
-          PX.disc(ctx, q.x + ox, q.y, 1 + Math.round(age * 5));
-        }
-      }
 
       // fresh footprints behind the brothers on the trodden track
       if (ph > 0) {

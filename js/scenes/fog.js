@@ -577,6 +577,7 @@
         ];
       }
       st.fog.mid.y = (tall ? yF + 50 : yF + 33);
+      st.focusX = Math.round(w * 0.4); // phones: keep the near straw boat in the middle
 
       /* ---------- foreground reeds and the bottom edge ---------- */
       const RH = tall ? 80 : 100;

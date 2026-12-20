@@ -274,6 +274,7 @@
       const xL = pad + Math.round(w * (tall ? 0.06 : 0.17));
       const xR = fx + Math.round(w * (tall ? 0.42 : 0.36));
       Object.assign(st, { pad, W, yT, yF, yB, fx, xL, xR, tall, cH });
+      st.focusX = fx - pad; // phones: keep the camp in the middle
 
       /* ---------------- sky: bands, Milky Way, stars, moon ---------------- */
       const sk = new K.Painter(W, yT + 6);

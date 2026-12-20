@@ -478,6 +478,7 @@
       const W = w + pad * 2;
       st.pad = pad;
       const gx = pad + (tall ? Math.round(w / 2) : Math.round(w / 2 + Math.min(36, w * 0.07)));
+      st.focusX = gx - pad; // phones: keep the gate in the middle
       const gy = tall ? Math.round(h * 0.6) : h - 68;
       const kv = tall ? 1.32 : 1; // cliffs tower taller on a tall canvas
       st.gx = gx; st.gy = gy; st.tall = tall;
