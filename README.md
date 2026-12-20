@@ -13,9 +13,9 @@ Each section opens with a scene from the novel, and each scene plays out its mom
 |---|---|
 | **滾滾長江 · The Long River at dawn** (hero) | The sun crests a Yangtze gorge, geese burst out of it, and a Han war fleet rows down the river behind the title while the white-haired fisherman casts and the woodcutter raises his cup. |
 | **天下三分 · The realm divided** (sections map) | A hand-coloured map with kingdom borders, flowing rivers, coastal ripples and a banner pin for each section. |
-| **五丈原 · Wuzhang Plains** (About, AD 234) | The Dipper lights star by star, the red star flares and falls into the Shu camp, rebounds twice (三投再起), and Wei Yan bursts in as the life-lamp goes out. |
-| **草船借箭 · Borrowing arrows with straw boats** (Technical) | War drums boom from the straw boats and volleys arc out of the fog from Cao Cao's camp, thudding into the straw. |
-| **虎牢關 · Hulao Pass** (Research) | Lü Bu rides out of the gate on Red Hare and the three brothers charge from the camp to fight him (三英戰呂布). |
+| **草船借箭 · Borrowing arrows with straw boats** (About) | War drums boom from the straw boats and volleys arc out of the fog from Cao Cao's camp, thudding into the straw. |
+| **虎牢關 · Hulao Pass** (Technical) | Lü Bu rides out of the gate on Red Hare and the three brothers charge from the camp to fight him (三英戰呂布). |
+| **五丈原 · Wuzhang Plains** (Research, AD 234) | The Dipper lights star by star, the red star flares and falls into the Shu camp, rebounds twice (三投再起), and Wei Yan bursts in as the life-lamp goes out. |
 | **銅雀臺 · Bronze Bird Terrace** (Leadership) | 魏 banners are hoisted, Cao Cao's procession climbs to the hall, the bronze bird comes alive and circles the terrace, and generals shoot at the red robe on the willow. |
 | **隆中 · Longzhong in the snow** (Honors) | The third visit to the thatched cottage: the brothers climb to the gate, snow avalanches off the roof as the door opens, and Zhuge Liang steps out into breaking sunlight. |
 | **赤壁 · Red Cliffs** (Contact, AD 208) | The south-east wind rises, every banner flips, and Huang Gai's fire ships drive into the chained fleet. |

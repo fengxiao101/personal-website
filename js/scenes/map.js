@@ -25,12 +25,12 @@
   // chapter pins (fractions of the map)
   // keyed by chapter id, in chapter order (the order sets the I–VI tags)
   const PINS = {
-    about: [0.27, 0.37], //      Wuzhang Plains
-    technical: [0.48, 0.545], // the river mists by Cao Cao's camp, opposite Red Cliffs (novel ch. 46)
-    research: [0.485, 0.315], // Hulao Pass
-    leadership: [0.56, 0.2], //  Bronze Bird Terrace, Ye
-    honors: [0.39, 0.5], //      Longzhong, by Xiangyang on the Han
-    contact: [0.45, 0.6], //     Red Cliffs, south bank, upstream of the Han mouth (Xiakou)
+    about: [0.48, 0.545], // the river mists by Cao Cao's camp, opposite Red Cliffs (novel ch. 46)
+    technical: [0.485, 0.315], // Hulao Pass
+    research: [0.27, 0.37], // Wuzhang Plains
+    leadership: [0.56, 0.2], // Bronze Bird Terrace, Ye
+    honors: [0.39, 0.5], // Longzhong, by Xiangyang on the Han
+    contact: [0.45, 0.6], // Red Cliffs, south bank, upstream of the Han mouth (Xiakou)
   };
   const capitals = [[0.52, 0.38], [0.18, 0.55], [0.745, 0.515], [0.455, 0.335]];
   let here = null; // the chapter the traveller last went to
