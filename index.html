@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Name — Chronicle of the Three Kingdoms</title>
+  <meta name="claude:search" content="A personal website themed on Romance of the Three Kingdoms, painted entirely in animated pixel art. Visitors scroll through a dawn Yangtze gorge, an illustrated map of Wei, Shu and Wu, and chapters set at the Bronze Bird Terrace, Hulao Pass, straw boats in fog, the Wuzhang Plains and the burning of Red Cliffs, each holding sections for an about page, projects, writing, a timeline and contact links. It looks like a retro video game crossed with Chinese landscape painting." />
+  <meta name="description" content="Personal website of Your Name — projects, writing, and a chronicle, painted in pixels across the landscapes of the Three Kingdoms." />
+  <meta name="theme-color" content="#14111c" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Silkscreen:wght@400;700&family=EB+Garamond:ital,wght@0,400..600;1,400&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23c8372d'/%3E%3Crect x='2' y='2' width='12' height='12' fill='none' stroke='%23f1e4c6' stroke-width='1'/%3E%3Crect x='5' y='4' width='6' height='1' fill='%23f1e4c6'/%3E%3Crect x='7' y='4' width='2' height='8' fill='%23f1e4c6'/%3E%3Crect x='4' y='7' width='8' height='1' fill='%23f1e4c6'/%3E%3Crect x='5' y='11' width='6' height='1' fill='%23f1e4c6'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!--
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  HOW TO EDIT                                                  ║
+    ║  Every placeholder you should replace is marked  ✎ EDIT       ║
+    ║  The art lives in js/scenes/*.js — you never need to touch it ║
+    ║  to change content. See README.md for the full guide.         ║
+    ╚══════════════════════════════════════════════════════════════╝
+  -->
+
+  <!-- Intro curtain: a seal is pressed, then the scroll opens -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="curtain-seal"><span data-glyph="天下" data-size="22" data-color="#f1e4c6" data-gs="4"></span></div>
+    <div class="curtain-hint">entering the realm</div>
+  </div>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ───────────────────────── NAV ───────────────────────── -->
+  <header class="nav" id="nav">
+    <a class="nav-brand" href="#top" aria-label="Back to top">
+      <span class="brand-seal" aria-hidden="true"><span data-glyph="名" data-size="13" data-color="#f1e4c6" data-gs="2"></span></span>
+      <span class="brand-name">Your Name</span> <!-- ✎ EDIT -->
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">
+      <span class="nav-toggle-bars" aria-hidden="true"></span><span class="sr">Menu</span>
+    </button>
+    <nav class="nav-links" id="navLinks" aria-label="Sections">
+      <a href="#realm">Realm</a>
+      <a href="#about">Origins</a>
+      <a href="#projects">Campaigns</a>
+      <a href="#writing">Writings</a>
+      <a href="#chronicle">Chronicle</a>
+      <a href="#contact">Send Word</a>
+    </nav>
+    <button class="sound" id="sound" aria-pressed="false" title="Toggle guqin ambience">
+      <span class="sound-icon" aria-hidden="true"></span><span class="sr">Sound</span>
+    </button>
+  </header>
+
+  <!-- chapter progress rail (built in js/main.js) -->
+  <nav class="rail" id="rail" aria-label="Chapter progress"></nav>
+
+  <main id="main">
+
+  <!-- ───────────────────────── HERO ───────────────────────── -->
+  <section class="hero" id="top" data-scene="hero" aria-label="Introduction">
+    <div class="hero-vert" aria-hidden="true">
+      <span data-glyph="滾滾長江東逝水" data-vertical data-size="24" data-color="#fde3ab" data-outline="#2b2457" data-gs="2"></span>
+    </div>
+    <div class="hero-inner">
+      <p class="kicker reveal">
+        <span class="hero-seal" aria-hidden="true"><span data-glyph="印" data-size="16" data-color="#f1e4c6" data-gs="2"></span></span>
+        The Chronicle of
+      </p>
+      <h1 class="hero-name reveal">Your Name</h1> <!-- ✎ EDIT -->
+      <p class="hero-tag reveal">A one-line tagline goes here: what you make, what you study, what you wander toward.</p> <!-- ✎ EDIT -->
+      <div class="hero-actions reveal">
+        <a class="btn btn-primary" href="#realm"><span>Enter the Realm</span></a>
+        <a class="btn" href="#contact"><span>Send Word</span></a>
+      </div>
+    </div>
+    <div class="hero-quote" aria-hidden="true">
+      <em>“On and on the Long River flows east;<br />its waves wash away the heroes.”</em>
+      <small>— Yang Shen, opening verse of <cite>Romance of the Three Kingdoms</cite></small>
+    </div>
+    <a class="scroll-cue" href="#realm" aria-label="Scroll to the map">
+      <span class="scroll-cue-arrow" aria-hidden="true"></span>
+    </a>
+  </section>
+
+  <!-- ───────────────────────── MAP ───────────────────────── -->
+  <section class="realm" id="realm" aria-labelledby="realm-title">
+    <header class="chapter-head center">
+      <p class="chapter-no"><span data-glyph="天下三分" data-size="12" data-color="#c8372d" data-gs="2"></span></p>
+      <h2 id="realm-title" class="reveal">The Realm Divided</h2>
+      <p class="lede reveal">“The empire, long divided, must unite; long united, must divide.” Choose a place on the map to travel there.</p>
+    </header>
+    <div class="map-wrap reveal">
+      <div class="scroll-roller left" aria-hidden="true"></div>
+      <div class="map-paper">
+        <div class="map-host" data-scene="map" id="mapHost">
+          <!-- Pins are positioned by js/scenes/map.js; their order matches the chapters -->
+          <a class="pin" href="#about" data-pin="terrace" style="--x:0;--y:0"><span class="pin-label"><b>I</b> Bronze Bird Terrace <em>Origins</em></span></a>
+          <a class="pin" href="#projects" data-pin="hulao" style="--x:0;--y:0"><span class="pin-label"><b>II</b> Hulao Pass <em>Campaigns</em></span></a>
+          <a class="pin" href="#writing" data-pin="fog" style="--x:0;--y:0"><span class="pin-label"><b>III</b> River Mists <em>Writings</em></span></a>
+          <a class="pin" href="#chronicle" data-pin="wuzhang" style="--x:0;--y:0"><span class="pin-label"><b>IV</b> Wuzhang Plains <em>Chronicle</em></span></a>
+          <a class="pin" href="#contact" data-pin="redcliffs" style="--x:0;--y:0"><span class="pin-label"><b>V</b> Red Cliffs <em>Send Word</em></span></a>
+        </div>
+      </div>
+      <div class="scroll-roller right" aria-hidden="true"></div>
+    </div>
+    <ol class="routes reveal" aria-label="Destinations">
+      <li><a href="#about" data-pin="terrace"><b>I</b><span>Bronze Bird Terrace</span><em>Origins</em></a></li>
+      <li><a href="#projects" data-pin="hulao"><b>II</b><span>Hulao Pass</span><em>Campaigns</em></a></li>
+      <li><a href="#writing" data-pin="fog"><b>III</b><span>River Mists</span><em>Writings</em></a></li>
+      <li><a href="#chronicle" data-pin="wuzhang"><b>IV</b><span>Wuzhang Plains</span><em>Chronicle</em></a></li>
+      <li><a href="#contact" data-pin="redcliffs"><b>V</b><span>Red Cliffs</span><em>Send Word</em></a></li>
+    </ol>
+    <ul class="legend reveal" aria-label="Kingdoms">
+      <li><span class="swatch cap"></span><b>城</b> capitals</li>
+      <li><span class="swatch wei"></span><b>魏 Wei</b> the north</li>
+      <li><span class="swatch shu"></span><b>蜀 Shu</b> the west</li>
+      <li><span class="swatch wu"></span><b>吳 Wu</b> the south-east</li>
+    </ul>
+  </section>
+
+  <!-- ───────────────────────── I · ORIGINS ───────────────────────── -->
+  <section class="chapter" id="about" aria-labelledby="about-title" style="--accent:#e8b44a;--bg:#0e1a1b;--panel:#152628;--panel-2:#1c3133;--edge:#2a4846">
+    <div class="scene" data-scene="terrace">
+      <div class="plaque reveal">
+        <span data-glyph="銅雀臺" data-size="14" data-color="#2b2230" data-gs="2"></span>
+        <span class="plaque-text"><b>Bronze Bird Terrace</b> · Ye, AD 210</span>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <header class="chapter-head">
+          <div class="chapter-head-main">
+            <p class="chapter-no"><span class="cjk">第一回</span> Chapter I</p>
+            <h2 id="about-title" class="reveal">Origins</h2>
+            <p class="lede reveal">Who I am, where I come from, and what I am after. The record of a wanderer, kept on a terrace above the river.</p> <!-- ✎ EDIT -->
+          </div>
+          <aside class="verse reveal" aria-label="Verse">
+            <span class="verse-col"><span data-glyph="對酒當歌" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
+            <p><em>“Facing wine, sing — for how long is a life?”</em><small>Cao Cao</small></p>
+          </aside>
+        </header>
+
+      <div class="about-grid">
+        <figure class="portrait reveal">
+          <div class="portrait-frame">
+            <!-- ✎ EDIT: replace this placeholder with <img src="assets/portrait.png" alt="Your Name"> -->
+            <div class="portrait-placeholder" data-scene="portrait"></div>
+          </div>
+          <figcaption>
+            <span class="portrait-name">Your Name</span> <!-- ✎ EDIT -->
+            <span class="portrait-title">Title · Role · Place</span> <!-- ✎ EDIT -->
+          </figcaption>
+        </figure>
+
+        <div class="about-text">
+          <div class="panel reveal">
+            <h3 class="panel-title">The Record</h3>
+            <!-- ✎ EDIT: your bio -->
+            <p class="dropcap">A few sentences about who you are go here. Where you come from, what you are building, and what keeps you curious. Keep it warm and specific, like the opening of a chronicle.</p>
+            <p>A second paragraph for what you’re doing now: the work, the study, the side quests. Placeholder text stands in until the real story is written.</p>
+          </div>
+
+          <div class="panel reveal">
+            <h3 class="panel-title">Attributes</h3>
+            <!-- ✎ EDIT: rename the attributes and set --v (0–100) -->
+            <ul class="stats">
+              <li><span>Curiosity</span><i style="--v:92"></i><b>92</b></li>
+              <li><span>Craft</span><i style="--v:84"></i><b>84</b></li>
+              <li><span>Strategy</span><i style="--v:78"></i><b>78</b></li>
+              <li><span>Patience</span><i style="--v:66"></i><b>66</b></li>
+              <li><span>Wanderlust</span><i style="--v:97"></i><b>97</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel reveal arsenal-panel">
+        <h3 class="panel-title">Arsenal</h3>
+        <!-- ✎ EDIT: skills / tools. data-icon picks the pixel icon: brush, sword, fan, scroll, lute, tea, bow, seal, lantern, compass, abacus, horse -->
+        <ul class="arsenal">
+          <li><span class="icon" data-icon="brush"></span><b>Skill One</b><em>short note</em></li>
+          <li><span class="icon" data-icon="sword"></span><b>Skill Two</b><em>short note</em></li>
+          <li><span class="icon" data-icon="fan"></span><b>Skill Three</b><em>short note</em></li>
+          <li><span class="icon" data-icon="scroll"></span><b>Skill Four</b><em>short note</em></li>
+          <li><span class="icon" data-icon="compass"></span><b>Skill Five</b><em>short note</em></li>
+          <li><span class="icon" data-icon="abacus"></span><b>Skill Six</b><em>short note</em></li>
+          <li><span class="icon" data-icon="lute"></span><b>Skill Seven</b><em>short note</em></li>
+          <li><span class="icon" data-icon="tea"></span><b>Skill Eight</b><em>short note</em></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ───────────── Interlude (pure art, no content to edit) ───────────── -->
+  <section class="interlude" id="interlude-longzhong" aria-label="Interlude: Longzhong in the snow">
+    <div class="interlude-scene" data-scene="longzhong"></div>
+    <div class="interlude-caption reveal">
+      <span class="ic-glyph"><span data-glyph="隆中" data-vertical data-size="20" data-color="#fff3e0" data-gs="2"></span></span>
+      <p><b>Longzhong in the Snow</b><em>A thatched hut on a snowy hill, where the realm was first divided in thought.</em></p>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── II · CAMPAIGNS ───────────────────────── -->
+  <section class="chapter" id="projects" aria-labelledby="projects-title" style="--accent:#e8924a;--bg:#170f0b;--panel:#231812;--panel-2:#2e2018;--edge:#4a3322">
+    <div class="scene" data-scene="hulao">
+      <div class="plaque reveal">
+        <span data-glyph="虎牢關" data-size="14" data-color="#2b2230" data-gs="2"></span>
+        <span class="plaque-text"><b>Hulao Pass</b> · fifty li from Luoyang</span>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <header class="chapter-head">
+          <div class="chapter-head-main">
+            <p class="chapter-no"><span class="cjk">第二回</span> Chapter II</p>
+            <h2 id="projects-title" class="reveal">Campaigns</h2>
+            <p class="lede reveal">Projects, expeditions and things built. Each banner is a campaign.</p>
+          </div>
+          <aside class="verse reveal" aria-label="Verse">
+            <span class="verse-col"><span data-glyph="兵貴神速" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
+            <p><em>“In war, speed is everything.”</em><small>Guo Jia, to Cao Cao</small></p>
+          </aside>
+        </header>
+
+      <!-- ✎ EDIT: one <article class="campaign"> per project. data-emblem picks the banner art:
+           tiger 虎, cloud 雲, dragon 龍, phoenix 鳳, tortoise 玄, horse 馬, mountain 山, wave 水, star 星, gate 門.
+           Optional data-shape="toothed|swallow|pennant" (otherwise the three alternate) -->
+      <div class="campaigns">
+        <article class="campaign reveal" data-emblem="tiger">
+          <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
+          <div class="campaign-body">
+            <p class="campaign-meta">2026 · Role</p>
+            <h3>Project One</h3>
+            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
+            <ul class="tags"><li>Tag</li><li>Tag</li><li>Tag</li></ul>
+            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="campaign reveal" data-emblem="moon">
+          <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
+          <div class="campaign-body">
+            <p class="campaign-meta">2025 · Role</p>
+            <h3>Project Two</h3>
+            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
+            <ul class="tags"><li>Tag</li><li>Tag</li></ul>
+            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="campaign reveal" data-emblem="dragon">
+          <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
+          <div class="campaign-body">
+            <p class="campaign-meta">2025 · Role</p>
+            <h3>Project Three</h3>
+            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
+            <ul class="tags"><li>Tag</li><li>Tag</li><li>Tag</li></ul>
+            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="campaign reveal" data-emblem="phoenix">
+          <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
+          <div class="campaign-body">
+            <p class="campaign-meta">2024 · Role</p>
+            <h3>Project Four</h3>
+            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
+            <ul class="tags"><li>Tag</li><li>Tag</li></ul>
+            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="campaign reveal" data-emblem="tortoise">
+          <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
+          <div class="campaign-body">
+            <p class="campaign-meta">2024 · Role</p>
+            <h3>Project Five</h3>
+            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
+            <ul class="tags"><li>Tag</li><li>Tag</li><li>Tag</li></ul>
+            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="campaign reveal" data-emblem="wave">
+          <div class="campaign-banner"><canvas class="emblem" aria-hidden="true"></canvas></div>
+          <div class="campaign-body">
+            <p class="campaign-meta">2023 · Role</p>
+            <h3>Project Six</h3>
+            <p>One or two lines describing the project: what it is, why it matters, what you did.</p>
+            <ul class="tags"><li>Tag</li><li>Tag</li></ul>
+            <a class="campaign-link" href="#">View campaign <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ───────────── Interlude (pure art, no content to edit) ───────────── -->
+  <section class="interlude" id="interlude-flood" aria-label="Interlude: the flooding of the seven armies">
+    <div class="interlude-scene" data-scene="flood"></div>
+    <div class="interlude-caption reveal">
+      <span class="ic-glyph"><span data-glyph="水淹七軍" data-vertical data-size="20" data-color="#fff3e0" data-gs="2"></span></span>
+      <p><b>The Flooding of the Seven Armies</b><em>Fancheng, autumn AD 219. The Han River rises in the rains and swallows seven armies.</em></p>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── III · WRITINGS ───────────────────────── -->
+  <section class="chapter" id="writing" aria-labelledby="writing-title" style="--accent:#9cc0d0;--bg:#0e141b;--panel:#16202a;--panel-2:#1e2a36;--edge:#2c3e50">
+    <div class="scene" data-scene="fog">
+      <div class="plaque reveal">
+        <span data-glyph="草船借箭" data-size="14" data-color="#2b2230" data-gs="2"></span>
+        <span class="plaque-text"><b>Straw Boats in the Fog</b> · the Long River</span>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <header class="chapter-head">
+          <div class="chapter-head-main">
+            <p class="chapter-no"><span class="cjk">第三回</span> Chapter III</p>
+            <h2 id="writing-title" class="reveal">Borrowed Arrows</h2>
+            <p class="lede reveal">Essays, notes and dispatches, gathered out of the fog the way the straw boats gathered arrows.</p>
+          </div>
+          <aside class="verse reveal" aria-label="Verse">
+            <span class="verse-col"><span data-glyph="大霧漫天" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
+            <p><em>“Thick fog filled the sky.”</em><small><cite>Romance</cite>, ch. 46</small></p>
+          </aside>
+        </header>
+
+      <!-- ✎ EDIT: one <li> per piece of writing -->
+      <ol class="slips">
+        <li class="slip reveal">
+          <a href="#">
+            <time datetime="2026-11-01">Nov 2026</time>
+            <span class="slip-title">Title of an essay or post</span>
+            <span class="slip-note">A sentence that tells the reader why to open it.</span>
+            <span class="slip-kind">Essay</span>
+          </a>
+        </li>
+        <li class="slip reveal">
+          <a href="#">
+            <time datetime="2026-08-14">Aug 2026</time>
+            <span class="slip-title">Another title, perhaps a little longer than the first one</span>
+            <span class="slip-note">A sentence that tells the reader why to open it.</span>
+            <span class="slip-kind">Notes</span>
+          </a>
+        </li>
+        <li class="slip reveal">
+          <a href="#">
+            <time datetime="2026-05-02">May 2026</time>
+            <span class="slip-title">A third piece of writing</span>
+            <span class="slip-note">A sentence that tells the reader why to open it.</span>
+            <span class="slip-kind">Dispatch</span>
+          </a>
+        </li>
+        <li class="slip reveal">
+          <a href="#">
+            <time datetime="2026-01-20">Jan 2026</time>
+            <span class="slip-title">Fourth title</span>
+            <span class="slip-note">A sentence that tells the reader why to open it.</span>
+            <span class="slip-kind">Essay</span>
+          </a>
+        </li>
+      </ol>
+      <p class="more reveal"><a class="btn btn-primary" href="#"><span>All writings</span></a></p>
+    </div>
+  </section>
+
+
+  <!-- ───────────── Interlude (pure art, no content to edit) ───────────── -->
+  <section class="interlude" id="interlude-emptyfort" aria-label="Interlude: the empty fort">
+    <div class="interlude-scene" data-scene="emptyfort"></div>
+    <div class="interlude-caption reveal">
+      <span class="ic-glyph"><span data-glyph="空城計" data-vertical data-size="20" data-color="#fff3e0" data-gs="2"></span></span>
+      <p><b>The Empty Fort</b><em>The gates thrown open, a lone qin on the wall, and a great army halts in the dust.</em></p>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── IV · CHRONICLE ───────────────────────── -->
+  <section class="chapter" id="chronicle" aria-labelledby="chronicle-title" style="--accent:#ff8a6a;--bg:#0b0d1f;--panel:#141833;--panel-2:#1c2142;--edge:#2c3366">
+    <div class="scene" data-scene="wuzhang">
+      <div class="plaque reveal">
+        <span data-glyph="五丈原" data-size="14" data-color="#2b2230" data-gs="2"></span>
+        <span class="plaque-text"><b>Wuzhang Plains</b> · autumn, AD 234</span>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <header class="chapter-head">
+          <div class="chapter-head-main">
+            <p class="chapter-no"><span class="cjk">第四回</span> Chapter IV</p>
+            <h2 id="chronicle-title" class="reveal">Chronicle</h2>
+            <p class="lede reveal">Every life is a sky of such moments; here are mine.</p>
+          </div>
+          <aside class="verse reveal" aria-label="Verse">
+            <span class="verse-col"><span data-glyph="長星墜營" data-vertical data-size="22" data-color="#d8c9a8" data-gs="2"></span><span class="verse-seal"><span data-glyph="印" data-size="12" data-color="#f6ead0" data-gs="2"></span></span></span>
+            <p><em>“A long star fell before the camp.”</em><small><cite>Romance</cite>, ch. 104</small></p>
+          </aside>
+        </header>
+
+      <!-- ✎ EDIT: one <li> per milestone, newest first -->
+      <ol class="timeline">
+        <li class="reveal">
+          <span class="tl-year">2026</span>
+          <div class="tl-card">
+            <h3>Milestone title</h3>
+            <p class="tl-where">Place · Organisation</p>
+            <p>What happened, what you learned, what changed.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="tl-year">2024</span>
+          <div class="tl-card">
+            <h3>Milestone title</h3>
+            <p class="tl-where">Place · Organisation</p>
+            <p>What happened, what you learned, what changed.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="tl-year">2022</span>
+          <div class="tl-card">
+            <h3>Milestone title</h3>
+            <p class="tl-where">Place · Organisation</p>
+            <p>What happened, what you learned, what changed.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="tl-year">2019</span>
+          <div class="tl-card">
+            <h3>Milestone title</h3>
+            <p class="tl-where">Place · Organisation</p>
+            <p>What happened, what you learned, what changed.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── V · SEND WORD ───────────────────────── -->
+  <section class="chapter finale" id="contact" aria-labelledby="contact-title" style="--accent:#ff8a1f;--bg:#07060d;--panel:#1d0b10;--panel-2:#2a1016;--edge:#4a1c22">
+    <div class="scene tall" data-scene="redcliffs">
+      <div class="plaque reveal">
+        <span data-glyph="赤壁" data-size="14" data-color="#2b2230" data-gs="2"></span>
+        <span class="plaque-text"><b>Red Cliffs</b> · winter, AD 208</span>
+      </div>
+      <div class="finale-card">
+        <p class="chapter-no"><span class="cjk">第五回</span> Chapter V</p>
+        <h2 id="contact-title" class="reveal">Send Word</h2>
+        <p class="lede reveal">“Everything is ready; all that is lacking is the east wind.” If something here sparked, send a messenger.</p>
+        <!-- ✎ EDIT: your links -->
+        <ul class="tokens reveal">
+          <li><a href="mailto:you@example.com"><span class="icon" data-icon="seal"></span>Email</a></li>
+          <li><a href="#"><span class="icon" data-icon="scroll"></span>GitHub</a></li>
+          <li><a href="#"><span class="icon" data-icon="horse"></span>LinkedIn</a></li>
+          <li><a href="#"><span class="icon" data-icon="lantern"></span>Résumé</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-scene" data-scene="sunset" aria-hidden="true"></div>
+    <div class="footer-poem" aria-label="Closing verse">
+      <span data-glyph="青山依舊在" data-vertical data-size="20" data-color="#7fa89a" data-gs="2"></span>
+      <span data-glyph="幾度夕陽紅" data-vertical data-size="20" data-color="#e0503f" data-gs="2"></span>
+    </div>
+    <p class="footer-line"><em>“The green hills remain; how many times has the sunset glowed red.”</em></p>
+    <p class="footer-small">© <span id="year">2026</span> Your Name · every pixel painted in code · <a href="#top">return to the river ↑</a></p> <!-- ✎ EDIT -->
+  </footer>
+
+  <script src="js/px.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/scenes/hero.js"></script>
+  <script src="js/scenes/map.js"></script>
+  <script src="js/scenes/terrace.js"></script>
+  <script src="js/scenes/hulao.js"></script>
+  <script src="js/scenes/fog.js"></script>
+  <script src="js/scenes/wuzhang.js"></script>
+  <script src="js/scenes/redcliffs.js"></script>
+  <script src="js/scenes/sunset.js"></script>
+  <script src="js/scenes/longzhong.js"></script>
+  <script src="js/scenes/flood.js"></script>
+  <script src="js/scenes/emptyfort.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
