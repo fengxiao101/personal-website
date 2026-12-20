@@ -1,5 +1,6 @@
 /* =====================================================================
-   I · 銅雀臺 Bronze Bird Terrace — Ye, AD 210, a clear spring morning
+   I · 銅雀臺 Bronze Bird Terrace — Ye, AD 214, a clear spring morning
+   (Bronze Bird finished 210, Metal Tiger 213, Ice Well 214: all three stand by 214)
    Composed by hand from the art kit (js/art.js). Key light: the morning
    sun, upper LEFT. Back to front: clear blue sky bands, puffy cumulus,
    the blue Taihang range, green hills, the hazy roofs of Ye, the three

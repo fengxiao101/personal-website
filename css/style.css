@@ -291,7 +291,6 @@ a { color: inherit; }
   text-shadow: 0 2px 0 rgba(18, 16, 40, 0.9), 0 0 18px rgba(18, 16, 40, 0.9);
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero-vert { position: absolute; z-index: 2; left: clamp(14px, 2vw, 30px); top: calc(var(--nav-h) + 28px); opacity: 0.9; }
 .hero-quote {
   position: absolute; z-index: 2; right: clamp(20px, 5vw, 64px); bottom: 44px;
   max-width: 380px; text-align: right;
@@ -322,8 +321,6 @@ a { color: inherit; }
 @media (max-width: 720px) {
   .hero-inner { top: auto; bottom: 8%; transform: none; }
   .hero-quote { display: none; }
-  .hero-vert { top: calc(var(--nav-h) + 10px); }
-  .hero-vert { display: none; }
   .kicker { font-size: 11px; letter-spacing: 0.2em; margin-bottom: 12px; }
   .hero-tag { margin: 16px 0 22px; font-size: 19px; }
   .scroll-cue { display: none; }
@@ -881,3 +878,178 @@ html:not(.js) .curtain { display: none; }
   .routes { grid-template-columns: 1fr 1fr; }
   .routes li:last-child { grid-column: auto; }
 }
+
+/* =====================================================================
+   Résumé layout: content first, the art stays in the background.
+   Organisation blocks hold their roles, the way the résumé does.
+   ===================================================================== */
+h2 { font-size: clamp(44px, 5.2vw, 72px); line-height: 0.95; }
+.chapter-head { grid-template-columns: 1fr; margin-bottom: clamp(24px, 3vw, 40px); }
+.chapter-no .cjk { font-size: 15px; }
+.scene { height: clamp(220px, 32vh, 320px); }
+.lede { font-style: normal; }
+
+/* hero: name, one plain line, four facts */
+.hero-inner { max-width: min(640px, 88vw); }
+.hero-name { font-size: clamp(64px, min(10vw, 15vh), 140px); }
+.hero-tag { font-style: normal; max-width: 40ch; margin: 22px 0 18px; }
+.hero-facts { display: grid; gap: 8px; margin: 0 0 26px; }
+.hero-facts li {
+  font-family: var(--f-body); font-size: 17px; line-height: 1.35; padding: 7px 12px 8px;
+  background: rgba(14, 11, 30, 0.78); box-shadow: inset 3px 0 0 0 var(--gold);
+}
+.hero-facts b { font-weight: 600; color: var(--gold); }
+
+/* organisation → roles → bullet points */
+.org { margin-bottom: 28px; }
+.org-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 4px; }
+.org-head h3, .org-head h4 { margin: 0; font-family: var(--f-body); font-weight: 600; font-size: 24px; line-height: 1.25; color: var(--cream); }
+.org-head h3 a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.when { font-family: var(--f-pixel); font-weight: 400; font-size: 19px; color: var(--accent); white-space: nowrap; }
+.org-sub { margin: 0 0 16px; color: var(--cream-dim); font-style: italic; }
+.roles { display: grid; gap: 22px 32px; margin-top: 18px; }
+.roles.two { grid-template-columns: 1.3fr 1fr; }
+.roles.three { grid-template-columns: repeat(3, 1fr); }
+.role h4 { margin: 0 0 10px; font-family: var(--f-body); font-weight: 600; font-size: 19px; line-height: 1.35; color: var(--cream); }
+.role h4 .when { font-size: 17px; margin-left: 6px; }
+.points { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 17px; line-height: 1.5; color: var(--cream-dim); }
+.points li::marker { color: var(--accent); }
+.points a { color: var(--cream); text-underline-offset: 3px; }
+.orgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start; }
+.orgs .org { margin-bottom: 0; }
+.orgs .org-head h3 { font-size: 21px; margin-bottom: 10px; }
+.press-label { margin: 16px 0 8px; font-family: var(--f-label); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.subhead { margin: 44px 0 20px; font-family: var(--f-label); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+
+/* projects: Digital Twin across the top, GradTree and Tidegate below */
+.campaigns { grid-template-columns: repeat(2, 1fr); gap: 28px; }
+.campaign .points { margin-bottom: 16px; }
+.campaign-banner { height: 96px; }
+.campaign .links { margin: auto 0 0; font-family: var(--f-pixel); font-size: 20px; color: var(--muted); }
+.campaign .links a { color: var(--cream); text-decoration: none; position: relative; z-index: 3; }
+.campaign .links a:hover { color: var(--accent); }
+.arsenal-panel { margin-top: 32px; }
+.arsenal.skills { grid-template-columns: repeat(2, 1fr); }
+.arsenal.skills em { font-size: 16px; color: var(--cream-dim); }
+
+/* research slips: dates, role, paper, citation, what I did */
+.slip a { grid-template-columns: 110px 1fr; grid-template-rows: auto; row-gap: 6px; }
+.slip time { grid-row: 1 / span 4; font-size: 19px; }
+.slip-role, .slip-title, .slip-cite, .slip-points { grid-column: 2; }
+.slip-role { font-family: var(--f-pixel); font-size: 20px; line-height: 1; color: #8a2420; }
+.slip-title { font-size: 23px; }
+.slip-points { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 17px; line-height: 1.5; color: #4a3826; }
+
+@media (max-width: 1060px) {
+  .roles.three, .orgs { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .roles.two, .arsenal.skills, .campaigns { grid-template-columns: 1fr; }
+  .slip a { grid-template-columns: 1fr; }
+  .slip time { grid-row: auto; }
+  .slip-role, .slip-title, .slip-cite, .slip-points { grid-column: 1; }
+  .hero-facts li { font-size: 15px; }
+}
+
+/* content first: project cards without emblem banners; spacing fixes */
+.campaign .campaign-banner { display: none; }
+.campaign-body { padding-top: 26px; }
+.list + .scholarships { margin-top: 20px; padding-top: 18px; border-top: 2px solid var(--edge); }
+.feat h3 { font-size: 30px; }
+.feat::before { margin-bottom: 12px; }
+.org .links { margin: 14px 0 0; font-size: 17px; }
+.org .links a { color: var(--cream); text-underline-offset: 3px; }
+.press-list { list-style: none; margin: 14px 0 0; padding: 14px 0 0; border-top: 2px solid var(--edge); display: grid; gap: 8px; font-size: 16px; line-height: 1.35; }
+.press-list a { color: var(--cream); text-underline-offset: 3px; }
+.press-list span { display: block; font-family: var(--f-pixel); font-size: 16px; color: var(--accent); }
+.list b a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.press-label { margin-top: 20px; }
+@media (max-width: 1000px) {
+  .hero-inner { left: 12px; right: 12px; max-width: none; padding: 18px 16px 6px; background: rgba(16, 13, 36, 0.86); box-shadow: inset 0 0 0 2px rgba(232, 180, 74, 0.3); }
+  .hero-facts li { background: transparent; }
+}
+
+/* Press: a small section of its own */
+.press-section .chapter-body { padding-top: clamp(40px, 5vw, 64px); padding-bottom: clamp(40px, 5vw, 64px); }
+.press-section h2 { font-size: clamp(32px, 3.4vw, 44px); margin-bottom: 20px; }
+.press-section .press-list { margin: 0; padding: 0; border: 0; grid-template-columns: repeat(2, 1fr); gap: 14px 40px; }
+@media (max-width: 760px) { .press-section .press-list { grid-template-columns: 1fr; } }
+
+/* hero: the text block sits in the flow, so on short windows the hero grows
+   instead of pushing the top label under the nav */
+.hero { height: auto; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; }
+.hero-inner { position: relative; left: auto; right: auto; top: auto; bottom: auto; transform: none;
+  margin: calc(var(--nav-h) + 36px) 0 84px clamp(20px, 7vw, 120px); }
+.hero-tag { font-size: clamp(22px, 2.1vw, 28px); line-height: 1.35; color: #fff3dc; max-width: 30ch; }
+@media (max-width: 1000px) {
+  .hero { align-items: flex-end; }
+  .hero-inner { margin: calc(var(--nav-h) + 140px) 12px 24px; }
+}
+.hero-tag { max-width: none; }
+.hero-tag span { display: block; }
+.hero-tag span { text-wrap: balance; }
+.hero-tag { max-width: 22ch; text-wrap: balance; }
+
+/* =====================================================================
+   Design pass: pause control, legibility, contact card, numbered chapters
+   ===================================================================== */
+[hidden] { display: none !important; }
+
+/* pause / play animations, next to the sound button */
+.motion { margin-left: -10px; }
+.motion-icon {
+  display: block; width: 14px; height: 16px;
+  background:
+    linear-gradient(var(--cream), var(--cream)) 0 0 / 5px 100% no-repeat,
+    linear-gradient(var(--cream), var(--cream)) 100% 0 / 5px 100% no-repeat;
+}
+.motion[aria-pressed='true'] .motion-icon {
+  /* a stepped "play" triangle */
+  background:
+    linear-gradient(var(--gold), var(--gold)) 0 0 / 4px 16px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 4px 2px / 4px 12px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 8px 4px / 4px 8px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 12px 6px / 2px 4px no-repeat;
+}
+html.paused *, html.paused *::before, html.paused *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .motion { display: none; } }
+
+/* hero: darker shade behind the text so the tagline reads over the rocks; the block stops short of the sun */
+.hero::before { background: radial-gradient(62% 80% at 18% 55%, rgba(12, 10, 30, 0.62), rgba(12, 10, 30, 0.25) 60%, transparent 78%); }
+.hero-tag { text-shadow: 0 2px 0 rgba(12, 10, 30, 0.95), 0 0 14px rgba(12, 10, 30, 1), 0 0 28px rgba(12, 10, 30, 0.8); }
+.hero-facts li { text-wrap: pretty; background: rgba(14, 11, 30, 0.86); }
+@media (min-width: 1001px) { .hero-inner { max-width: min(560px, 46vw); } }
+
+/* chapter labels: plain numbers, bright enough to read */
+.chapter-no { font-size: 14px; letter-spacing: 0.18em; color: var(--accent); }
+
+/* side rail: numbers in the pixel face; dots for the intro, map and press */
+.rail a { font-family: var(--f-pixel); font-weight: 400; font-size: 22px; line-height: 1; }
+.rail a.dot { width: 12px; height: 12px; }
+
+/* About: a real photo sits over the placeholder once assets/portrait.jpg exists */
+.portrait-frame .portrait-photo {
+  position: absolute; z-index: 1; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px);
+  object-fit: cover; image-rendering: auto;
+}
+
+/* Contact: a compact card under the waterline, so the burning fleet stays in view */
+.finale-card { width: min(620px, calc(100% - 40px)); padding: 20px clamp(18px, 3vw, 32px) 22px; margin-bottom: 28px; }
+.finale-card h2 { font-size: clamp(44px, 5vw, 64px); }
+.finale-card .chapter-no { margin-bottom: 8px; }
+.finale-card .lede { margin-top: 8px; margin-bottom: 0; }
+.finale-card .tokens { margin-top: 16px; }
+
+/* research slips: the right-hand bamboo strip is narrower and the text keeps clear of it */
+@media (min-width: 761px) {
+  .slip a {
+    padding-right: 64px;
+    background:
+      linear-gradient(#7a5a34, #7a5a34) 0 9px / 100% 2px no-repeat,
+      linear-gradient(#7a5a34, #7a5a34) 0 calc(100% - 9px) / 100% 2px no-repeat,
+      linear-gradient(90deg, transparent 0 128px, #efdfb4 128px calc(100% - 44px), transparent calc(100% - 44px)),
+      repeating-linear-gradient(90deg, #efdfb4 0 34px, #e3cf9e 34px 36px, #b8975e 36px 38px);
+  }
+}
+.hero-tag { max-width: none; }
+@media (max-width: 760px) { .finale-card .tokens { grid-template-columns: 1fr; } }

@@ -2,7 +2,8 @@
    HERO — 滾滾長江東逝水 · The Long River at dawn (title screen)
    The sun rises out of the far end of a Yangtze gorge. Layer on layer
    of karst towers recede into gold haze with seas of cloud between
-   them; the river runs out of the light toward us. On a commanding
+   them; we look east, and the river runs away from us into the light
+   (the Yangtze flows east: 滾滾長江東逝水). On a commanding
    rock, centre-right, a Han citadel catches the first light: a terrace
    of rammed earth, a double-eaved hall with lit lattices, paired que,
    a tall timber watchtower, walls stepping down to a water gate, and a
@@ -1162,11 +1163,16 @@
       ctx.fillRect(st.sunX - pad - 50, hz, 100, 1);
       ctx.fillStyle = 'rgba(255,236,196,0.75)';
       ctx.fillRect(st.sunX - pad - 18, hz, 36, 1);
-      // current: drifting streaks, longer as they near us
+      // current: we look east, so the Yangtze (東逝水) runs away from us into the sunrise. Streaks are
+      // born near us, then slide toward the vanishing point under the sun, shrinking with distance.
+      const vpx = st.sunX - pad;
       for (let i = 0; i < 22; i++) {
-        const yy = hz + 3 + Math.round(Math.pow(i / 22, 1.4) * (h - hz - 10));
-        const len = 4 + Math.round((yy - hz) * 0.25) + (i % 3) * 3;
-        const xx = Math.round(((i * 113 + t * (3 + (yy - hz) * 0.08)) % (w + 60)) - 30);
+        const near = 1 - ((i / 22 + t * 0.045) % 1); // 1 = at our feet, 0 = at the horizon
+        const yy = hz + 3 + Math.round(Math.pow(near, 1.4) * (h - hz - 10));
+        const k = (yy - hz) / (h - hz);
+        const len = 2 + Math.round((yy - hz) * 0.25) + Math.round((i % 3) * 3 * k);
+        const lane = (((i * 113) % 220) / 220 - 0.5) * w * 2.2;
+        const xx = Math.round(vpx + lane * k - len / 2);
         ctx.fillStyle = i % 2 ? 'rgba(255,214,186,0.35)' : 'rgba(170,150,210,0.32)';
         ctx.fillRect(xx, yy, len, 1);
       }
@@ -1193,7 +1199,7 @@
         ctx.fillStyle = q > 0.75 ? (ph > 0.62 ? 'rgba(248,184,128,0.7)' : 'rgba(200,140,120,0.5)') : ph > 0.62 ? '#fff3cc' : '#f8b880';
         ctx.fillRect(Math.round(sx + Math.sin(t * 1.6 + i * 3.3) * spread * 0.55 - len / 2), yy, len, 1);
       }
-      // morning mist lying on the river, drifting downstream (stepped lozenges, not bars)
+      // morning mist lying on the river, drifting across it on the gorge wind (stepped lozenges, not bars)
       for (let i = 0; i < 4; i++) {
         const mw = 70 + (i % 2) * 50, yy = hz - 3 + i * 4;
         const xx = Math.round(((t * (1.6 + i * 0.7) + i * 150) % (w + mw * 2)) - mw);

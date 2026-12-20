@@ -799,7 +799,10 @@
     const s = new Scene(host, def);
     PX.live.push(s);
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((es) => es.forEach((e) => (s.visible = e.isIntersecting)), { rootMargin: '120px' });
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting && !s.visible) s.entered = true; // scrolled (back) into view
+        s.visible = e.isIntersecting;
+      }), { rootMargin: '120px' });
       io.observe(host);
     } else s.visible = true;
     return s;
@@ -810,7 +813,7 @@
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     for (const s of PX.live) {
-      if (!s.visible) continue;
+      if (!s.visible || PX.paused) continue;
       s.t += dt;
       s.draw(dt);
     }

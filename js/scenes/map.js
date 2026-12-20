@@ -26,11 +26,11 @@
   // keyed by chapter id, in chapter order (the order sets the I–VI tags)
   const PINS = {
     about: [0.56, 0.2], //       Bronze Bird Terrace, Ye
-    projects: [0.485, 0.315], // Hulao Pass
-    research: [0.72, 0.47], //   the river mists below Jiankang
-    experience: [0.39, 0.5], //  Longzhong, by Xiangyang on the Han
+    research: [0.48, 0.545], //  the river mists by Cao Cao's camp, opposite Red Cliffs (novel ch. 46)
+    technical: [0.485, 0.315], // Hulao Pass
+    leadership: [0.39, 0.5], //  Longzhong, by Xiangyang on the Han
     honors: [0.27, 0.37], //     Wuzhang Plains
-    contact: [0.52, 0.62], //    Red Cliffs on the Yangtze
+    contact: [0.45, 0.6], //     Red Cliffs, south bank, upstream of the Han mouth (Xiakou)
   };
   const capitals = [[0.52, 0.38], [0.18, 0.55], [0.745, 0.515], [0.455, 0.335]];
   let here = null; // the chapter the traveller last went to
@@ -40,7 +40,9 @@
     const jx = (PX.fbm(bn, fy * 7) - 0.5) * 0.22;
     const jy = (PX.fbm(bn, fx * 7 + 70) - 0.5) * 0.2;
     if (fx + jx < 0.355 + (fy - 0.5) * 0.12) return fy + jy < 0.425 ? 'wei' : 'shu';
-    return fy + jy < 0.49 + Math.sin(fx * 14) * 0.015 ? 'wei' : 'wu';
+    // Wei held Xiangyang and Longzhong south of the Han, so the Wei–Wu line dips south there
+    const xiangyang = 0.09 * Math.exp(-(((fx - 0.4) / 0.07) ** 2));
+    return fy + jy < 0.49 + Math.sin(fx * 14) * 0.015 + xiangyang ? 'wei' : 'wu';
   }
 
   PX.define('map', {
@@ -325,9 +327,16 @@
         st.clouds.push({ cv, sh: PX.tint(cv, '#5e4630'), x: R() * W, y: R.range(10, H - 30), v: R.range(1.2, 2.4) });
       }
 
-      // ---- roman numeral tags for the pins (tiny 3x5 pixel glyphs)
-      const G = { I: ['#', '#', '#', '#', '#'], V: ['#...#', '#...#', '.#.#.', '.#.#.', '..#..'] };
-      st.tags = ['I', 'II', 'III', 'IV', 'V', 'VI'].map((num) => {
+      // ---- chapter-number tags for the pins (tiny 3x5 pixel digits)
+      const G = {
+        1: ['.#.', '##.', '.#.', '.#.', '###'],
+        2: ['##.', '..#', '.#.', '#..', '###'],
+        3: ['##.', '..#', '.#.', '..#', '##.'],
+        4: ['#.#', '#.#', '###', '..#', '..#'],
+        5: ['###', '#..', '##.', '..#', '##.'],
+        6: ['.##', '#..', '###', '#.#', '###'],
+      };
+      st.tags = ['1', '2', '3', '4', '5', '6'].map((num) => {
         const mk = (bg, fg, edge) => {
           const glyphs = num.split('').map((ch) => G[ch]);
           const tw = glyphs.reduce((a, g) => a + g[0].length, 0) + glyphs.length - 1;
@@ -420,7 +429,7 @@
         ctx.fillRect(x, y - 9, 1, 10);
         ctx.fillRect(x - 1, y, 3, 1);
         PX.flag(ctx, x, y - 9, hov ? 6 : 5, hov ? 4 : 3, t + idx, hov ? C.gold : C.seal, { speed: 6, edge: hov ? '#fff1c0' : '#d4554a', tail: true });
-        // a little parchment tag with the chapter's roman numeral
+        // a little parchment tag with the chapter's number
         const tag = st.tags[idx];
         ctx.drawImage(hov ? tag.hot : tag.cv, x - Math.floor(tag.cv.width / 2), y + 2);
       });

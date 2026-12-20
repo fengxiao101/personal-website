@@ -50,10 +50,23 @@
       '..kwwwwwwwwwkkk.', '..kjjjjjjjjjk.k.', '..kwwjwwwjwwk.k.', '..kwwwwwwwwwkkk.', '...kwwwwwwwk....', '....kwwwwwk.....',
       '..kkkkkkkkkkk...', '..kSSSSSSSSSk...', '...kkkkkkkkk....', '................',
     ],
+    // a cinnabar seal impression: cream border and the character 文 (writing, language)
     seal: [
-      '................', '.....kkkkkk.....', '....kggggggk....', '....kgGGGGgk....', '.....kgGGgk.....', '.....kgGGgk.....',
-      '....kkgGGgkk....', '...krrrrrrrrk...', '..krrRrrrrRrrk..', '..krRwrrrrwRrk..', '..krrwwrrwwrrk..', '..krrrwwwwrrrk..',
-      '..krRrrwwrrRrk..', '..krrrrrrrrrrk..', '...kkkkkkkkkk...', '................',
+      '................', '.kkkkkkkkkkkkkk.', 'krrrrrrrrrrrrrrk', 'krwwwwwwwwwwwwrk', 'krwrrrrrrrrrrwrk', 'krwrrrrwwrrrrwrk',
+      'krwrwwwwwwwwrwrk', 'krwrrwrrrrwrrwrk', 'krwrrrwrrwrrrwrk', 'krwrrrrwwrrrrwrk', 'krwrrrwrrwrrrwrk', 'krwrwwrrrrwwrwrk',
+      'krwrrrrrrrrrrwrk', 'krwwwwwwwwwwwwrk', 'krrrrrrrrrrrrrrk', '.kkkkkkkkkkkkkk.',
+    ],
+    // a letter: cream envelope closed with a cinnabar seal
+    letter: [
+      '................', '................', '................', 'kkkkkkkkkkkkkkkk', 'kkwwwwwwwwwwwwkk', 'kwkwwwwwwwwwwkwk',
+      'kwwkwwwwwwwwkwwk', 'kwwwkwwrrwwkwwwk', 'kwwwwkrrrrkwwwwk', 'kwwwwwrRRrwwwwwk', 'kwwwwwwrrwwwwwwk', 'kwwwwwwwwwwwwwwk',
+      'kwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkk', '................', '................',
+    ],
+    // LinkedIn's "in", cut as a cinnabar seal
+    linkedin: [
+      '................', '.kkkkkkkkkkkkkk.', 'krrrrrrrrrrrrrrk', 'krrwwrrrrrrrrrrk', 'krrwwrrrrrrrrrrk', 'krrrrrrrrrrrrrrk',
+      'krrwwrrwwwwwrrrk', 'krrwwrrwwrwwwrrk', 'krrwwrrwwrrwwrrk', 'krrwwrrwwrrwwrrk', 'krrwwrrwwrrwwrrk', 'krrwwrrwwrrwwrrk',
+      'krrwwrrwwrrwwrrk', 'kRRRRRRRRRRRRRRk', '.kkkkkkkkkkkkkk.', '................',
     ],
     lantern: [
       '.......kk.......', '......kbbk......', '.....kkkkkk.....', '....kRRRRRRk....', '...krrrrrrrrk...', '..krrryyyyrrrk..',

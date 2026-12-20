@@ -42,6 +42,8 @@
     renderGlyphs();
     PX.bootIcons && PX.bootIcons();
     PX.live.forEach((s) => s.def.usesGlyphs && ((s.cw = 0), s.resize()));
+    // the hero grows with its text, so its painting is re-fitted once the fonts have settled
+    PX.live.forEach((s) => s.resize());
   });
 
   /* ---------- faint cloud-scroll (雲紋) motif for chapter backgrounds ---------- */
@@ -132,25 +134,8 @@
     });
   } else reveals.forEach((el) => el.classList.add('in'));
 
-  /* ---------- curtain ---------- */
-  const curtain = $('#curtain');
-  function openCurtain() {
-    if (!curtain || curtain.classList.contains('open')) return;
-    curtain.classList.add('open');
-    setTimeout(() => curtain.remove(), 900);
-    // hero text reveals after the curtain lifts
-    $$('.hero .reveal').forEach((el, i) => setTimeout(() => el.classList.add('in'), 250 + i * 120));
-  }
-  let seen = false;
-  try { seen = !!sessionStorage.getItem('seen-curtain'); } catch (e) {}
-  if (SHOT || PX.reduced || seen) {
-    curtain && curtain.remove();
-    $$('.hero .reveal').forEach((el) => el.classList.add('in'));
-  } else {
-    try { sessionStorage.setItem('seen-curtain', '1'); } catch (e) {}
-    fontsReady.then(() => setTimeout(openCurtain, 700));
-    ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach((ev) => window.addEventListener(ev, openCurtain, { once: true, passive: true }));
-  }
+  /* ---------- hero text: shown at once (no intro curtain, so content is never held back) ---------- */
+  $$('.hero .reveal').forEach((el) => el.classList.add('in'));
 
   /* ---------- handscroll unroll: each chapter painting opens from the centre as you scroll to it ----------
      Scrubbed by scroll position (not a timed animation), so scrolling back up rolls it closed again.
@@ -185,18 +170,19 @@
   /* ---------- journey rail: a seal per stop, and a boat that sails down the cord as you read ---------- */
   const rail = $('#rail');
   if (rail) {
-    const nums = ['一', '二', '三', '四', '五', '六', '七'];
-    let n = 0;
-    const items = [{ id: 'top', label: 'The River', glyph: '江' }, { id: 'realm', label: 'The Map', glyph: '圖' }];
+    // numbered seals for the chapters ("Chapter 1" → 1), small dots for the intro, the map and press
+    const items = [{ id: 'top', label: 'Top' }, { id: 'realm', label: 'Sections' }];
     $$('main > section.chapter').forEach((sec) => {
       const title = sec.querySelector('h2')?.textContent || '';
       const place = sec.querySelector('.plaque-text b')?.textContent;
-      items.push({ id: sec.id, label: place ? `${title} · ${place}` : title, glyph: nums[n++] });
+      const num = (sec.querySelector('.chapter-no')?.textContent.match(/\d+/) || [])[0];
+      items.push({ id: sec.id, label: place ? `${title} · ${place}` : title, glyph: num });
     });
     items.forEach((it) => {
       const a = document.createElement('a');
       a.href = '#' + it.id;
-      a.textContent = it.glyph;
+      if (it.glyph) a.textContent = it.glyph;
+      else a.className = 'dot';
       const sp = document.createElement('span');
       sp.textContent = it.label;
       a.appendChild(sp);
@@ -248,6 +234,30 @@
     const target = document.querySelector(a.getAttribute('href'));
     setTimeout(() => target && target.scrollIntoView({ behavior: 'smooth' }), 950);
   }));
+
+  /* ---------- optional files: show a link only once its file exists (e.g. the résumé PDF) ---------- */
+  $$('[data-if-exists]').forEach((el) => {
+    const url = el.dataset.ifExists || el.getAttribute('href');
+    if (!url || location.protocol === 'file:') return;
+    fetch(url, { method: 'HEAD' }).then((r) => { if (r.ok) el.hidden = false; }).catch(() => {});
+  });
+
+  /* ---------- pause / play every animation (remembered between visits) ---------- */
+  const motion = $('#motion');
+  if (motion) {
+    const setPaused = (on) => {
+      PX.paused = on;
+      document.documentElement.classList.toggle('paused', on);
+      motion.setAttribute('aria-pressed', String(on));
+      motion.title = on ? 'Play animations' : 'Pause animations';
+      motion.querySelector('.sr').textContent = motion.title;
+      try { localStorage.setItem('px-paused', on ? '1' : ''); } catch (e) {}
+    };
+    let saved = false;
+    try { saved = localStorage.getItem('px-paused') === '1'; } catch (e) {}
+    setPaused(saved);
+    motion.addEventListener('click', () => setPaused(!PX.paused));
+  }
 
   const year = $('#year');
   if (year) year.textContent = new Date().getFullYear();

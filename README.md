@@ -17,44 +17,39 @@ js/main.js            ← nav, reveals, intro curtain, mounting scenes, handscro
 tools/shot.mjs        ← dev-only: headless-Chrome screenshots (not needed to host)
 ```
 
-## The journey (top to bottom)
+## Structure (mirrors the résumé)
 
-| Section | Content | Scene |
+The page follows the résumé's sections, order and wording. Each organisation is one block with its roles and
+bullet points nested inside, exactly as on the résumé. The Three Kingdoms art is decoration only: section names
+are always the main label (nav, map buttons, headings) and place names are small.
+
+| Section | Content | Painting (decorative) |
 |---|---|---|
-| Hero | name, tagline, highlights | 滾滾長江 the Yangtze gorge at dawn |
-| The Map | the six chapters as places; click one to travel there | 天下三分 hand-coloured map of Wei / Shu / Wu |
-| I · Origins | bio, "Now" (studies), Arsenal (skills) | 銅雀臺 Bronze Bird Terrace, Ye |
-| II · Campaigns | projects (one featured card) | 虎牢關 Hulao Pass |
-| III · Borrowed Arrows | publications on bamboo slips, talks & teaching | 草船借箭 straw boats in the fog |
-| IV · Chronicle | experience & leadership timeline | 隆中 Longzhong in the snow (the "three visits") |
-| V · Stars | featured honors, more honors, scholarships, press | 五丈原 Wuzhang Plains: the great red star falls |
-| VI · Send Word | contact links | 赤壁 Red Cliffs: the wind turns and the fleet burns |
-
-Chapter paintings are short banners (about 46% of the screen), so content stays the majority of the page.
+| Hero | name, one line, four headline facts | the Yangtze gorge at dawn |
+| Sections (map) | a button per section; the place name is the small label | hand-coloured map |
+| I · About | background, Education (Stanford, coursework, independent study, certificates) | Bronze Bird Terrace |
+| II · Research Experience | Professor Chu's lab: one bamboo slip per role with its paper | straw boats in the fog |
+| III · Technical Experience & Select Projects | SingulOmics (both roles), Digital Twin, GradTree, Tidegate (GitHub READMEs), Skills | Hulao Pass |
+| IV · Leadership & Activities | miRcore (all three roles), ASES, STEM Video Creation, Eastlake | Longzhong in the snow |
+| V · Honors & Awards | the résumé's first three honors, the rest in order, scholar programs & scholarships | Wuzhang Plains |
+| Press | every press piece, linked (a small section, no painting) | none |
+| VI · Contact | email, LinkedIn | Red Cliffs |
 
 ## Editing content
 
-Content is plain HTML in `index.html`. Spots that still need something from you are marked `✎ EDIT`
-(portrait, résumé PDF, GitHub, Tidegate and tutorial links).
+Content is plain HTML in `index.html`; copy text from the résumé rather than rewording it. Spots that still need
+something are marked `✎ EDIT`. Two files can simply be dropped in, with no code changes:
 
-- **Portrait:** inside `.portrait-frame`, replace the placeholder `<div … data-scene="portrait">` with
-  `<img src="assets/portrait.jpg" alt="Grace Yihua Lee">`. A pixelated portrait suits the style; any image works.
-- **Highlights:** the `.hero-facts` chips under the tagline.
-- **Now:** the `<dl class="now">` in Origins (update each quarter).
-- **Arsenal (skills):** each `<li>` has `data-icon` with one of `brush sword fan scroll compass abacus lute tea seal lantern horse`.
-- **Campaigns (projects):** copy an `<article class="campaign">`. `data-emblem` picks the banner:
-  `twin 雙, tree 木, cell 胞, teach 教, gate 門, tiger 虎, moon 月, fire 火, dragon 龍, phoenix 鳳, tortoise 玄, horse 馬, mountain 山, wave 水, star 星`.
-  Add `featured` to the class to span two columns. A card with a `.campaign-link` becomes clickable as a whole. Banners alternate between three silhouettes
-  (toothed, swallowtail, pennant); force one with `data-shape="toothed|swallow|pennant"`.
-- **Publications:** one `<li class="slip">` per paper (bamboo slip with a seal-stamp year, citation, role).
-- **Chronicle:** one `<li>` per role in `.timeline`, newest first.
-- **Stars:** `.feats` for the three headline honors, `.list.stars` for the rest, `.scholarships`, and the `.press` outlets.
-- **Send Word:** the `.tokens` links (email, LinkedIn; GitHub and résumé are commented out until they exist).
+- `assets/portrait.jpg` (4:5, about 800×1000): replaces the moon-window placeholder in About.
+- `assets/Grace-Lee-Resume.pdf`: a Résumé button appears in the hero and in Contact once the file exists
+  (checked when the page loads over http; opening `index.html` straight from disk won't show it).
 
-To add a new banner emblem, add a line to `EMBLEMS` in `js/icons.js`: `name: ['字', '#hexcolour']`.
-
-- **Chapter verses:** each chapter header has a vertical verse (`<aside class="verse">`). Change the
-  characters in `data-glyph` and the translation/source beneath it, or delete the `<aside>`.
+- **Organisation blocks:** `<article class="panel org">` with `.org-head` (name + `.when` dates) and `.roles`
+  (`two` or `three` columns); each `.role` has an `<h4>` title with dates and a `.points` list.
+- **Research:** one `<li class="slip">` per role: dates seal, `.slip-role`, paper title, `.slip-cite`, `.slip-points`.
+- **Projects:** `<article class="campaign">` (add `featured` to span both columns) with a `.points` list and links.
+- **Skills:** the four résumé categories in `.arsenal.skills`.
+- **Honors:** `.feats` holds the first three in résumé order, `.list.stars` the rest, then scholar programs and `.scholarships`.
 - **Chapter colours:** each `<section class="chapter">` sets `--bg / --panel / --panel-2 / --edge / --accent`
   inline. The scenes read `--bg` automatically, so the painting always ends seamlessly in the page colour.
 
@@ -69,6 +64,7 @@ To host it, upload the folder to any static host (GitHub Pages, Netlify, Cloudfl
 
 Moving through the site is ordinary scrolling; the art responds to it.
 
+- **No intro curtain or title cards:** nothing holds content back.
 - **Handscroll unroll:** each chapter painting opens from the centre like a Chinese handscroll as you scroll to it,
   with wooden rollers riding the edges. It is scrubbed by scroll position, so scrolling back up rolls it closed.
 - **Journey rail:** seals down the right edge (desktop) mark each stop; a boat sails down the cord as you read,

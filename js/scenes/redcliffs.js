@@ -6,6 +6,9 @@
    "all at once a great south-east wind arose": gusts streak across the
    sky, every banner flips, Huang Gai's fire ships with blue-dragon
    banners ignite and drive in, and the blaze leaps from ship to ship.
+   Then the fires die down, the night dips to dark, and the moonlit
+   river returns for the next wind (it loops; scrolling back to the
+   painting after the wind has passed starts it again from the calm).
    Painted with the art kit (js/art.js): flat sky bands, a designed
    moon, karst hills with the northern camp, a faceted cliff mass that
    is prerendered moonlit and fire-lit and crossfaded, and authored Han
@@ -84,6 +87,21 @@
   // flat fire bands: [min heat, colour, alpha]
   const BANDS = [[0.22, '#6e1a1a', 200], [0.32, '#a8261c', 255], [0.45, '#d8441c', 255], [0.58, '#f07a2a', 255], [0.7, '#ffb02a', 255], [0.82, '#ffe08a', 255], [0.93, '#fffbe8', 255]];
   const tri = (x) => Math.abs(((x % 2) + 2) % 2 - 1); // 0..1 triangle wave, period 2
+  // the loop: calm → wind → blaze (held HOLD s once every ship burns) → fires die → dip to dark (DIP s) → calm
+  const HOLD = 7, DIP = 1.2, CALM_AGAIN = 4.5;
+  function restart(st, t, fadeIn) {
+    st.c0 = t;
+    st.fadeIn = fadeIn;
+    st.flipAt = CALM_AGAIN; // a longer moonlit calm on every pass after the first
+    st.wind = 1;
+    st.gustDone = false;
+    st.gusts.length = 0;
+    st.burnS = 0;
+    st.heat.fill(0);
+    st.embers.p.length = 0;
+    st.smoke.p.length = 0;
+    for (const fs of st.fireShips) fs.x = fs.x0;
+  }
 
   /* ---------------- a Han tower-ship (louchuan), bow to the right ---------------- */
   // sun: the side the key light comes from (+1 right, -1 left). small: a far, hazy silhouette.
@@ -636,6 +654,7 @@
       st.fsF = mkFS({ sail: ['#140809', '#1a0c0e', '#2a1210'], rim: '#ff8a3a', batten: '#3a1410', mast: '#0e0608', cloth: ['#ffd070', '#f07a2a', '#8a2414'], twig: '#ffe08a', cord: '#3a0e0a', hull: '#140a0e', rail: '#ff8a3a', plank: '#0a0507', eye: '#ffd06a', tongue: '#ff8a3a' });
       st.fireShips = [];
       for (let i = 0; i < 3; i++) st.fireShips.push({ x: X0 + cw * (0.2 + i * 0.32), y: hz + 4 + i * 3, p: R() * 6, stop: st.fleetR + 4 + i * 11 });
+      for (const fs of st.fireShips) fs.x0 = fs.x;
 
       // ignition order: right to left, after the wind turns
       const order = st.ships.map((sh, i) => i).sort((a, b) => st.ships[b].x - st.ships[a].x);
@@ -646,6 +665,9 @@
         b.ignAt = best.ignAt + 0.6;
       });
       st.flipAt = 2.2; // seconds of viewing before the south-east wind arises
+      // seconds after the wind turns until every ship is fully alight
+      st.blazeAt = Math.max(...st.ships.map((sh) => sh.ignAt), ...st.back.map((b) => b.ignAt)) + 1.4;
+      st.c0 = 0; // start of the current pass, in scene time
       st.wind = 1;
 
       st.embers = new PX.Particles(200);
@@ -684,8 +706,20 @@
       const { ctx, w, h, st } = s;
       const hz = st.hz;
       const mxp = s.mx || 0, sp = s.sp || 0;
+      // ---- the loop clock
+      // Scrolling back to the painting after the wind has passed starts again from the calm night.
+      if (s.entered && !PX.reduced) {
+        s.entered = false;
+        if (t - st.c0 > st.flipAt) restart(st, t, false);
+      }
+      // never dip before 13 s, so reduced-motion still frames (prewarm 12) catch the blaze
+      const dipAt = Math.max(13, st.flipAt + st.blazeAt + HOLD);
+      if (t - st.c0 > dipAt + DIP) restart(st, t, true);
+      const lt = t - st.c0;
+      // the fires die down over the last few seconds before the dip
+      const dying = PX.clamp((lt - (dipAt - 3)) / (3 + DIP), 0, 1);
       // ---- the wind turns
-      const since = t - st.flipAt;
+      const since = lt - st.flipAt;
       const turned = since > 0;
       st.wind += ((turned ? -1 : 1) - st.wind) * Math.min(1, dt * 2.2);
       if (turned && !st.gustDone) {
@@ -855,10 +889,10 @@
           for (const sh of st.ships.concat(st.back)) {
             const age = since - sh.ignAt;
             if (age < 0) continue;
-            const strength = Math.min(1, age / 1.2) * (sh.wy < hz ? 0.75 : 1);
+            const strength = Math.min(1, age / 1.2) * (sh.wy < hz ? 0.75 : 1) * (1 - dying * 0.85);
             for (const s2 of sh.spots) if (age > s2.d * 1.4) ignite(s2.x0, s2.x1, s2.y, strength);
           }
-          for (const fs of st.fireShips) ignite(Math.round(fs.x) - 8, Math.round(fs.x) + 8, fs.y - 11, 0.85);
+          for (const fs of st.fireShips) ignite(Math.round(fs.x) - 8, Math.round(fs.x) + 8, fs.y - 11, 0.85 * (1 - dying * 0.85));
         }
         for (let y = 1; y < H; y++) {
           for (let x = 0; x < W; x++) {
@@ -1019,6 +1053,13 @@
         }
       }
       ctx.drawImage(st.edge, 0, h - st.edge.height);
+
+      /* ---- the night passes: a stepped dip to the page colour between passes ---- */
+      const dip = Math.max(PX.clamp((lt - dipAt) / DIP, 0, 1), st.fadeIn ? PX.clamp(1 - lt / DIP, 0, 1) : 0);
+      if (dip > 0) {
+        ctx.fillStyle = PX.rgb(s.ground, Math.ceil(dip * 6) / 6);
+        ctx.fillRect(0, 0, w, h);
+      }
     },
   });
 })();
