@@ -50,6 +50,9 @@
       fig: '#0c080b', figLit: '#3a3446',
       arrow: '#4a3e3a', arrowLit: '#8a7e76', fletch: '#e4dccb', fletchD: '#2a2228',
     },
+    // arrows in flight: pale lit shafts, steel tips and white-and-red fletching, so a volley reads through the fog
+    fly: { shaft: '#d6c39a', tip: '#f4f8ff', fletch: '#fff2d6', fletchD: '#c0402e' },
+    flyTrail: [214, 224, 248],
     lamp: ['#3a1410', '#8c2418', '#d24a2a', '#f8a040', '#ffe2a0'],
     glow: '#ffb05a',
   };
@@ -432,6 +435,15 @@
   }
 
   /* ---------- arrows ---------- */
+  function drawFlyArrow(ctx, x, y, dx, dy, len, col) {
+    // (x, y) = tip; (dx, dy) unit vector toward the tail
+    for (let i = 0; i <= len; i++) {
+      const ax = Math.round(x + dx * i), ay = Math.round(y + dy * i);
+      ctx.fillStyle = i === 0 ? col.tip : i >= len - 2 ? (i === len ? col.fletchD : col.fletch) : col.shaft;
+      ctx.fillRect(ax, ay, 1, 1);
+      if (i >= len - 2) { ctx.fillStyle = col.fletch; ctx.fillRect(ax + (Math.abs(dy) > 0.7 ? 1 : 0), ay - (Math.abs(dy) > 0.7 ? 0 : 1), 1, 1); }
+    }
+  }
   function drawArrow(ctx, x, y, dx, dy, len, col) {
     // (x, y) = tip; (dx, dy) unit vector pointing back toward the tail
     ctx.fillStyle = col.shaft;
@@ -451,7 +463,7 @@
   }
 
   PX.define('fog', {
-    prewarm: 3.2,
+    prewarm: 2.3,
     pixelH: 200,
     minW: 180,
     seed: 208,
@@ -526,6 +538,9 @@
         // volleys land in clumps: a few impact zones along the straw
         b.clusters = [0.12, 0.38, 0.62, 0.86].map((f) => Math.round(b.sx0 + (f + (R() - 0.5) * 0.1) * (b.sx1 - b.sx0)));
         for (let i = 0; i < n0; i++) stick(b, R, { x: pickX(b, R, i % 4) });
+        b.stuck0 = b.stuck.slice(); // how the boat looks before the volleys start
+        b.fly = depth === 2 ? C.fly : haze(C.fly, depth === 1 ? '#3a4768' : '#55658a', depth === 1 ? 0.25 : 0.55);
+        b.hit = -9;
         return b;
       };
       const pickX = (b, R, c) => Math.round(b.clusters[c] + (R() + R() + R() - 1.5) * 14 * b.u);
@@ -621,9 +636,12 @@
 
       /* ---------- live state ---------- */
       st.arrows = [];
-      st.bits = new PX.Particles(140);
+      st.bits = new PX.Particles(260);
       st.rings = [];
-      st.nextVolley = 1.6;
+      st.flashes = [];
+      st.nextVolley = null; // in arrival time (s.lt)
+      st.vn = 0;
+      st.launch = -9;
       st.queue = [];
       st.R = PX.rng(77);
       st.trickle = 0.4;
@@ -651,10 +669,18 @@
       fogLayer(st.fog.bank, st.fog.bank.y);
       const cx = par(0.28);
       ctx.drawImage(st.campNear, cx, Math.round(sc * 2));
-      // camp lanterns and pennants, dim through the fog
+      // camp lanterns and pennants, dim through the fog; they flare in alarm when the drums start
+      const lt = s.lt;
+      const alarm = lt >= 0 ? PX.clamp(lt / 0.4, 0, 1) : 0;
       for (const L of st.campLamps) {
-        const on = Math.sin(t * 1.3 + L.p) + Math.sin(t * 4.7 + L.p * 2) > -1.4;
+        const on = Math.sin(t * 1.3 + L.p) + Math.sin(t * (4.7 + alarm * 6) + L.p * 2) > -1.4 + alarm * 0.6;
         if (!on) continue;
+        if (alarm > 0) {
+          ctx.fillStyle = `rgba(255,150,70,${(0.12 * alarm).toFixed(3)})`;
+          PX.disc(ctx, L.x + cx, L.y, 6);
+          ctx.fillStyle = '#ffd890';
+          ctx.fillRect(L.x + cx, L.y - 1, 1, 1);
+        }
         ctx.fillStyle = 'rgba(255,180,100,0.1)';
         PX.disc(ctx, L.x + cx, L.y, 3);
         ctx.fillStyle = 'rgba(255,190,110,0.2)';
@@ -691,17 +717,31 @@
 
       fogLayer(st.fog.feet, st.fog.feet.y);
 
-      /* volleys */
-      if (t >= st.nextVolley) {
-        const n = 20 + Math.floor(R() * 12);
-        for (let i = 0; i < n; i++) st.queue.push(t + R() * 1.4);
-        st.nextVolley = t + 4.2 + R() * 2.2;
-        st.vc = Math.floor(R() * 4);
+      /* volleys: the drums start the moment the painting comes into view, and Cao Cao's archers answer */
+      if (s.arrived) {
+        s.arrived = false;
+        st.arrows.length = 0; st.queue.length = 0; st.rings.length = 0; st.flashes.length = 0;
+        for (const b of st.boats) b.stuck = b.stuck0.slice();
+        st.vn = 0; st.nextVolley = null;
       }
-      st.trickle -= dt;
-      if (st.trickle < 0) { st.queue.push(t); st.trickle = 0.5 + R() * 0.9; }
+      if (lt >= 0) {
+        if (st.nextVolley == null) st.nextVolley = lt < 0.3 ? 0.3 : lt + 0.2;
+        if (lt >= st.nextVolley) {
+          // the first three volleys come thick and fast, then a big one every few
+          const big = st.vn < 3 || st.vn % 3 === 0;
+          const n = big ? 44 + Math.floor(R() * 18) : 18 + Math.floor(R() * 10);
+          const spread = big ? 0.45 : 0.9;
+          for (let i = 0; i < n; i++) st.queue.push(lt + R() * spread);
+          st.launch = lt;
+          st.vn++;
+          st.nextVolley = lt + (st.vn < 3 ? 1.5 : 3 + R() * 1.6);
+          st.vc = Math.floor(R() * 4);
+        }
+        st.trickle -= dt;
+        if (st.trickle < 0) { st.queue.push(lt); st.trickle = 0.4 + R() * 0.7; }
+      }
       for (let i = st.queue.length - 1; i >= 0; i--) {
-        if (st.queue[i] > t) continue;
+        if (st.queue[i] > lt) continue;
         st.queue.splice(i, 1);
         const r = R();
         const bs = st.boats;
@@ -718,30 +758,36 @@
           st.arrows.push({ b: null });
         }
         const a = st.arrows[st.arrows.length - 1];
-        const x0 = w + 4 + R() * 30, y0 = yF - 22 - R() * 16;
-        const sp = 150 + 90 * Math.min(1, k);
-        const T = Math.max(0.6, (x0 - tx) / sp);
-        const g = 110 * Math.max(0.5, Math.min(1.1, k));
-        Object.assign(a, { x0, y0, tx, ty, T, g, vx: (tx - x0) / T, vy0: (ty - y0 - 0.5 * g * T * T) / T, age: 0, depth, len: Math.max(2, Math.round(7 * Math.min(1.1, k) + 1)) });
+        // loosed from the fog bank on the right, high enough that the arc shows
+        const x0 = w - 16 + R() * 46, y0 = yF - 24 - R() * 20;
+        const sp = 135 + 75 * Math.min(1, k);
+        const T = Math.max(0.7, (x0 - tx) / sp);
+        const g = 150 * Math.max(0.5, Math.min(1.1, k));
+        Object.assign(a, { x0, y0, tx, ty, T, g, vx: (tx - x0) / T, vy0: (ty - y0 - 0.5 * g * T * T) / T, age: 0, depth, len: Math.max(3, Math.round(9 * Math.min(1.1, k) + 2)) });
+        if (x0 < w) st.flashes.push({ x: x0, y: y0, age: 0, c: '#ffd890' });
       }
 
-      const bob = (b) => Math.round(Math.sin(t * 1.1 + b.ph) * (b.depth === 2 ? 1 : 0.6));
+      // a hit jolts the boat down a pixel
+      const bob = (b) => Math.round(Math.sin(t * 1.1 + b.ph) * (b.depth === 2 ? 1 : 0.6)) + (lt - b.hit >= 0 && lt - b.hit < 0.09 && b.depth > 0 ? 1 : 0);
       const sway = (b) => Math.round(Math.sin(t * 0.23 + b.ph) * 2 * b.q - s.mx * 4 * b.q);
 
       const drawFlying = (depth) => {
         for (const a of st.arrows) {
           if (a.depth !== depth || a.age >= a.T) continue;
-          const x = a.x0 + a.vx * a.age, y = a.y0 + a.vy0 * a.age + 0.5 * a.g * a.age * a.age;
+          const pos = (ag) => [a.x0 + a.vx * ag, a.y0 + a.vy0 * ag + 0.5 * a.g * ag * ag];
+          const [x, y] = pos(a.age);
           const vy = a.vy0 + a.g * a.age, vl = Math.hypot(a.vx, vy);
-          const col = a.b ? a.b.acol : C.boat;
-          // a faint streak along the path behind the arrow
-          for (let k = 1; k <= 5; k++) {
-            const ag = a.age - k * 0.018;
+          const col = a.b ? a.b.fly : C.fly;
+          // a long silver streak along the path behind the arrow
+          const tr = C.flyTrail, dim = depth === 0 ? 0.45 : depth === 1 ? 0.75 : 1;
+          for (let k = 1; k <= 22; k++) {
+            const ag = a.age - k * 0.0065;
             if (ag < 0) break;
-            ctx.fillStyle = `rgba(196,206,232,${(0.32 * (1 - k / 6) * (depth === 0 ? 0.6 : 1)).toFixed(2)})`;
-            ctx.fillRect(Math.round(a.x0 + a.vx * ag - (a.vx / vl) * a.len), Math.round(a.y0 + a.vy0 * ag + 0.5 * a.g * ag * ag - (vy / vl) * a.len), 1, 1);
+            const [qx, qy] = pos(ag);
+            ctx.fillStyle = `rgba(${tr[0]},${tr[1]},${tr[2]},${(0.5 * (1 - k / 23) * dim).toFixed(2)})`;
+            ctx.fillRect(Math.round(qx - (a.vx / vl) * a.len), Math.round(qy - (vy / vl) * a.len), 1, 1);
           }
-          drawArrow(ctx, x, y, -a.vx / vl, -vy / vl, a.len, a.b ? col : { shaft: C.boat.arrow, fletch: C.boat.fletch, fletchD: C.boat.fletchD });
+          drawFlyArrow(ctx, x, y, -a.vx / vl, -vy / vl, a.len, col);
         }
       };
 
@@ -795,7 +841,23 @@
         if (b.depth > 0) PX.flag(ctx, ox + b.flag.x, oy + b.flag.y - 1, Math.round(9 * b.u) + 2, Math.max(2, Math.round(3 * b.u)), t + b.ph, b.depth === 2 ? '#a8322a' : '#6a4a5a', { pole: '#241b1f', poleH: 2, dir: -1, speed: 4, tail: true, edge: b.depth === 2 ? '#e0a040' : null });
         // the drummer's arm
         if (b.depth === 2) {
-          const up = Math.floor(t * 4) % 2 === 0;
+          const drumming = lt >= 0;
+          const up = Math.floor(t * (drumming ? 9 : 4)) % 2 === 0;
+          // the boom of the war drum, rolling out over the water
+          if (drumming) {
+            const bx = ox + b.drum.x, by = oy + b.drum.y;
+            for (let k = 0; k < 3; k++) {
+              const ph = ((lt * 2.4 + k / 3) % 1);
+              const rr = 3 + ph * 30 * b.u;
+              const al = (1 - ph) * 0.55 * (lt < 6 ? 1 : 0.5);
+              ctx.fillStyle = `rgba(255,214,150,${al.toFixed(3)})`;
+              for (let an = 0; an < 28; an++) {
+                const A = (an / 28) * Math.PI * 2;
+                if (an % 2 && ph > 0.5) continue;
+                ctx.fillRect(Math.round(bx + Math.cos(A) * rr), Math.round(by + Math.sin(A) * rr * 0.55), 1, 1);
+              }
+            }
+          }
           ctx.fillStyle = C.boat.fig;
           const dx = ox + b.drummer.x + 2, dy = oy + b.drummer.y;
           if (up) { ctx.fillRect(dx, dy - 3, 1, 3); ctx.fillRect(dx + 1, dy - 4, 1, 1); ctx.fillStyle = '#6a4e3e'; ctx.fillRect(dx + 2, dy - 5, 1, 1); }
@@ -838,7 +900,12 @@
           const vy = a.vy0 + a.g * a.T, vl = Math.hypot(a.vx, vy);
           st.stick(a.b, R, { x: a.lx, y: a.ly, a: Math.atan2(vy, -a.vx) });
           const b = a.b;
-          if (b.depth > 0) for (let k = 0; k < 3; k++) st.bits.add({ x: b.x - b.cx + a.lx, y: b.wl - b.wy + a.ly, vx: -10 - R() * 25, vy: -14 - R() * 16, life: 0.5, b: b.depth, c: R() < 0.5 ? '#f0cc78' : '#b08840' });
+          if (b.depth > 0) {
+            const hx = b.x - b.cx + a.lx + Math.round(Math.sin(t * 0.23 + b.ph) * 2 * b.q - s.mx * 4 * b.q), hy = b.wl - b.wy + a.ly;
+            for (let k = 0; k < (b.depth === 2 ? 6 : 3); k++) st.bits.add({ x: hx, y: hy, vx: -8 - R() * 30, vy: -16 - R() * 22, life: 0.45 + R() * 0.3, b: b.depth, c: R() < 0.5 ? '#ffe292' : '#b08840' });
+            st.flashes.push({ x: hx, y: hy, age: 0, c: '#fff4d0' });
+            b.hit = lt;
+          }
         } else st.rings.push({ x: a.tx, y: a.ty, age: 0 });
       }
 
@@ -864,6 +931,17 @@
       drawFlying(2);
       st.bits.step(dt, (q) => { q.vy += 80 * dt; });
       for (const q of st.bits.p) { ctx.fillStyle = q.c; ctx.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); }
+      // thwack: a small star where each arrow bites into the straw (and a glint where it's loosed)
+      for (let i = st.flashes.length - 1; i >= 0; i--) {
+        const f = st.flashes[i];
+        f.age += dt;
+        if (f.age > 0.12) { st.flashes.splice(i, 1); continue; }
+        const X = Math.round(f.x), Y = Math.round(f.y), big = f.age < 0.06;
+        ctx.fillStyle = f.c;
+        ctx.fillRect(X, Y, 1, 1);
+        if (big) { ctx.fillRect(X - 1, Y, 3, 1); ctx.fillRect(X, Y - 1, 1, 3); }
+        else { ctx.fillRect(X - 2, Y, 1, 1); ctx.fillRect(X + 2, Y, 1, 1); ctx.fillRect(X, Y - 2, 1, 1); ctx.fillRect(X, Y + 2, 1, 1); }
+      }
 
       fogLayer(st.fog.near, st.fog.near.y);
       ctx.drawImage(st.reeds, Math.round(-s.mx * 5), h - st.reeds.height);

@@ -378,6 +378,7 @@
     const half = Math.floor(o.w / 2), w = half * 2 + 1, wallH = o.wallH, roofH = o.roofH, over = o.over;
     const top = gy - wallH;
     const wins = [];
+    let door = null;
     P.rect(x - half - 2, gy - 2, w + 4, 2, c.plinth);
     P.rect(x - half - 2, gy - 2, Math.round(w * 0.4), 1, c.plinthLit);
     P.rect(x - half, top, w, wallH - 2, c.wall);
@@ -402,6 +403,7 @@
           P.rect(bx0, gy - 2 - dh, 1, dh, c.post); P.rect(bx0 + bw - 1, gy - 2 - dh, 1, dh, c.post);
           P.rect(Math.round(bx0 + bw / 2), gy - 1 - dh, 1, dh - 1, c.crack);
           wins.push({ x: Math.round(bx0 + bw / 2), y: gy - 1 - dh, w: 1, h: dh - 1, door: 1 });
+          door = { x: bx0 + 1, y: gy - 2 - dh, w: bw - 2, h: dh };
         } else if (bw >= 3) {
           const ww = Math.min(bw, Math.max(4, Math.round(bw * 0.8)));
           const wx = bx0 + Math.floor((bw - ww) / 2), wy = top + 4;
@@ -468,7 +470,7 @@
       P.rect(cx - 2, cy1 - 1, 7, 2, c.snLit);
       chim = { x: cx + 1, y: cy0 - 3 };
     }
-    return { windows: wins, chim, eL, eR, ry, top };
+    return { windows: wins, chim, eL, eR, ry, top, door, rhw, x };
   }
 
   /** rammed-earth wall with thatch coping and snow; left end returns toward the sun */
@@ -582,11 +584,11 @@
   }
 
   /** draw a canvas in horizontal strips, sheared by a sway that grows with height above baseY */
-  function swayDraw(ctx, cv, dx, dy, baseY, amp, t, ph, strip = 3) {
+  function swayDraw(ctx, cv, dx, dy, baseY, amp, t, ph, strip = 3, lean = 0) {
     const Hc = cv.height;
     for (let y = 0; y < Hc; y += strip) {
       const k = Math.max(0, (baseY - y) / baseY);
-      const off = Math.round((Math.sin(t * 0.9 + ph) * 0.7 + Math.sin(t * 2.1 + ph * 1.7) * 0.3) * amp * k * k);
+      const off = Math.round(((Math.sin(t * 0.9 + ph) * 0.7 + Math.sin(t * 2.1 + ph * 1.7) * 0.3) * amp + lean) * k * k);
       const hh = Math.min(strip, Hc - y);
       ctx.drawImage(cv, 0, y, cv.width, hh, dx + off, dy + y, cv.width, hh);
     }
@@ -599,8 +601,70 @@
     ['...................', '...................', '...................', '...................', '.ynnnnwwwwwwwllllll', 'r....wwwwwws.......', '.....kwwwws........', '......kwwwk........', '.......kkk.........'],
   ];
 
+  /* ---------- 三顧茅廬 · the third visit to the thatched cottage ----------
+     A small cast of sprites, drawn facing right (mirrored copies face left), feet on the last row.
+     Liu Bei in gold with a black cap; Guan Yu in green, red-faced, long black beard, crescent blade;
+     Zhang Fei in black with bristling whiskers and the serpent spear; the boy servant in blue;
+     Zhuge Liang in a white crane cloak with black hem, silk scarf-cap and white feather fan. */
+  const BRO = {
+    lb: {
+      stand: ['...h....', '..hhh...', '..hss...', '..hsss..', '..caab..', '.caaab..', '.caacss.', '.cttttb.', '.caaaab.', '.caaaab.', '.ccaabb.', '..k..k..'],
+      bow: ['........', '........', '.....h..', '....hhh.', '...chss.', '..caass.', '.caaab..', '.cttttb.', '.caaaab.', '.caaaab.', '.ccaabb.', '..k..k..'],
+    },
+    gy: {
+      stand: ['..hh....', '.hhhh...', '..hss...', '..hsss..', '..ceeb..', '.caeeb..', '.caeess.', '.cteetb.', '.caeaab.', '.caaaab.', '.ccaabb.', '..k..k..'],
+      bow: ['........', '........', '....hh..', '...hhhh.', '...chss.', '..caess.', '.caaeeb.', '.ctteeb.', '.caaaab.', '.caaaab.', '.ccaabb.', '..k..k..'],
+    },
+    zf: {
+      stand: ['..hh....', '.hhhh...', '.hhss...', '..hsse..', '..eeee..', '.cceeb..', '.caaass.', '.cttttb.', '.caaaab.', '.caaaab.', '.ccaabb.', '..k..k..'],
+      bow: ['........', '........', '....hh..', '...hhss.', '..cheeee', '.caaass.', '.caaaab.', '.cttttb.', '.caaaab.', '.caaaab.', '.ccaabb.', '..k..k..'],
+    },
+  };
+  for (const k in BRO) {
+    const f = BRO[k], base = f.stand.slice(0, -2);
+    f.walk1 = [...base, '.caaabb.', '.k....k.'];
+    f.walk2 = [...base, '..caab..', '...kk...'];
+  }
+  const KM = {
+    stand: ['..hhh...', '.hhhhh..', 'hhhss...', 'h.hsss..', '..caeff.', '.caaafff', '.caacfg.', '.ctttqb.', '.caaaab.', '.caaaab.', '.tttttt.', '..k..k..'],
+    fan: ['..hhh.f.', '.hhhhfff', 'hhhssff.', 'h.hsssq.', '..caec..', '.caaac..', '.caaab..', '.ctttb..', '.caaaab.', '.caaaab.', '.tttttt.', '..k..k..'],
+    bow: ['........', '........', '...hhh..', '..hhhhs.', '..chssf.', '.caaafff', '.caacfg.', '.ctttqb.', '.caaaab.', '.caaaab.', '.tttttt.', '..k..k..'],
+  };
+  KM.walk1 = [...KM.stand.slice(0, -2), '.ttttt..', '.k....k.'];
+  KM.walk2 = [...KM.stand.slice(0, -2), '..tttt..', '...kk...'];
+  const BOY = {
+    stand: ['.h.h..', '.hhh..', '.hss..', '.hss..', '.caab.', 'caaas.', '.caab.', '.cabb.', '.k..k.'],
+    bow: ['......', '......', '..h.h.', '..hhh.', '.chss.', 'caass.', '.caab.', '.cabb.', '.k..k.'],
+    run1: ['..h.h.', '..hhh.', '..hss.', '..hss.', '.caab.', 'caaas.', '.caab.', '.caab.', 'k...k.'],
+    run2: ['..h.h.', '..hhh.', '..hss.', '..hss.', '.caab.', 'caaas.', '.caab.', '..ab..', '..kk..'],
+  };
+  const WOOD = {
+    walk1: ['.....hhh.....', '....hhhhh....', '.....hss.....', 'pppppaasppppp', 'n.n..aab..n.n', 'www..aab..www', 'wdw..aab..wdw', 'www..abb..www', '....a...b....', '....k...k....'],
+    walk2: ['.....hhh.....', '....hhhhh....', '.....hss.....', 'pppppaasppppp', 'n.n..aab..n.n', 'www..aab..www', 'wdw..aab..wdw', 'www..abb..www', '.....ab......', '.....kk......'],
+  };
+  // horses drawn facing left
+  const HORSE = {
+    a: ['..ee.........', '.hhhm........', 'hhhhmm.......', 'hh..hmm......', '....hhssshhh.', '....hhssshhhd', '....bhhhhhhbd', '....l.l..l.ld', '....l.l..l.l.', '....k.k..k.k.'],
+    b: ['.............', '..ee.........', '.hhhm........', 'hhhhmm.......', 'hh..hmssshhh.', '....hhssshhh.', '....bhhhhhhbd', '....l.l..l.ld', '....l.l..l.ld', '....k.k..k.k.'],
+  };
+  const CRANE_SIT = ['.r.......', 'yk.......', '.k.......', '.kk......', '..wwww...', '.wwwwwkk.', '..wwwwskk', '...wwww..', '....l.l..', '....l.l..'];
+  const CAST = {
+    lb: { h: '#1c1a26', s: '#f2c8a0', a: '#e0b058', b: '#a2703c', c: '#fbe2a0', t: '#b42a30', k: '#2a2026' },
+    gy: { h: '#2a6a3e', s: '#c8342a', e: '#141018', a: '#3a8a4c', b: '#1e5434', c: '#7ab87a', t: '#d6a444', k: '#1a1620' },
+    zf: { h: '#14121a', s: '#c48a68', e: '#14121a', a: '#4a4060', b: '#25202f', c: '#7a7092', t: '#b03030', k: '#14121a' },
+    km: { h: '#2a2c40', s: '#f2d2b4', e: '#3a3038', a: '#eeecf4', b: '#a8aacc', c: '#ffffff', t: '#22202e', k: '#22202e', f: '#ffffff', g: '#b8bcd4', q: '#8a5a3a' },
+    boy: { h: '#1c1a26', s: '#f2c8a0', a: '#5a78a8', b: '#3a4e78', c: '#8eaad0', k: '#22202e' },
+    groom: { h: '#9a7a4a', s: '#e0b490', a: '#7a5a48', b: '#4e3a32', c: '#a07c62', t: '#3a2a26', k: '#2a2026' },
+    wood: { h: '#c8a868', s: '#e0b490', a: '#5e5878', b: '#3e3a52', p: '#8a6a4a', w: '#7a5438', d: '#4a3024', n: '#f2eae6', k: '#2a2026' },
+    dilu: { h: '#eeedf6', b: '#a6a8c8', m: '#6a6a84', e: '#c8c8dc', s: '#c8283a', l: '#c4c4da', k: '#2a2632', d: '#7a7a96' },
+    hare: { h: '#b4442e', b: '#6c2418', m: '#2a1414', e: '#8a2e1e', s: '#2a5a8a', l: '#8a3020', k: '#1e1418', d: '#2a1414' },
+  };
+  const mirror = (rows) => { const n = Math.max(...rows.map((r) => r.length)); return rows.map((r) => r.padEnd(n, '.').split('').reverse().join('')); };
+  /** {frame: [facing right, facing left]} */
+  const sheet = (frames, pal) => { const o = {}; for (const k in frames) o[k] = [PX.sprite(frames[k], pal), PX.sprite(mirror(frames[k]), pal)]; return o; };
+
   PX.define('longzhong', {
-    prewarm: 3,
+    prewarm: 3.7,
     pixelH: 240,
     minW: 190,
     seed: 208,
@@ -885,6 +949,59 @@
       const fp = K.spline([[bR, bY - 1], [bR + 14, bY - 4], [cx + Lh.gate - 20, G + 5], [cx + Lh.gate, G + 1]], 40);
       fp.forEach(([x, y]) => { pg.rect(Math.round(x) - 2, Math.round(y), 4, 1, '#a2a2ca'); pg.px(Math.round(x) - 2, Math.round(y), '#c4c2de'); });
       fp.forEach(([x, y], i) => { if (i % 3 === 0) pg.px(Math.round(x) + ((i / 3) % 2 ? 1 : -1), Math.round(y), v.deep); });
+
+      /* ---------- 三顧茅廬: the route the brothers walk, the door, the wall they pass behind ---------- */
+      {
+        const gX = cx + Lh.gate, D = hut.door, dX = D.x + (D.w >> 1);
+        const wp = [];
+        for (let x = bL - 8; x < bL; x += 2) wp.push([x, bY - 1]);
+        for (let x = bL; x <= bR; x++) wp.push([x, bY - 2 + arch(x)]);
+        for (const [x, y] of fp) if (x >= wp[wp.length - 1][0] - 0.5) wp.push([x, y]);
+        wp.push([gX, G + 1]);
+        const iGate = wp.length - 1;
+        // through the gate, then behind the wall across the terrace to the cottage door
+        wp.push([gX + 1, G - 2], [gX + 7, G - 7], [dX - 8, G - 11], [dX, G - 12]);
+        const cum = [0];
+        for (let i = 1; i < wp.length; i++) cum.push(cum[i - 1] + Math.hypot(wp[i][0] - wp[i - 1][0], wp[i][1] - wp[i - 1][1]));
+        const dGate = cum[iGate], dDoor = cum[cum.length - 1];
+        const SP = 26, SP2 = 18; // walking speeds (px/s): hurrying up the track, then across the terrace
+        const T = { arrive: 2.3 };
+        const dStart = Math.max(20, dGate - T.arrive * SP);
+        // the boy servant: pops up at the gate, runs to fetch his master and slides the door open
+        T.boyUp = 1.2; T.boyRun = 1.95;
+        const dBoy0 = dGate + 3, dBoy1 = Math.max(dBoy0 + 4, dDoor - 10);
+        T.boyAt = T.boyRun + (dBoy1 - dBoy0) / 70;
+        T.doorOpen = T.boyAt + 0.05; T.kmIn = T.doorOpen + 0.4; T.boyIn = T.kmIn + 1.2;
+        T.bow = T.kmIn + 0.15; T.bowEnd = T.bow + 0.95; T.kmBow = T.bow + 0.45; T.fan = T.kmBow + 0.8;
+        T.go = T.fan + 1;
+        T.aside = T.go + Math.max(0, dDoor - 22 - dGate) / SP2;
+        T.allIn = T.go + (dDoor - (dGate - 18)) / SP2;
+        T.kmOut = T.allIn + 0.3; T.doorClose = T.allIn + 0.5;
+        const P = Math.max(12.5, T.doorClose + 3.4);
+        // the wall strip the figures on the terrace pass behind (everything but the gate's opening)
+        const gl = gX - 6, gr = gl + 12;
+        const wallL = cx + Lh.wall0 - 1, wallR = cx + Lh.wall1 + 2;
+        // two horses and their groom wait at the near end of the bridge; a woodcutter crosses the far fields
+        const hy = bY + 2;
+        const horses = [];
+        if (bL - 30 > pad + 2) horses.push({ x: bL - 24, y: hy, pal: 'dilu', ph: 0 });
+        if (bL - 46 > pad - 4) horses.push({ x: bL - 40, y: hy + 3, pal: 'hare', ph: 1.3 });
+        const wcY = G + 24;
+        const wcL = Math.round(streamAt(wcY) + wAt(wcY) + 16), wcR = Math.min(W - 120, wcL + 150);
+        st.ev = {
+          wp, cum, dGate, dDoor, dStart, SP, SP2, T, P, dBoy0, dBoy1, D, dX, gX, G,
+          strips: [[wallL, gl + 1], [gr - 1, wallR]].filter(([a, b]) => b > a),
+          perch: { x: hut.x - Math.round(hut.rhw * 0.5), y: hut.ry - 2 }, roof: { l: hut.eL, r: hut.eR, y: hut.ry },
+          horses, groom: horses.length ? { x: bL - 9, y: bY } : null,
+          wood: wcR - wcL > 40 ? { l: wcL, r: wcR, y: wcY } : null,
+        };
+        st.W = W;
+        st.cast = {
+          lb: sheet(BRO.lb, CAST.lb), gy: sheet(BRO.gy, CAST.gy), zf: sheet(BRO.zf, CAST.zf),
+          km: sheet(KM, CAST.km), boy: sheet(BOY, CAST.boy), groom: sheet(BRO.lb, CAST.groom), wood: sheet(WOOD, CAST.wood),
+          dilu: sheet(HORSE, CAST.dilu), hare: sheet(HORSE, CAST.hare), crane: PX.sprite(CRANE_SIT, C.crane),
+        };
+      }
       st.mid = pg.canvas();
 
       /* ---------- foreground: a dark snowy bank with bamboo at the left, an old pine on rocks at the right ---------- */
@@ -967,8 +1084,11 @@
       const area = w * h;
       st.snow = [mk(Math.round(area / 420), 5, 9, 2), mk(Math.round(area / 1000), 10, 16, 3), mk(Math.round(area / 3400), 20, 30, 5)];
       st.smoke = new PX.Particles(40);
-      st.puffs = new PX.Particles(80);
-      st.petals = new PX.Particles(12);
+      st.puffs = new PX.Particles(360);
+      st.petals = new PX.Particles(70);
+      st.streaks = new PX.Particles(140);
+      st.breath = new PX.Particles(40);
+      st.spark = new PX.Particles(40);
       st.cranes = { x: w * 0.72, y: tall ? G - 156 : G - 118, v: 5 };
       st.craneCv = CRANE.map((rows) => PX.sprite(rows, C.crane));
       st.mist = (() => {
@@ -980,9 +1100,21 @@
 
     frame(s, t, dt) {
       const { ctx, w, h, st } = s;
-      const pad = st.pad, G = st.G;
+      const pad = st.pad, G = st.G, E = st.ev, T = E.T, CS = st.cast;
       const sc = s.scroll || 0;
       const par = (q) => Math.round(-pad - s.mx * pad * q);
+      const rnd = Math.random;
+
+      /* ---- the event clock: 三顧茅廬 plays on a loop of E.P s, anchored to the arrival (ph = -1 while waiting) ---- */
+      const lt = s.lt;
+      const loop = lt < 0 ? 0 : Math.floor(lt / E.P);
+      const ph = lt < 0 ? -1 : lt - loop * E.P;
+      const phPrev = ph < 0 ? -1 : ph - dt;
+      const crossed = (x) => phPrev < x && ph >= x;
+      const inP = (a, b) => ph >= a && ph < b;
+      // a gust off the mountain greets the arrival: it whips snow off the bamboo and the roof, and strips the plum
+      const gust = ph < 0 ? 0 : ph < 0.25 ? ph / 0.25 : Math.max(0, 1 - (ph - 0.25) / 1.5);
+      const windD = lt < 0 ? 0 : (loop + PX.smooth(PX.clamp(ph / 1.75, 0, 1))) * 60;
 
       ctx.drawImage(st.sky, par(0.06), 0);
       PX.glow(ctx, st.sunX + par(0.06), st.sunY, 24, '#fff0d8', 0.2 + Math.sin(t * 0.6) * 0.05);
@@ -996,7 +1128,7 @@
         const off = -s.mx * pad * q;
         for (const f of L) {
           const y = ((f.y + t * f.v) % (h + 20)) - 10;
-          const x = ((f.x - t * f.v * 0.35 + Math.sin(t * f.f + f.p) * f.a + off) % (w + 20) + (w + 20)) % (w + 20) - 10;
+          const x = ((f.x - t * f.v * 0.35 - windD * f.v / 12 + Math.sin(t * f.f + f.p) * f.a + off) % (w + 20) + (w + 20)) % (w + 20) - 10;
           const sz = size > 1 ? f.s : 1;
           ctx.fillRect(Math.round(x), Math.round(y), sz, sz);
         }
@@ -1023,8 +1155,9 @@
       ctx.globalAlpha = 0.85;
       snowLayer(st.snow[1], '#f6f6fc', 1, 0.5);
       ctx.globalAlpha = 1;
-      const gx = par(0.6);
-      swayDraw(ctx, st.grove, gx, 0, G - 12, 1.4, t, 0.5);
+      const gx = par(0.6), ox = gx;
+      const flutter = Math.sin(t * 11) * gust;
+      swayDraw(ctx, st.grove, gx, 0, G - 12, 1.4, t, 0.5, 3, -gust * 4 + flutter);
       ctx.drawImage(st.mid, gx, 0);
       for (let i = 0; i < st.windows.length; i++) {
         const wd = st.windows[i];
@@ -1033,6 +1166,220 @@
         else if (fl < -0.45) { ctx.fillStyle = 'rgba(140,60,20,0.22)'; ctx.fillRect(wd.x + gx, wd.y, wd.w, wd.h); }
         if (!wd.door) PX.glow(ctx, wd.x + gx + (wd.w >> 1), wd.y + (wd.h >> 1), 8, '#ffb460', 0.16 + fl * 0.05);
       }
+
+      /* ===================== 三顧茅廬 · the third visit ===================== */
+      const D = E.D;
+      const at = (d) => {
+        const wp = E.wp, cum = E.cum;
+        d = PX.clamp(d, 0, cum[cum.length - 1]);
+        let i = 1;
+        while (i < cum.length - 1 && cum[i] < d) i++;
+        const a = wp[i - 1], b = wp[i], f = (d - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]);
+        return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      };
+      // sprites: [facing as drawn, mirrored]; anchor = bottom-centre (feet)
+      const fig = (sp, fr, flip, x, y) => {
+        const cv = sp[fr][flip ? 1 : 0];
+        ctx.drawImage(cv, Math.round(x) + ox - (cv.width >> 1), Math.round(y) - cv.height + 1);
+      };
+      const shade = (x, y, n) => {
+        ctx.fillStyle = 'rgba(64,66,128,0.4)';
+        ctx.fillRect(Math.round(x) + ox - 2, Math.round(y), n, 1);
+        ctx.fillStyle = 'rgba(64,66,128,0.2)';
+        ctx.fillRect(Math.round(x) + ox - 2 + n, Math.round(y), 3, 1);
+      };
+      const breathe = (x, y, dir, n = 1) => {
+        for (let k = 0; k < n; k++) st.breath.add({ x: x + ox, y, vx: dir * (3 + rnd() * 4) - gust * 20, vy: -3 - rnd() * 3, life: 0.8 + rnd() * 0.6, max: 1.4 });
+      };
+
+      // the cottage door slides open on lamplight, then shuts again once everyone is inside
+      const open = ph < 0 ? 0 : PX.clamp((ph - T.doorOpen) / 0.45, 0, 1) - PX.clamp((ph - T.doorClose) / 0.5, 0, 1);
+      const gapW = Math.round(open * D.w);
+      const gapX = D.x + ((D.w - gapW) >> 1);
+      if (gapW > 0) {
+        const x0 = gapX + ox;
+        ctx.fillStyle = '#ffc664'; ctx.fillRect(x0, D.y, gapW, D.h);
+        ctx.fillStyle = '#e08a3c'; ctx.fillRect(x0, D.y, gapW, 3);
+        ctx.fillStyle = '#f2a84e'; ctx.fillRect(x0, D.y + 3, gapW, 2);
+        ctx.fillStyle = '#fff0bc'; ctx.fillRect(x0, D.y + D.h - 3, gapW, 3);
+        // a scroll painting on the back wall and an oil lamp on a low table
+        const lx = E.dX + ox - 6;
+        if (lx - 1 >= x0 && lx + 3 <= x0 + gapW) {
+          ctx.fillStyle = '#5a3424'; ctx.fillRect(lx - 1, D.y + D.h - 6, 5, 1); ctx.fillRect(lx, D.y + D.h - 5, 1, 2); ctx.fillRect(lx + 2, D.y + D.h - 5, 1, 2);
+          ctx.fillStyle = '#fffbe8'; ctx.fillRect(lx + 1, D.y + D.h - 9, 1, 3);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(lx + 1, D.y + D.h - 10, 1, 1);
+        }
+        const px0 = E.dX + ox + 4;
+        if (px0 >= x0 && px0 + 3 <= x0 + gapW) {
+          ctx.fillStyle = '#c08a4a'; ctx.fillRect(px0, D.y + 4, 4, 8);
+          ctx.fillStyle = '#fff4d8'; ctx.fillRect(px0 + 1, D.y + 5, 2, 6);
+          ctx.fillStyle = '#6a5a6a'; ctx.fillRect(px0 + 1, D.y + 7, 2, 1); ctx.fillRect(px0 + 2, D.y + 8, 1, 2);
+        }
+        ctx.fillStyle = '#7a5440';
+        ctx.fillRect(x0 - 1, D.y, 1, D.h); ctx.fillRect(x0 + gapW, D.y, 1, D.h);
+        PX.glow(ctx, E.dX + ox, D.y + Math.round(D.h * 0.6), Math.round(10 + 12 * open), '#ffb460', 0.45 * open);
+      }
+
+      // the crane on the ridge, startled into the air when the door opens
+      {
+        const pr = E.perch, cv0 = CS.crane;
+        if (ph < T.doorOpen) {
+          const bob = Math.sin(t * 1.3) > 0.85 ? 1 : 0;
+          ctx.drawImage(cv0, 0, 0, cv0.width, 4, pr.x + ox - 4, pr.y - cv0.height + 1 + bob, cv0.width, 4);
+          ctx.drawImage(cv0, 0, 4, cv0.width, cv0.height - 4, pr.x + ox - 4, pr.y - cv0.height + 5, cv0.width, cv0.height - 4);
+        } else {
+          const u = ph - T.doorOpen;
+          const x = pr.x - 12 * u - 14 * u * u, y = pr.y - 6 - 16 * u - 3 * u * u;
+          if (x + ox > -24 && y > -12) {
+            const fr = Math.floor(u * (u < 0.8 ? 10 : 6)) % 4;
+            ctx.drawImage(st.craneCv[fr === 3 ? 1 : fr], Math.round(x + ox - 9), Math.round(y - 5));
+          }
+        }
+      }
+
+      // the three brothers: up the track to the gate, bows, then through the gate and across the terrace to the door
+      const bros = [];
+      for (let i = 0; i < 3; i++) {
+        const id = ['lb', 'gy', 'zf'][i];
+        const off = i * 9, dS = E.dStart - off, dG = E.dGate - off;
+        let d = dS, fr = 'stand', jig = 0;
+        if (ph >= 0 && ph < T.arrive) { d = dS + (dG - dS) * (ph / T.arrive); fr = 'walk'; }
+        else if (ph >= T.arrive && ph < T.go) {
+          d = dG;
+          const b0 = T.bow + (i === 2 ? 0.4 : i * 0.12), b1 = T.bowEnd - (i === 2 ? 0.2 : 0);
+          if (ph >= b0 && ph < b1) fr = 'bow';
+          else if (i === 2 && (ph < T.bow + 0.4 || ph > T.fan + 0.3)) {
+            // Zhang Fei cannot stand still: he stamps in the snow and rattles his spear
+            const st2 = Math.floor(ph * 7) % 2;
+            fr = st2 ? 'walk1' : 'walk2'; jig = st2;
+            if (crossed(T.arrive + 0.3) || crossed(T.fan + 0.6)) breathe(at(d)[0] + 3, at(d)[1] - 9, 1, 3);
+          }
+        } else if (ph >= T.go) {
+          d = dG + (ph - T.go) * E.SP2;
+          fr = 'walk';
+          if (d >= E.dDoor) continue;
+        }
+        if (fr === 'walk') fr = ['walk1', 'stand', 'walk2', 'stand'][Math.floor(d / 3.5) % 4];
+        const [x, y] = at(d);
+        bros.push({ id, i, d, x, y, fr, jig, back: d > E.dGate + 0.5 });
+      }
+      const weapon = (b) => {
+        if (b.i === 0) return;
+        const x = Math.round(b.x) + ox + 3, fy = Math.round(b.y) - b.jig;
+        if (b.i === 1) { // the Green Dragon Crescent Blade
+          const top = fy - 18;
+          ctx.fillStyle = '#6a4630'; ctx.fillRect(x, top + 2, 1, 16);
+          ctx.fillStyle = '#eef2fa'; ctx.fillRect(x + 1, top, 1, 6); ctx.fillRect(x + 2, top + 1, 1, 4); ctx.fillRect(x, top + 1, 1, 1);
+          ctx.fillStyle = '#8a98b8'; ctx.fillRect(x + 3, top + 2, 1, 2); ctx.fillRect(x + 2, top + 5, 1, 1);
+          ctx.fillStyle = '#d02a3a'; ctx.fillRect(x - 1, top + 5, 1, 3);
+        } else { // the eighteen-foot serpent spear
+          const top = fy - 19;
+          ctx.fillStyle = '#4a3426'; ctx.fillRect(x, top + 4, 1, 15);
+          ctx.fillStyle = '#e4eaf4'; ctx.fillRect(x, top, 1, 1); ctx.fillRect(x + 1, top + 1, 1, 1); ctx.fillRect(x, top + 2, 1, 1); ctx.fillRect(x - 1, top + 3, 1, 1);
+          ctx.fillStyle = '#d02a3a'; ctx.fillRect(x - 1, top + 4, 1, 2); ctx.fillRect(x + 1, top + 4, 1, 2);
+        }
+      };
+
+      // Zhuge Liang: steps into the lit doorway, bows, beckons with his feather fan, stands aside to let them in
+      let km = null;
+      if (ph >= T.kmIn && ph < T.kmOut) {
+        const u = PX.clamp((ph - T.kmIn) / 0.35, 0, 1), v2 = PX.clamp((ph - T.aside) / 0.4, 0, 1);
+        const x = E.dX + Math.round((1 - u) * (D.w >> 1) + v2 * Math.max(2, (D.w >> 1) - 5));
+        let fr = 'stand';
+        if (u < 1 || (v2 > 0 && v2 < 1)) fr = Math.floor(ph * 8) % 2 ? 'walk1' : 'walk2';
+        else if (inP(T.kmBow, T.kmBow + 0.8)) fr = 'bow';
+        else if (inP(T.fan, T.go + 0.4)) fr = Math.floor((ph - T.fan) / 0.18) % 2 ? 'stand' : 'fan';
+        else if (Math.floor(ph * 1.5) % 4 === 0) fr = 'fan';
+        km = { x, y: D.y + D.h - 1, fr };
+      }
+      // the boy servant: pops up at the gate, bows, races off to fetch his master and slides the door open
+      let boy = null;
+      if (ph >= T.boyUp && ph < T.boyIn) {
+        if (ph < T.boyRun) boy = { x: E.gX + 1, y: E.G - 2, fr: inP(T.boyUp + 0.3, T.boyUp + 0.6) ? 'bow' : 'stand', flip: true };
+        else {
+          const dd = Math.min(E.dBoy1, E.dBoy0 + (ph - T.boyRun) * 70);
+          const [x, y] = at(dd);
+          const running = dd < E.dBoy1;
+          boy = { x, y, fr: running ? (Math.floor(ph * 12) % 2 ? 'run1' : 'run2') : 'stand', flip: !running && ph > T.kmIn };
+        }
+      }
+
+      if (km && gapW > 0) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(gapX + ox, D.y, gapW, D.h); ctx.clip();
+        fig(CS.km, km.fr, true, km.x, km.y);
+        ctx.restore();
+      }
+      if (boy) fig(CS.boy, boy.fr, boy.flip, boy.x, boy.y);
+      const back = bros.filter((b) => b.back).sort((a, b) => b.d - a.d);
+      for (const b of back) { fig(CS[b.id], b.fr, false, b.x, b.y - b.jig); weapon(b); }
+      // whoever is on the terrace passes behind the wall: paint the wall back over their legs
+      if (km || boy || back.length) for (const [a, b] of E.strips) ctx.drawImage(st.mid, a, E.G - 12, b - a + 1, 12, a + ox, E.G - 12, b - a + 1, 12);
+      if (open > 0) {
+        // lamplight across the snow on the wall's coping
+        ctx.fillStyle = `rgba(255,214,150,${(0.6 * open).toFixed(2)})`;
+        ctx.fillRect(D.x + ox - 3, E.G - 12, D.w + 6, 2);
+        ctx.fillStyle = `rgba(255,214,150,${(0.3 * open).toFixed(2)})`;
+        ctx.fillRect(D.x + ox - 8, E.G - 12, 5, 1); ctx.fillRect(D.x + ox + D.w + 3, E.G - 12, 6, 1);
+      }
+
+      // fresh footprints behind the brothers on the trodden track
+      if (ph > 0) {
+        const walked = Math.min(1, ph / T.arrive);
+        ctx.fillStyle = '#6e70a6';
+        for (let d = E.dStart - 18; d <= E.dGate; d += 3) {
+          let on = false;
+          for (let i = 0; i < 3 && !on; i++) { const dS = E.dStart - 9 * i, dG = E.dGate - 9 * i; on = d >= dS && d <= dS + (dG - dS) * walked - 2; }
+          if (!on) continue;
+          const [x, y] = at(d), j = Math.round(d / 3);
+          ctx.fillRect(Math.round(x) + ox + (j % 2 ? 1 : -1), Math.round(y), 1, 1);
+        }
+      }
+
+      // everything standing in the open snow, drawn back to front
+      const front = [];
+      if (E.groom) {
+        const g = E.groom;
+        front.push([g.y, () => {
+          shade(g.x, g.y, 6);
+          fig(CS.groom, Math.floor(t * 2.5) % 5 === 0 ? 'walk2' : 'stand', true, g.x, g.y);
+        }]);
+        if (rnd() < dt * 0.5) breathe(g.x - 4, g.y - 9, -1);
+        for (const hz of E.horses) {
+          front.push([hz.y, () => {
+            const toss = gust > 0.45 ? Math.floor(t * 7 + hz.ph) % 2 : Math.sin(t * 0.7 + hz.ph * 3) > 0.9 ? 1 : 0;
+            shade(hz.x - 2, hz.y, 12);
+            fig(CS[hz.pal], toss ? 'b' : 'a', true, hz.x, hz.y);
+            ctx.fillStyle = '#3a2a26';
+            const mx = hz.x + 6, my = hz.y - 6 + toss, gx2 = g.x - 3, gy2 = g.y - 5;
+            const n = Math.max(1, Math.abs(gx2 - mx));
+            for (let k = 0; k <= n; k++) { const f = k / n; ctx.fillRect(Math.round(mx + (gx2 - mx) * f) + ox, Math.round(my + (gy2 - my) * f + Math.sin(f * Math.PI) * 1.5), 1, 1); }
+          }]);
+          if (rnd() < dt * 0.35 || (crossed(0.35 + hz.ph * 0.1))) breathe(hz.x + 7, hz.y - 7, 1, gust > 0.3 ? 4 : 2);
+        }
+      }
+      if (E.wood) {
+        const wd = E.wood, span = wd.r - wd.l, u = (t * 4) % (2 * span);
+        const x = u < span ? wd.r - u : wd.l + (u - span), left = u < span;
+        front.push([wd.y, () => {
+          shade(x, wd.y, 8);
+          fig(CS.wood, Math.floor(u / 3) % 2 ? 'walk1' : 'walk2', left, x, wd.y);
+        }]);
+        if (rnd() < dt * 0.6) breathe(x + (left ? -2 : 2), wd.y - 8, left ? -1 : 1);
+      }
+      for (const b of bros) if (!b.back) front.push([b.y, () => {
+        shade(b.x, b.y, 7);
+        fig(CS[b.id], b.fr, false, b.x, b.y - b.jig);
+        weapon(b);
+      }]);
+      front.sort((a, b) => a[0] - b[0]);
+      for (const [, fn] of front) fn();
+
+      // a twinkle of light in the snow while the door stands open, and a burst when the master appears
+      if (crossed(T.kmIn)) for (let k = 0; k < 14; k++) st.spark.add({ x: D.x - 14 + rnd() * (D.w + 28), y: E.G - 14 + rnd() * 6, vx: 0, vy: -2, life: 0.4 + rnd() * 0.8, max: 1.2 });
+      if (open > 0.5 && rnd() < dt * 7) st.spark.add({ x: D.x - 18 + rnd() * (D.w + 36), y: E.G - 13 + rnd() * 3, vx: 0, vy: 0, life: 0.7, max: 0.7 });
+      if (ph > 0 && ph < T.arrive && rnd() < dt * 4) { const [x, y] = at(E.dStart + (E.dGate - E.dStart) * (ph / T.arrive) - 2 - rnd() * 22); st.spark.add({ x: x + (rnd() - 0.5) * 6, y: y + 1, vx: 0, vy: 0, life: 0.6, max: 0.6 }); }
+
       for (let i = 0; i < st.leads.length; i++) {
         const ld = st.leads[i];
         const k = (t * 0.5 + i * 0.37) % 1;
@@ -1040,7 +1387,7 @@
         ctx.fillRect(Math.round(ld.x - ld.w + k * ld.w * 2) + gx, ld.y, 2, 1);
       }
       if (st.chim) {
-        if (Math.random() < dt * 5) st.smoke.add({ x: st.chim.x, y: st.chim.y, vx: -1.5, vy: -6 - Math.random() * 2, life: 7, max: 7 });
+        if (Math.random() < dt * (open > 0 ? 11 : 5)) st.smoke.add({ x: st.chim.x, y: st.chim.y, vx: -1.5 - gust * 14, vy: -6 - Math.random() * 2, life: 7, max: 7 });
         st.smoke.step(dt, (q) => { q.vx -= dt * 1.1; q.vy *= 1 - dt * 0.08; });
         st.smoke.p.sort((a2, b2) => b2.life - a2.life);
         for (const q of st.smoke.p) {
@@ -1054,22 +1401,45 @@
           PX.disc(ctx, Math.round(x), Math.round(q.y), Math.round(r));
         }
       }
-      if (st.flowers.length && Math.random() < dt * 0.8) {
-        const [px0, py0] = st.flowers[Math.floor(Math.random() * st.flowers.length)];
-        st.petals.add({ x: px0, y: py0, vx: -4 - Math.random() * 4, vy: 4 + Math.random() * 3, life: 8, max: 8, p: Math.random() * 6 });
+      if (st.flowers.length) {
+        if (Math.random() < dt * 0.8) {
+          const [px0, py0] = st.flowers[Math.floor(Math.random() * st.flowers.length)];
+          st.petals.add({ x: px0, y: py0, vx: -4 - Math.random() * 4, vy: 4 + Math.random() * 3, life: 8, max: 8, p: Math.random() * 6 });
+        }
+        // the gust strips the plum: a red flurry streams off downwind
+        if (gust > 0.3 && ph < 1.2) for (let k = 0; k < 2; k++) if (rnd() < dt * 22) {
+          const [px0, py0] = st.flowers[Math.floor(rnd() * st.flowers.length)];
+          st.petals.add({ x: px0, y: py0, vx: -16 - rnd() * 22, vy: 2 + rnd() * 8, life: 6, max: 6, p: rnd() * 6 });
+        }
       }
-      st.petals.step(dt, (q) => { if (q.y > h) q.life = 0; });
+      st.petals.step(dt, (q) => { if (q.y > h) q.life = 0; q.vx += (-gust * 30 - q.vx) * dt * 0.3; });
       for (const q of st.petals.p) {
         ctx.fillStyle = Math.sin(t * 5 + q.p) > 0 ? C.plum.bl[2] : C.plum.bl[1];
         ctx.fillRect(Math.round(q.x + Math.sin(t * 2 + q.p) * 2) + gx, Math.round(q.y), 1, 1);
       }
-      const puff = (src, ox, oy, n) => {
+      const fx = Math.round(-pad - s.mx * pad * 0.9), fyy = Math.round(-sc * 6);
+      const puff = (src, ox2, oy, n) => {
         const [px0, py0] = src[Math.floor(Math.random() * src.length)];
-        for (let k = 0; k < n; k++) st.puffs.add({ x: px0 + ox + (Math.random() - 0.5) * 4, y: py0 + oy, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4, life: 1.4 + Math.random(), max: 2.4, big: k < 2 });
+        for (let k = 0; k < n; k++) st.puffs.add({ x: px0 + ox2 + (Math.random() - 0.5) * 4, y: py0 + oy, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4, life: 1.4 + Math.random(), max: 2.4, big: k < 2 });
       };
       if (st.groveClumps.length && Math.random() < dt * 0.35) puff(st.groveClumps, gx, 0, 6);
-      const fx = Math.round(-pad - s.mx * pad * 0.9), fyy = Math.round(-sc * 6);
       if (st.fgClumps.length && Math.random() < dt * 0.3) puff(st.fgClumps, fx, fyy, 10);
+      // the gust front sweeps right to left: every laden clump it passes dumps its snow
+      if (ph >= 0 && ph < 1.4) {
+        const front2 = (p) => st.W + 10 - ((p - 0.05) / 1.1) * (st.W + 40);
+        const a = front2(ph), b = front2(Math.max(0, phPrev));
+        const dump = (list, ox2, oy, n, big) => {
+          for (let i = 0; i < list.length; i++) {
+            const [px0, py0] = list[i];
+            if (px0 <= a || px0 > b || (i * 37) % 10 > 6) continue;
+            for (let k = 0; k < n; k++) st.puffs.add({ x: px0 + ox2 + (rnd() - 0.5) * 5, y: py0 + oy + (rnd() - 0.5) * 2, vx: -8 - rnd() * 24, vy: -3 + rnd() * 5, life: 1 + rnd() * 0.9, max: 1.9, big: k < big });
+          }
+        };
+        dump(st.groveClumps, gx, 0, 6, 2);
+        dump(st.fgClumps, fx, fyy, 9, 3);
+        // spindrift torn off the cottage ridge
+        if (gust > 0.35) for (let k = 0; k < 3; k++) if (rnd() < dt * 18) st.puffs.add({ x: E.roof.l + rnd() * (E.roof.r - E.roof.l) + gx, y: E.roof.y - 1 + rnd() * 3, vx: -30 - rnd() * 30, vy: -6 + rnd() * 4, life: 0.7 + rnd() * 0.5, max: 1.2, big: false });
+      }
       st.puffs.step(dt, (q) => { q.vy += 40 * dt; q.vx *= 1 - dt; });
       for (const q of st.puffs.p) {
         const a = Math.min(1, q.life / 0.8);
@@ -1077,9 +1447,38 @@
         if (q.big && q.life > q.max - 0.6) PX.disc(ctx, q.x, q.y, 1.5);
         ctx.fillRect(Math.round(q.x), Math.round(q.y), 1, 1);
       }
+      st.breath.step(dt, (q) => { q.vx *= 1 - dt * 2; });
+      for (const q of st.breath.p) {
+        const a = q.life / q.max;
+        ctx.fillStyle = `rgba(240,240,252,${(a > 0.6 ? 0.8 : a > 0.3 ? 0.5 : 0.25)})`;
+        ctx.fillRect(Math.round(q.x), Math.round(q.y), a > 0.5 ? 1 : 2, 1);
+      }
+      st.spark.step(dt);
+      for (const q of st.spark.p) {
+        const a = q.life / q.max, x = Math.round(q.x) + gx, y = Math.round(q.y);
+        ctx.fillStyle = '#fffbe8';
+        ctx.fillRect(x, y, 1, 1);
+        if (a > 0.3 && a < 0.75) {
+          ctx.fillStyle = 'rgba(255,226,160,0.8)';
+          ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y - 1, 1, 1); ctx.fillRect(x, y + 1, 1, 1);
+        }
+      }
+
       ctx.drawImage(st.fg, fx, fyy);
-      swayDraw(ctx, st.fgBam, fx, fyy, h - 40, 2.5, t, 2.2, 3);
+      swayDraw(ctx, st.fgBam, fx, fyy, h - 40, 2.5, t, 2.2, 3, -gust * 7 + flutter * 1.5);
       snowLayer(st.snow[2], '#ffffff', 2, 1);
+
+      // wind streaks: the gust, and the squall that whites out the valley between visits
+      const squall = ph < 0 ? 0 : ph >= E.P - 0.7 ? Math.ceil(((ph - (E.P - 0.7)) / 0.7) * 4) / 4 : loop > 0 && ph < 0.6 ? Math.ceil((1 - ph / 0.6) * 4) / 4 : 0;
+      const sRate = gust * 110 + squall * 160;
+      for (let k = 0; k < 4; k++) if (rnd() < dt * sRate / 4) st.streaks.add({ x: w + rnd() * 40, y: rnd() * h, vx: -170 - rnd() * 110, vy: 12 + rnd() * 10, life: 1.2, max: 1.2, n: 3 + Math.floor(rnd() * 6) });
+      st.streaks.step(dt, (q) => { if (q.x < -12) q.life = 0; });
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      for (const q of st.streaks.p) ctx.fillRect(Math.round(q.x), Math.round(q.y), q.n, 1);
+      if (squall > 0) {
+        ctx.fillStyle = `rgba(230,228,242,${(squall * 0.88).toFixed(2)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
       ctx.drawImage(st.edge, 0, h - st.edge.height);
     },
   });

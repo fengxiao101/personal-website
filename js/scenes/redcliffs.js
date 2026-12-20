@@ -88,7 +88,8 @@
   const BANDS = [[0.22, '#6e1a1a', 200], [0.32, '#a8261c', 255], [0.45, '#d8441c', 255], [0.58, '#f07a2a', 255], [0.7, '#ffb02a', 255], [0.82, '#ffe08a', 255], [0.93, '#fffbe8', 255]];
   const tri = (x) => Math.abs(((x % 2) + 2) % 2 - 1); // 0..1 triangle wave, period 2
   // the loop: calm → wind → blaze (held HOLD s once every ship burns) → fires die → dip to dark (DIP s) → calm
-  const HOLD = 7, DIP = 1.2, CALM_AGAIN = 4.5;
+  const FLIP = 0.9;
+  const HOLD = 7, DIP = 1.2, CALM_AGAIN = 3;
   function restart(st, t, fadeIn) {
     st.c0 = t;
     st.fadeIn = fadeIn;
@@ -658,13 +659,13 @@
 
       // ignition order: right to left, after the wind turns
       const order = st.ships.map((sh, i) => i).sort((a, b) => st.ships[b].x - st.ships[a].x);
-      order.forEach((idx, rank) => (st.ships[idx].ignAt = 1.4 + rank * 1.1));
+      order.forEach((idx, rank) => (st.ships[idx].ignAt = 0.7 + rank * 0.75));
       st.back.forEach((b) => {
         let best = st.ships[0];
         for (const sh of st.ships) if (Math.abs(sh.x + sh.L / 2 - (b.x + b.L / 2)) < Math.abs(best.x + best.L / 2 - (b.x + b.L / 2))) best = sh;
         b.ignAt = best.ignAt + 0.6;
       });
-      st.flipAt = 2.2; // seconds of viewing before the south-east wind arises
+      st.flipAt = FLIP; // seconds after the painting comes into view before the south-east wind arises
       // seconds after the wind turns until every ship is fully alight
       st.blazeAt = Math.max(...st.ships.map((sh) => sh.ignAt), ...st.back.map((b) => b.ignAt)) + 1.4;
       st.c0 = 0; // start of the current pass, in scene time
@@ -708,9 +709,13 @@
       const mxp = s.mx || 0, sp = s.sp || 0;
       // ---- the loop clock
       // Scrolling back to the painting after the wind has passed starts again from the calm night.
-      if (s.entered && !PX.reduced) {
-        s.entered = false;
-        if (t - st.c0 > st.flipAt) restart(st, t, false);
+      // the calm night holds until the painting is in view; then the wind turns within a second
+      if (!PX.reduced) {
+        if (s.arrived) {
+          s.arrived = false;
+          if (t - st.c0 > st.flipAt) restart(st, t, false);
+          st.c0 = t; st.flipAt = FLIP;
+        } else if (s.lt < 0) st.c0 = t;
       }
       // never dip before 13 s, so reduced-motion still frames (prewarm 12) catch the blaze
       const dipAt = Math.max(13, st.flipAt + st.blazeAt + HOLD);

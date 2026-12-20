@@ -738,6 +738,10 @@
       this.ctx = this.cv.getContext('2d', { alpha: !!def.alpha });
       this.t = def.t0 || 0;
       this.visible = false;
+      // Arrival clock: scene time when the painting was properly scrolled into view (null until then).
+      // s.lt = seconds since arrival, or -1 while waiting. Scenes key their big moment to s.lt.
+      this.arrive = PX.reduced ? 0 : null;
+      this.lt = -1;
       this.mx = 0; this.my = 0; this.tmx = 0; this.tmy = 0;
       this.scroll = 0;
       this.st = {}; // scene state
@@ -780,7 +784,7 @@
       // Still frames (reduced motion) should catch each scene mid-moment:
       // run the simulation forward silently before the first paint.
       if (PX.reduced && d.prewarm) {
-        for (let i = 0; i < d.prewarm * 30; i++) { this.t += 1 / 30; d.frame(this, this.t, 1 / 30); }
+        for (let i = 0; i < d.prewarm * 30; i++) { this.t += 1 / 30; this.lt = this.t - this.arrive; d.frame(this, this.t, 1 / 30); }
       }
       this.draw(0);
     }
@@ -788,6 +792,7 @@
       this.mx += (this.tmx - this.mx) * Math.min(1, dt * 2.5);
       this.my += (this.tmy - this.my) * Math.min(1, dt * 2.5);
       this.ctx.imageSmoothingEnabled = false;
+      this.lt = this.arrive == null ? -1 : this.t - this.arrive;
       this.def.frame(this, this.t, dt);
     }
   }
@@ -804,7 +809,19 @@
         s.visible = e.isIntersecting;
       }), { rootMargin: '120px' });
       io.observe(host);
-    } else s.visible = true;
+      // arrival: once about a third of the painting (or of the screen, for tall ones) is showing.
+      // Leaving the screen entirely re-arms it, so the moment plays again on the way back.
+      if (!PX.reduced) {
+        const th = []; for (let i = 0; i <= 20; i++) th.push(i / 20);
+        const io2 = new IntersectionObserver((es) => es.forEach((e) => {
+          const need = Math.min(e.boundingClientRect.height, window.innerHeight) * 0.33;
+          if (e.isIntersecting && need > 0 && e.intersectionRect.height >= need) {
+            if (s.arrive == null) { s.arrive = s.t; s.arrived = true; }
+          } else if (!e.isIntersecting) s.arrive = null;
+        }), { threshold: th });
+        io2.observe(host);
+      }
+    } else { s.visible = true; s.arrive = 0; }
     return s;
   };
 

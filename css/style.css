@@ -239,17 +239,18 @@ a { color: inherit; }
 
 /* hanging plaque caption on each scene */
 .plaque {
-  position: absolute; z-index: 2; left: clamp(16px, 4vw, 48px); top: calc(var(--nav-h) + 20px);
-  display: flex; align-items: center; gap: 14px;
+  /* tucked into the bottom-left corner of the painting, so it never covers the action */
+  position: absolute; z-index: 2; left: clamp(12px, 2vw, 24px); bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
   background: var(--parch); color: var(--parch-ink);
-  padding: 10px 16px 10px 12px;
+  padding: 6px 12px 6px 9px;
   box-shadow:
-    0 -4px 0 0 var(--parch-2), 0 4px 0 0 #8c6c45, -4px 0 0 0 var(--parch-2), 4px 0 0 0 #8c6c45,
-    8px 12px 0 0 rgba(7, 6, 11, 0.4);
+    0 -3px 0 0 var(--parch-2), 0 3px 0 0 #8c6c45, -3px 0 0 0 var(--parch-2), 3px 0 0 0 #8c6c45,
+    6px 8px 0 0 rgba(7, 6, 11, 0.4);
 }
-.plaque [data-glyph] { padding-right: 14px; box-shadow: 3px 0 0 -1px rgba(43, 36, 32, 0.25); }
-.plaque-text { font-family: var(--f-body); font-size: 16px; line-height: 1.25; }
-.plaque-text b { font-family: var(--f-pixel); font-weight: 400; font-size: 22px; line-height: 1; margin-right: 2px; }
+.plaque [data-glyph] { padding-right: 10px; box-shadow: 3px 0 0 -1px rgba(43, 36, 32, 0.25); --gs: 1 !important; }
+.plaque-text { font-family: var(--f-body); font-size: 13px; line-height: 1.2; }
+.plaque-text b { font-family: var(--f-pixel); font-weight: 400; font-size: 17px; line-height: 1; margin-right: 2px; }
 
 /* ---------------------------------------------------------------------
    Hero
@@ -700,10 +701,10 @@ html:not(.js) .curtain { display: none; }
   .timeline li { grid-template-columns: 1fr; gap: 12px; padding-left: 40px; }
   .timeline li::before { left: 2px; top: 18px; }
   .tl-year { justify-self: start; font-size: 26px; }
-  .plaque { left: 12px; top: calc(var(--nav-h) + 16px); padding: 8px 12px 8px 10px; gap: 10px; }
+  .plaque { left: 10px; bottom: 10px; padding: 5px 10px 5px 8px; gap: 8px; }
   .plaque-text span, .plaque-text .sub { display: none; }
   .plaque-text { font-size: 0; }
-  .plaque-text b { font-size: 20px; }
+  .plaque-text b { font-size: 15px; }
   .stats li { grid-template-columns: 104px 1fr 36px; gap: 10px; }
   .stats span, .stats b { font-size: 20px; }
   .finale-card { padding: 24px 18px 26px; margin-bottom: 40px; }

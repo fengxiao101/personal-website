@@ -204,6 +204,77 @@
     BIRD.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (map[row[i]]) P.px(x + i, y + j, map[row[i]]); });
   }
 
+  /** the bird blazing with sunlight (same pattern, white-hot palette) */
+  function drawBirdHot(ctx, x, y) {
+    const map = { h: '#ffffff', G: '#fffbe0', g: '#ffe68a', d: '#d8a040' };
+    BIRD.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (map[row[i]]) { ctx.fillStyle = map[row[i]]; ctx.fillRect(x + i, y + j, 1, 1); } });
+  }
+
+  /** a great Wei banner: navy field, gold hem, the character 魏, red flame-tongues below */
+  function mkBanner(bw, bh, size) {
+    const c = PX.canvas(bw, bh + 3), g = c.ctx;
+    g.fillStyle = '#22306a'; g.fillRect(0, 0, bw, bh);
+    g.fillStyle = '#2e4086'; g.fillRect(0, 1, Math.ceil(bw * 0.45), bh - 1);
+    g.fillStyle = C.gold[2]; g.fillRect(0, 0, bw, 1); g.fillRect(bw - 1, 0, 1, bh); g.fillRect(0, bh - 1, bw, 1);
+    g.fillStyle = C.red;
+    for (let x = 0; x < bw; x++) g.fillRect(x, bh, 1, x % 3 === 1 ? 3 : x % 3 === 0 ? 2 : 1);
+    const gl = PX.glyph('魏', { size, color: '#fff2cc', threshold: 0.45 });
+    g.drawImage(gl, Math.round((bw - 1 - gl.width) / 2) + 1, Math.round((bh - gl.height) / 2));
+    return c;
+  }
+
+  /* little people, drawn as pixel sprites (all lit from the upper left) */
+  const SPR = {
+    // seen from behind, climbing the stair
+    cao: [ '.k.', 'kkk', 'Rrr', 'Rrd', 'Rrr', 'd.d'],
+    guardB: [ '.p.', 'kkk', 'Aad', 'Aad', 'aaa', 'k.k'],
+    offB: [ 'kk.', 'kkk', 'Bbd', 'Bbd', 'Bbb', 'd.d'],
+    // seen from the front, standing guard
+    guardF: [ '.p.', 'kfk', 'Aaa', 'Aad', 'aaa', 'k.k'],
+    robe: [ '..k..', 'RRrrr', 'RRrrd', '.Rrr.', '.Rrr.', '.rrd.'],
+    // a mounted archer galloping right (two leg frames)
+    riderA: [
+      '.....k....',
+      '....Eew...',
+      '....EeQw..',
+      '.t.hHehh.H',
+      'tthHHHhhhh',
+      '..hhhhhh..',
+      '..l..l.l.l',
+      '.l....l...',
+    ],
+    riderB: [
+      '.....k....',
+      '....Eew...',
+      '....EeQw..',
+      '...hHehh.H',
+      '.tthHHhhhh',
+      't.hhhhhh..',
+      '...ll.ll..',
+      '...l..l...',
+    ],
+  };
+  const PAL = {
+    k: '#1e1a26', R: '#e0503a', r: '#b0302a', d: '#5a1a22', p: '#d83a2a', A: '#5c5a78', a: '#3a3650', f: '#e8b48c',
+    B: '#7a86ae', b: '#4e5a86', t: '#2a1c1c', h: '#5a3428', H: '#8a5a3a', l: '#3a2420', w: '#c89a5a', Q: '#f4e8d0', E: '#e0503a', e: '#b0302a',
+  };
+  const sprCache = {};
+  function spr(name, recolor) {
+    const key = name + (recolor ? JSON.stringify(recolor) : '');
+    return sprCache[key] || (sprCache[key] = PX.sprite(SPR[name], Object.assign({}, PAL, recolor || {})));
+  }
+
+  /** a dotted pixel ring (drumbeat / shockwave) */
+  function ring(ctx, x, y, r, sq) {
+    const n = Math.max(12, Math.round(r * 6.28));
+    for (let k = 0; k < n; k++) {
+      if (k % 3 === 2) continue;
+      const a = (k / n) * 6.2832;
+      ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * sq), 1, 1);
+    }
+  }
+  const ease = (k) => 1 - (1 - k) * (1 - k) * (1 - k);
+
   /** a puffy spring tree on the lawn */
   function puffTree(P, x, gy, r, tones, seed, shadow) {
     const R = PX.rng(seed);
@@ -313,7 +384,7 @@
 
   /* -------------------------------------------------------------- scene */
   PX.define('terrace', {
-    prewarm: 2,
+    prewarm: 2.1, // still frame (reduced motion) lands on the blaze, banners up, sparrows bursting
     pixelH: 200,
     minW: 190,
     seed: 210,
@@ -460,7 +531,6 @@
         const a = K.hall(pa, lx - 3, sT2[0], { w: 37, wallH: 9, roofH: 7, pal: A, sun: -1, bays: 7 });
         K.hall(pa, lx - 3, a.roofY + 4, { w: 21, wallH: 5, roofH: 5, pal: A, sun: -1, bays: 3, noBase: true, door: false });
         st.flags.push({ x: lx + 12, y: t.top - 9, c: C.navy, big: 1 });
-        st.flags.push({ x: lx - 34, y: sT1[0] - 16, c: C.red });
       }
       // Ice Well (right): double-eaved hall and a small well-house
       {
@@ -469,11 +539,50 @@
         rail(pa, rx - 12, rx + 16, a.roofY + 4);
         K.hall(pa, rx - 30, sT1[1], { w: 9, wallH: 5, roofH: 4, pal: A, sun: -1, door: false, bays: 1 });
         st.flags.push({ x: rx + 2, y: b.top - 10, c: C.red, big: 1 });
-        st.flags.push({ x: rx + 35, y: sT1[1] - 16, c: C.navy });
       }
-      st.flags.push({ x: fx - 51, y: cT1 - 18, c: C.navy }, { x: fx + 51, y: cT1 - 18, c: C.red });
       st.flags.push({ x: fx - 30, y: h1.roofY - 6, c: C.red, big: 1 }, { x: fx + 30, y: h1.roofY - 6, c: C.navy, big: 1 });
       st.arch = rimLight(pa.canvas());
+
+      /* ---------- the inauguration feast (AD 210): props for the timed moment ---------- */
+      st.fx = fx; st.cT1 = cT1; st.cT2 = cT2;
+      st.drum = { x: fx, y: cT2 - 8 };
+      // great Wei banners: bare poles at first, hoisted from the centre outward on arrival
+      const bnBig = mkBanner(13, 14, 11), bnSm = mkBanner(11, 12, 9);
+      st.banners = [
+        { x: fx - 38, base: cT2, H: 26, cv: bnBig, d: 0.15 },
+        { x: fx + 38, base: cT2, H: 26, cv: bnBig, d: 0.15 },
+        { x: fx - 52, base: cT1, H: 24, cv: bnSm, d: 0.4 },
+        { x: fx + 52, base: cT1, H: 24, cv: bnSm, d: 0.4 },
+        { x: lx - 35, base: sT1[0], H: 22, cv: bnSm, d: 0.65 },
+        { x: rx + 35, base: sT1[1], H: 22, cv: bnSm, d: 0.65 },
+      ].map((b, i) => Object.assign(b, { ph: i * 1.3 }));
+      // halberd guards lining the central stair
+      st.guards = [];
+      for (const sx of [-1, 1]) {
+        st.guards.push({ x: fx + sx * 11, y: cT1 - 1, sx }, { x: fx + sx * 8, y: cT1 - 11, sx }, { x: fx + sx * 9, y: cT2 - 2, sx });
+      }
+      // sparrows perched along the three eaves of the Bronze Bird — they burst when the bird blazes
+      const bx = birdX + 7, by = birdY + 5;
+      st.glintAt = { x: bx, y: by - 2 };
+      const ray = (set) => {
+        const r = new K.Painter(W, G + 4);
+        set.forEach(([a, wd]) => r.poly([[bx, by - 2], [bx + Math.cos(a - wd) * 700, by - 2 + Math.sin(a - wd) * 700], [bx + Math.cos(a + wd) * 700, by - 2 + Math.sin(a + wd) * 700]], '#fff0b8'));
+        return r.canvas();
+      };
+      st.bRays = ray([[-2.9, 0.035], [-2.35, 0.025], [-1.85, 0.03], [-1.3, 0.035], [-0.78, 0.025], [-0.25, 0.035], [0.2, 0.02], [2.95, 0.02]]);
+      st.bRays2 = ray([[-2.62, 0.025], [-2.1, 0.035], [-1.57, 0.02], [-1.05, 0.03], [-0.5, 0.03], [0.02, 0.025], [3.1, 0.02]]);
+      const ctrl = [[bx, by + 16], [bx + w * 0.08, by + 1], [bx + w * 0.2, by - 2], [bx + w * 0.29, by + 12], [bx + w * 0.24, by + 30], [bx + w * 0.1, by + 27], [bx - w * 0.08, by + 13], [bx - w * 0.26, by + 2], [bx - w * 0.42, by - 14], [bx - w * 0.62, by - 44]];
+      st.fpath = K.spline(ctrl, 10);
+      const RF = PX.rng(1210);
+      st.sparrows = [];
+      const halls = [h1, h2, h3];
+      const nSp = w > 300 ? 30 : 18;
+      for (let i = 0; i < nSp; i++) {
+        const hh = halls[i % 3];
+        const x0 = Math.round(hh.left + 2 + RF() * (hh.right - hh.left - 4)), y0 = hh.eaveY - 1;
+        const a = -Math.PI / 2 + (x0 - fx) * 0.05 + (RF() - 0.5) * 0.9;
+        st.sparrows.push({ x0, y0, dx: Math.cos(a), dy: Math.sin(a), D: 10 + RF() * 14, dl: RF() * 0.3 + (i % 3) * 0.04, r: 2 + RF() * (w > 300 ? 11 : 7), a: RF() * 6.28, w: (RF() < 0.5 ? -1 : 1) * (1.2 + RF() * 1.6), ph: RF() * 4 });
+      }
 
       /* ---------- palace wall, que gate-towers, lawn, balustrade ---------- */
       const pf = new K.Painter(W, Wy + 1);
@@ -535,6 +644,25 @@
         if (x < -6 || x > W + 6) return;
         puffTree(pf, x, G + 13, 4 + RT() * 2, i % 2 ? C.peach : C.tree, 90 + i, C.lawn[3]);
       });
+      // the archery ground (ch. 56): a red silk battle-robe hung from a willow, an archery butt below it
+      {
+        const tx = fx + (w > 300 ? 122 : 50);
+        const T = C.bark, gy = G + 14;
+        pf.rect(tx, G - 7, 1, gy - G + 7, T[1]); pf.rect(tx + 1, G - 2, 1, gy - G + 2, T[0]);
+        // the bough the robe hangs from, reaching left
+        for (let k = 0; k < 7; k++) pf.px(tx - k, G - 7 + Math.floor(k / 3), T[1]);
+        const Tw = { deep: '#283238', dk: '#34443e', md: '#4c6046', lt: '#80904e', hi: '#d8c878' };
+        crescents(pf, [[tx, G - 10, 4], [tx + 4, G - 8, 3], [tx - 4, G - 9, 3]], [Tw.hi, Tw.lt, Tw.md, Tw.dk]);
+        for (const [sx, L] of [[-6, 6], [-3, 8], [2, 9], [5, 6], [7, 4]]) for (let k = 0; k < L; k++) if (k < L - 1 || L > 6) pf.px(tx + sx, G - 7 + k, k % 3 ? Tw.md : Tw.lt);
+        // archery butt on legs
+        const ax0 = tx + 6, ay0 = G + 4;
+        pf.px(ax0 - 1, ay0 + 5, T[0]); pf.px(ax0 - 2, ay0 + 6, T[0]); pf.px(ax0 + 5, ay0 + 5, T[0]); pf.px(ax0 + 6, ay0 + 6, T[0]);
+        pf.rect(ax0, ay0, 5, 5, '#f4e8d0'); pf.rect(ax0 + 1, ay0 - 1, 3, 7, '#f4e8d0');
+        pf.rect(ax0 + 1, ay0 + 1, 3, 3, C.red); pf.px(ax0 + 2, ay0 + 2, '#2a2234');
+        pf.rect(ax0 + 4, ay0 + 1, 1, 4, '#c8b49a');
+        pf.poly([[tx - 4, gy + 1], [tx + 20, gy + 1], [tx + 18, gy + 2], [tx - 2, gy + 2]], C.lawnShade);
+        st.arch_g = { tx, robeX: tx - 5, robeY: G - 5, butt: { x: ax0 + 2, y: ay0 + 2 }, lane: G + 16 };
+      }
       // balustrade along the water, with a landing stair at the road
       pf.rect(0, Wy - 3, W, 3, C.stone[1]);
       pf.rect(0, Wy - 3, W, 1, C.stone[0]);
@@ -644,28 +772,155 @@
         ctx.fillRect(x, wk.y - 3 + ay, 1, 3);
         ctx.fillStyle = '#c23a2a'; ctx.fillRect(x, wk.y - 2 + ay, 1, 1); ctx.fillStyle = '#2c283a';
       }
+      /* ---------- the inauguration feast: a timed moment keyed to arrival (s.lt) ----------
+         0.0  the great drum sounds three times (rings roll out from the hall)
+         0.15 Wei banners are hoisted, centre pair first, and snap open
+         0.1  Cao Cao climbs the stair under his yellow canopy with guards and officials
+         2.0  as he reaches the hall the bronze bird blazes; living sparrows burst from the eaves
+         2.3  the archery contest: a red-clad Cao kinsman hits the butt, a green-clad general the robe
+         ~6   the flock has wheeled away; settle, and replay every 12 s while on screen */
+      const lt = s.lt, on = lt >= 0, ev = on ? lt % 12 : -1;
+      const GL = 2.0;
+      const env = on ? (ev < GL ? Math.pow(PX.clamp((ev - (GL - 0.45)) / 0.45, 0, 1), 2) : Math.max(0, 1 - (ev - GL) / 1.2)) : 0;
+
+      // drumbeats
+      if (on) for (const b0 of [0, 0.35, 0.7]) {
+        const k = (ev - b0) / 1.1;
+        if (k < 0 || k >= 1) continue;
+        const r = 3 + 58 * ease(k), dx = st.drum.x + ax, dy = st.drum.y + ay;
+        ctx.fillStyle = `rgba(255,246,214,${(0.95 * (1 - k)).toFixed(2)})`; ring(ctx, dx, dy, r, 0.45);
+        ctx.fillStyle = `rgba(214,140,52,${(0.8 * (1 - k)).toFixed(2)})`; ring(ctx, dx, dy + 1, Math.max(1, r - 1.5), 0.45);
+      }
+
+      // halberd guards lining the stair (they lift their halberds as Cao Cao passes)
+      const caoY = on ? st.G - 2 - 25 * ev : 1e9;
+      for (const g of st.guards) {
+        const x = g.x + ax, y = g.y + ay;
+        const up = Math.abs(caoY - g.y) < 7 ? 2 : 0;
+        ctx.drawImage(spr('guardF'), x - 1, y - 5);
+        const hx = x + (g.sx > 0 ? 2 : -2);
+        ctx.fillStyle = '#4a3a34'; ctx.fillRect(hx, y - 8 - up, 1, 9);
+        ctx.fillStyle = up ? '#fffbe6' : '#d8d4e4'; ctx.fillRect(hx, y - 10 - up, 1, 2); ctx.fillRect(hx - g.sx, y - 8 - up, 1, 1);
+      }
+
+      // the procession up the central stair (emerges from behind the gatehouse roof, enters the hall)
+      if (on) {
+        const order = ['guardB', 'guardB', 'cao', 'offB', 'offB', 'offB'];
+        for (let i = order.length - 1; i >= 0; i--) {
+          const fy = st.G - 14 + i * 6 - 25 * ev;
+          if (fy < st.cT2 - 2 || fy > st.G) continue;
+          const x = st.fx - 1 + ax, y = Math.round(fy) - 5 + ay - (Math.floor(ev * 8 + i) & 1);
+          ctx.drawImage(spr(order[i]), x, y);
+          if (order[i] === 'guardB') { ctx.fillStyle = '#4a3a34'; ctx.fillRect(x + 3, y - 3, 1, 8); ctx.fillStyle = '#d8d4e4'; ctx.fillRect(x + 3, y - 5, 1, 2); }
+          if (i === 3) {
+            // the canopy-bearer holds the yellow 華蓋 over Cao Cao
+            const cy = y - 6 - 5;
+            ctx.fillStyle = '#4a3a34'; ctx.fillRect(x + 3, cy + 2, 1, y - cy - 1);
+            ctx.fillStyle = '#f2c84a'; ctx.fillRect(x - 2, cy, 7, 1); ctx.fillRect(x - 1, cy - 1, 5, 1);
+            ctx.fillStyle = '#fff2b0'; ctx.fillRect(x - 1, cy - 1, 2, 1);
+            ctx.fillStyle = '#b8822c'; for (let k = -2; k <= 4; k += 2) ctx.fillRect(x + k, cy + 1, 1, 1);
+          }
+        }
+      }
+
       // the bronze bird catches the sun
       {
         const b = st.bird, bx = b.x + ax, by = b.y + ay;
         const cyc = (t % 4.2) / 4.2;
         PX.glow(ctx, bx + 7, by + 5, 6 + Math.round(Math.sin(t * 2) * 1), '#ffe08a', 0.22);
-        if (cyc < 0.16) {
+        const busy = on && ev > GL - 1 && ev < GL + 1.6;
+        if (cyc < 0.16 && !busy) {
           const k = Math.sin((cyc / 0.16) * Math.PI);
           const L = Math.round(1 + k * 5), sx = bx + 2, sy = by + 1;
           ctx.fillStyle = '#fffbe6';
           ctx.fillRect(sx - L, sy, L * 2 + 1, 1);
           ctx.fillRect(sx, sy - L, 1, L * 2 + 1);
           if (L > 3) { ctx.fillStyle = 'rgba(255,240,170,0.7)'; ctx.fillRect(sx - 1, sy - 1, 3, 3); ctx.fillStyle = '#ffffff'; ctx.fillRect(sx, sy, 1, 1); }
-        } else {
+        } else if (!busy) {
           // a slow glimmer travels along the wings
           const p = Math.floor(t * 6) % 16;
           ctx.fillStyle = '#fffbe6';
           ctx.fillRect(bx + p, by + Math.max(0, 5 - Math.abs(p - 7)), 1, 1);
         }
+        if (env > 0) {
+          // the blaze: rays fan across the sky, stepped halo, the bird white-hot, a four-point star
+          const gx = st.glintAt.x + ax, gy = st.glintAt.y + ay;
+          const sw = 0.5 + 0.5 * Math.sin(ev * 3);
+          ctx.globalAlpha = 0.42 * env * sw; ctx.drawImage(st.bRays, ax, ay);
+          ctx.globalAlpha = 0.42 * env * (1 - sw); ctx.drawImage(st.bRays2, ax, ay);
+          ctx.globalAlpha = 1;
+          PX.glow(ctx, gx, gy, Math.round(8 + 22 * env), '#ffe8a0', 0.9 * env);
+          if (env > 0.35) drawBirdHot(ctx, bx, by);
+          const Lh = Math.round(3 + 34 * env), Lv = Math.round(2 + 20 * env), Ld = Math.round(9 * env);
+          ctx.fillStyle = '#ffe9a0';
+          ctx.fillRect(gx - Lh, gy, Lh * 2 + 1, 1); ctx.fillRect(gx, gy - Lv, 1, Lv * 2 + 1);
+          for (let k = 1; k <= Ld; k++) { ctx.fillRect(gx - k, gy - k, 1, 1); ctx.fillRect(gx + k, gy - k, 1, 1); ctx.fillRect(gx - k, gy + k, 1, 1); ctx.fillRect(gx + k, gy + k, 1, 1); }
+          ctx.fillStyle = '#ffffff';
+          const c = Math.round(Lh * 0.4), cv = Math.round(Lv * 0.4);
+          ctx.fillRect(gx - c, gy, c * 2 + 1, 1); ctx.fillRect(gx, gy - cv, 1, cv * 2 + 1);
+          if (env > 0.5) { ctx.fillRect(gx - 1, gy - 1, 3, 3); ctx.fillRect(gx - c, gy - 1, 1, 3); ctx.fillRect(gx + c, gy - 1, 1, 3); }
+        }
+        // golden shockwave as the bird blazes
+        if (on && ev >= GL && ev < GL + 1.1) {
+          const k = (ev - GL) / 1.1;
+          ctx.fillStyle = `rgba(255,226,140,${(0.9 * (1 - k)).toFixed(2)})`;
+          ring(ctx, st.glintAt.x + ax, st.glintAt.y + ay, 6 + 120 * ease(k), 0.55);
+        }
       }
+
+      // sparrows: perched on the eaves, then bursting out and wheeling across the sky as one flock
+      {
+        const T = on ? ev - GL : -1, path = st.fpath, n = path.length - 1;
+        const u = PX.clamp(T / 4.4, 0, 1) * n, i0 = Math.min(n - 1, Math.floor(u)), fu = u - i0;
+        const cxF = path[i0][0] + (path[i0 + 1][0] - path[i0][0]) * fu, cyF = path[i0][1] + (path[i0 + 1][1] - path[i0][1]) * fu;
+        for (let i = 0; i < st.sparrows.length; i++) {
+          const q = st.sparrows[i];
+          const tau = T - q.dl;
+          if (tau < 0) {
+            ctx.fillStyle = '#3a2a30';
+            ctx.fillRect(q.x0 + ax, q.y0 + ay, 2, 1); ctx.fillRect(q.x0 + ax + (i & 1), q.y0 + ay - 1, 1, 1);
+            continue;
+          }
+          if (T > 5.4) continue;
+          const e = ease(Math.min(1, tau / 0.55)), bl = PX.smooth(PX.clamp((tau - 0.25) / 1.1, 0, 1));
+          const br = 1 + 0.35 * Math.sin(T * 2.3 + q.a);
+          const ox = Math.cos(q.a + T * q.w) * q.r * br, oy = Math.sin(q.a + T * q.w) * q.r * 0.55 * br;
+          const x = PX.lerp(q.x0 + q.dx * q.D * e, cxF + ox, bl), y = PX.lerp(q.y0 + q.dy * q.D * e, cyF + oy, bl);
+          PX.bird(ctx, x + ax, y + ay, Math.floor(t * 16 + q.ph * 3), '#33242c');
+        }
+      }
+
       for (const f of st.flags) {
         if (f.front) continue;
         PX.flag(ctx, f.x + ax, f.y + ay, f.big ? 7 : 5, f.big ? 4 : 3, t + f.x * 0.05, f.c, { pole: '#3a2c2c', poleH: f.big ? 12 : 16, dir: 1, speed: 5, edge: '#e8b44a', tail: !!f.big });
+      }
+      // the great Wei banners
+      for (const b of st.banners) {
+        const x = b.x + ax, base = b.base + ay, top = base - b.H, cv = b.cv, bw = cv.width, bh = cv.height;
+        ctx.fillStyle = '#3a2c2c'; ctx.fillRect(x, top, 1, b.H);
+        ctx.fillStyle = C.gold[1]; ctx.fillRect(x - 1, top, 3, 1); ctx.fillStyle = C.gold[3]; ctx.fillRect(x, top - 2, 1, 2);
+        const k = on ? PX.clamp((lt - b.d) / 0.45, 0, 1) : 0;
+        const uf = on ? PX.clamp((lt - b.d - 0.42) / 0.28, 0, 1) : 0;
+        if (uf <= 0) {
+          // furled bundle riding up the pole
+          const fh = Math.round(bh * 0.6), yb = Math.round(top + 1 + (1 - ease(k)) * (b.H - fh - 2));
+          ctx.fillStyle = '#22306a'; ctx.fillRect(x + 1, yb, 2, fh);
+          ctx.fillStyle = C.gold[2]; ctx.fillRect(x + 1, yb, 2, 1); ctx.fillRect(x + 1, yb + (fh >> 1), 2, 1);
+          ctx.fillStyle = C.red; ctx.fillRect(x + 1, yb + fh, 1, 2);
+          continue;
+        }
+        const since = lt - b.d - 0.7;
+        const amp = 1.2 + (since < 1.5 ? 1.6 * Math.max(0, 1 - since / 1.5) : 0);
+        const ncol = Math.max(2, Math.ceil(uf * bw));
+        for (let i = 0; i < ncol; i++) {
+          const wave = Math.round(Math.sin(t * 5 - i * 0.7 + b.ph) * Math.min(amp, i * 0.3));
+          ctx.drawImage(cv, i, 0, 1, bh, x + 1 + i, top + 1 + wave, 1, bh);
+        }
+        if (since > 0 && since < 0.35) {
+          // it snaps open: a spark of gold at the fly
+          ctx.fillStyle = Math.floor(since * 20) & 1 ? '#fff6c8' : C.gold[2];
+          ctx.fillRect(x + bw + 2, top, 1, 1); ctx.fillRect(x + bw + 3, top + 4, 1, 1); ctx.fillRect(x + bw + 2, top + bh - 3, 1, 1);
+        }
       }
 
       const fxo = par(0.5), fyo = Math.round(sc * 2);
@@ -673,6 +928,62 @@
       for (const f of st.flags) {
         if (!f.front) continue;
         PX.flag(ctx, f.x + fxo, f.y + fyo, 6, 4, t + f.x * 0.05, f.c, { pole: '#3a2c2c', poleH: 14, dir: 1, speed: 5, edge: '#e8b44a', tail: true });
+      }
+
+      // the archery contest on the lawn
+      {
+        const A = st.arch_g, wide = w > 300, v = wide ? 96 : 72;
+        const start = A.tx - (wide ? 150 : 100);
+        const shots = [
+          { s: 2.3, tgt: [A.butt.x, A.butt.y], pal: null },
+          { s: 3.55, tgt: [A.robeX, A.robeY + 3], pal: { E: '#7cb06a', e: '#3c6a44' } },
+        ];
+        const shootX = A.tx - (wide ? 62 : 40);
+        let robeKick = 0;
+        for (const sh of shots) {
+          const tShoot = sh.s + (shootX - start) / v, tHit = tShoot + 0.24;
+          if (on && ev >= tHit && ev - tHit < 3) robeKick += sh.tgt[0] === A.robeX ? Math.exp(-(ev - tHit) * 2.2) * Math.sin((ev - tHit) * 13) * 2.2 : 0;
+        }
+        // the red silk robe on the willow bough
+        const sway = Math.round(Math.sin(t * 1.4) * 0.6 + robeKick);
+        ctx.drawImage(spr('robe'), A.robeX - 2 + sway + fxo, A.robeY + fyo);
+        for (const sh of shots) {
+          const tShoot = sh.s + (shootX - start) / v, tHit = tShoot + 0.24;
+          const [gx, gy] = [sh.tgt[0] + fxo, sh.tgt[1] + fyo];
+          const isRobe = sh.tgt[0] === A.robeX;
+          // the rider
+          const rx = start + v * (ev - sh.s);
+          if (on && ev >= sh.s && rx < st.pad + w + 4) {
+            const fr = Math.floor(ev * 11) & 1;
+            const X = Math.round(rx) + fxo, Y = A.lane - 7 + fyo - fr;
+            ctx.drawImage(spr(fr ? 'riderB' : 'riderA', sh.pal), X, Y);
+            ctx.fillStyle = 'rgba(244,226,190,0.75)';
+            for (let k = 0; k < 3; k++) { const dd = ((ev * 6 + k) % 3); ctx.fillRect(X - 2 - Math.round(dd * 3), A.lane + fyo - Math.round(dd), 2 - (dd > 2 ? 1 : 0), 1); }
+          }
+          // the arrow in flight, with a bright streak behind it
+          if (on && ev >= tShoot && ev < tHit) {
+            const k = (ev - tShoot) / 0.24;
+            const sx0 = shootX + 8 + fxo, sy0 = A.lane - 6 + fyo;
+            const ax2 = Math.round(sx0 + (gx - sx0) * k), ay2 = Math.round(sy0 + (gy - sy0) * k - Math.sin(k * Math.PI) * 3);
+            ctx.fillStyle = 'rgba(255,248,220,0.6)'; ctx.fillRect(ax2 - 14, ay2, 10, 1);
+            ctx.fillStyle = 'rgba(255,248,220,0.3)'; ctx.fillRect(ax2 - 22, ay2, 8, 1);
+            ctx.fillStyle = '#2a1c1c'; ctx.fillRect(ax2 - 5, ay2, 5, 1);
+            ctx.fillStyle = '#f4f0ff'; ctx.fillRect(ax2, ay2, 1, 1);
+            ctx.fillStyle = '#e8483a'; ctx.fillRect(ax2 - 5, ay2 - 1, 1, 1); ctx.fillRect(ax2 - 5, ay2 + 1, 1, 1);
+          }
+          // stuck fast in the mark
+          if (on && ev >= tHit && ev < 11.8) {
+            const ox = isRobe ? sway : 0;
+            ctx.fillStyle = '#2a1c1c'; ctx.fillRect(gx - 4 + ox, gy, 4, 1);
+            ctx.fillStyle = '#e8483a'; ctx.fillRect(gx - 5 + ox, gy - 1, 1, 1); ctx.fillRect(gx - 5 + ox, gy + 1, 1, 1);
+            const k = (ev - tHit) / 0.3;
+            if (k < 1) {
+              const L = Math.round(2 + 4 * (1 - k));
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(gx - L + ox, gy, L * 2 + 1, 1); ctx.fillRect(gx + ox, gy - L, 1, L * 2 + 1);
+            }
+          }
+        }
       }
 
       /* ---------- water ---------- */
@@ -736,6 +1047,9 @@
         ctx.fillRect(bx - 9 - wk * 2, by + 8, 2, 1);
       }
       drawSwallows(true);
+
+      // the blaze warms the whole view for a moment
+      if (env > 0.02) { ctx.fillStyle = `rgba(255,224,150,${(0.16 * env).toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
 
       /* ---------- willows (strands sheared by the breeze) ---------- */
       const wx = Math.round(-s.mx * 4), wy = Math.round(-sc * 8);

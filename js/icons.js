@@ -296,7 +296,7 @@
   /* ---------- boot ---------- */
   function boot() {
     mountIcons();
-    soundIcon(false);
+    soundIcon(document.getElementById('sound')?.getAttribute('aria-pressed') === 'true');
     document.querySelectorAll('.campaign').forEach(buildBanner);
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => es.forEach((e) => {

@@ -45,7 +45,12 @@
     leaves: ['#e0a040', '#c8642e', '#f0c060', '#a8402e'],
   };
 
-  const T0 = 1.5, PER = 11, FALL = 1.3;
+  // the star's night, in seconds from the moment the painting comes into view:
+  // the Dipper lights star by star, the red star flares, then (T0) it falls; it "drops three times and
+  // rises twice" (三投再起) over the camp before the last impact puts out the life-lamp. Loops every PER.
+  const T0 = 1.0, F1 = 0.95, B1 = 0.42, B2 = 0.3, FALL = F1 + B1 + B2, PER = 11;
+  // the Northern Dipper (北斗), whose seven lamps Zhuge Liang lit to pray for his life
+  const DIPPER = [[0, 0], [0, 8], [-9, 10], [-10, 3], [-18, 1], [-25, -1], [-32, 3]];
   const NF = 7; // grass sway frames
 
   /* ---------- a layered silhouette range: smooth skyline, one lit plane per peak, moonlit rim ---------- */
@@ -137,7 +142,7 @@
   }
 
   /* ---------- the red star with angular rays (drawn live) ---------- */
-  function redStar(ctx, x, y, L, a) {
+  function redStar(ctx, x, y, L, a, rot) {
     x = Math.round(x); y = Math.round(y);
     const R = C.red;
     ctx.globalAlpha = a;
@@ -155,8 +160,14 @@
       }
     };
     const l2 = Math.max(2, Math.round(L * 0.55));
-    ray(0, -1, L, 1); ray(0, 1, L, 1); ray(-1, 0, L, 1); ray(1, 0, L, 1);
-    ray(1, 1, l2, 0); ray(-1, -1, l2, 0); ray(1, -1, l2, 0); ray(-1, 1, l2, 0);
+    if (rot) {
+      // the flare: long rays swing onto the diagonals
+      ray(1, 1, Math.round(L * 0.8), 1); ray(-1, -1, Math.round(L * 0.8), 1); ray(1, -1, Math.round(L * 0.8), 1); ray(-1, 1, Math.round(L * 0.8), 1);
+      ray(0, -1, l2, 0); ray(0, 1, l2, 0); ray(-1, 0, l2, 0); ray(1, 0, l2, 0);
+    } else {
+      ray(0, -1, L, 1); ray(0, 1, L, 1); ray(-1, 0, L, 1); ray(1, 0, L, 1);
+      ray(1, 1, l2, 0); ray(-1, -1, l2, 0); ray(1, -1, l2, 0); ray(-1, 1, l2, 0);
+    }
     ctx.fillStyle = R[2]; ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillRect(x - 1, y - 2, 3, 5);
     ctx.fillStyle = R[1]; ctx.fillRect(x - 1, y - 1, 3, 3);
     ctx.fillStyle = R[0]; ctx.fillRect(x, y - 1, 1, 3); ctx.fillRect(x - 1, y, 3, 1);
@@ -248,13 +259,14 @@
   }
 
   PX.define('wuzhang', {
-    prewarm: 2.5,
+    prewarm: 1.65,
     pixelH: 200,
     minW: 190,
     seed: 234,
     build(s) {
       const { w, h, st } = s;
       const tall = h > w * 0.9;
+      st.tall = tall;
       const pad = 10, W = w + pad * 2, cx = Math.round(W / 2);
       const yT = Math.round(h * (tall ? 0.58 : 0.6));
       const dT = 16, yF = yT + dT, cH = tall ? 32 : 24, yB = yF + cH;
@@ -547,6 +559,7 @@
       }
       st.lamps.sort((a, b) => a[1] - b[1]);
       st.main = [fx, Math.round(ly)];
+      st.pH = pH;
       // palisade along the lip, with a gate before the terrace
       const gate = (x) => Math.abs(x - fx) < pH - 2;
       for (let x = xL - 2; x < xR + 2; x++) {
@@ -624,7 +637,7 @@
         return { ...c, x: Math.round(x), y: Math.round(gy(Math.max(0, Math.min(w - 1, x)))) + 3, ph: seed * 0.37 };
       });
       st.leaves = new PX.Particles(36);
-      st.sparks = new PX.Particles(60);
+      st.sparks = new PX.Particles(160);
       st.edge = PX.silhouette(w, { color: s.ground, base: 3, amp: 2, freq: 0.06, seed: 234, tufts: 0.3, tuftH: 6 });
 
       // the star waits in the north-east
@@ -638,16 +651,18 @@
       const ox = (q) => Math.round(-pad - mxp * pad * q);
       const oy = (q) => Math.round(sp * q);
 
-      /* --- star timeline --- */
-      const phase = t - T0;
-      const ph = phase < 0 ? phase : phase % PER;
-      const cycle = phase < 0 ? -1 : Math.floor(phase / PER);
+      /* --- star timeline (keyed to arrival: s.lt is -1 until the painting is in view) --- */
+      const lt = s.lt;
+      const cyc = lt < 0 ? -1 : lt % PER; // time within this pass
+      const cycle = lt < 0 ? -1 : Math.floor(lt / PER);
+      const ph = lt < 0 ? -9 : cyc - T0; // time since the star let go
       const falling = ph >= 0 && ph < FALL;
-      const since = ph - FALL; // time since impact (negative before)
+      const since = lt < 0 ? -9 : ph - FALL; // time since the last impact (negative before)
       let starA = 1;
       if (ph >= 0 && ph < FALL + 4.4) starA = 0;
       else if (ph >= FALL + 4.4 && ph < FALL + 5.8) starA = (ph - FALL - 4.4) / 1.4;
-      const pre = ph < 0 ? Math.max(0, 1 + ph / 0.7) : ph > PER - 0.7 ? (ph - (PER - 0.7)) / 0.7 : 0;
+      // the flare before the fall: the star swells and trembles
+      const pre = lt < 0 ? 0 : PX.clamp((cyc - 0.25) / (T0 - 0.25), 0, 1) * (ph < 0 ? 1 : 0);
 
       /* --- sky --- */
       const so = ox(0.08), syo = oy(2);
@@ -670,9 +685,38 @@
         PX.bird(ctx, gx + q * 5, yT * 0.34 + side * q * 2.4 + Math.sin(t + i) * 0.4, Math.floor(t * 5 + i * 0.7), '#090a1a', false);
       }
       const S = [st.S0[0] + so + pad, st.S0[1] + syo];
+      // the Dipper: its seven stars catch one by one, and the figure is inked between them
+      {
+        const k = st.tall ? 1.5 : 2;
+        const ox0 = S[0] - Math.round(14 * k), oy0 = S[1] + Math.round(3 * k);
+        const P = DIPPER.map(([x, y]) => [Math.round(ox0 + x * k), Math.round(oy0 + y * k)]);
+        const lit = (i) => (cyc < 0 ? 0 : PX.clamp((cyc - 0.05 - i * 0.1) / 0.12, 0, 1));
+        // the figure fades after the impact, as if the heavens went dim
+        const fade = since < 0 ? 1 : PX.clamp(1 - since / 2.5, 0.25, 1);
+        for (let i = 0; i + 1 < P.length; i++) {
+          const a = Math.min(lit(i), lit(i + 1)) * fade * 0.45;
+          if (a <= 0.01) continue;
+          const [x0, y0] = P[i], [x1, y1] = P[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+          ctx.fillStyle = `rgba(232,190,110,${a.toFixed(3)})`;
+          for (let j = 1; j < n; j += 2) ctx.fillRect(Math.round(x0 + ((x1 - x0) * j) / n), Math.round(y0 + ((y1 - y0) * j) / n), 1, 1);
+        }
+        for (let i = 0; i < P.length; i++) {
+          const a = lit(i), [x, y] = P[i];
+          ctx.fillStyle = '#9a96c8'; ctx.fillRect(x, y, 1, 1);
+          if (a <= 0) continue;
+          const flash = PX.clamp(1 - (cyc - 0.05 - i * 0.1) / 0.35, 0, 1);
+          ctx.globalAlpha = a * fade;
+          PX.glow(ctx, x, y, 3 + Math.round(flash * 3), '#ffd890', 0.5);
+          ctx.fillStyle = '#fff4d8'; ctx.fillRect(x, y, 1, 1);
+          ctx.fillStyle = '#ffd890'; ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3);
+          if (flash > 0.3) { ctx.fillRect(x - 2, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1); ctx.fillRect(x, y - 2, 1, 1); ctx.fillRect(x, y + 2, 1, 1); }
+          ctx.globalAlpha = 1;
+        }
+      }
       if (starA > 0) {
-        const jit = pre > 0 ? Math.round(Math.sin(t * 40) * pre) : 0;
-        redStar(ctx, S[0] + jit, S[1], Math.round(8 + Math.sin(t * 2.2) * 1.5 + pre * 4), starA);
+        const jit = pre > 0.4 ? Math.round(Math.sin(t * 40) * pre * 1.5) : 0;
+        if (pre > 0) PX.glow(ctx, S[0], S[1], Math.round(10 + pre * 16), '#ff3b2f', 0.35 * pre);
+        redStar(ctx, S[0] + jit, S[1], Math.round(8 + Math.sin(t * 2.2) * 1.5 + pre * 7), starA, pre > 0.35 && Math.floor(t * 12) % 2 === 0);
       }
 
       /* --- ranges, plain, far fires --- */
@@ -787,56 +831,140 @@
         }
       }
 
-      /* --- the falling star --- */
-      const I = [fx + co + 1, st.tentTop + 4 + cyo];
-      const Cc = [S[0] - (S[0] - I[0]) * 0.15, S[1] + (I[1] - S[1]) * 0.05];
-      const bez = (u) => {
-        const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
-        return [a * S[0] + b * Cc[0] + c * I[0], a * S[1] + b * Cc[1] + c * I[1]];
-      };
-      if (falling) {
-        const p = ph / FALL, e = 0.3 * p + 0.7 * p * p;
-        ctx.fillStyle = `rgba(170,30,60,${(0.04 + 0.12 * e).toFixed(3)})`;
-        ctx.fillRect(0, 0, w, h);
-        const e0 = Math.max(0, e - 0.45);
-        const n = 110;
-        for (let k = 0; k <= n; k++) {
-          const f = k / n; // 0 = tail end, 1 = head
-          const [x, y] = bez(e0 + (e - e0) * f);
-          const X = Math.round(x), Y = Math.round(y);
-          if (f > 0.35 && k % 2 === 0) { ctx.fillStyle = 'rgba(255,70,70,0.07)'; ctx.fillRect(X - 3, Y - 3, 7, 7); }
-          if (f > 0.2) { ctx.fillStyle = C.red[f > 0.65 ? 4 : 5]; ctx.fillRect(X - 1, Y - 1, 3, 3); }
-          ctx.fillStyle = f > 0.85 ? C.red[1] : f > 0.6 ? C.red[2] : f > 0.3 ? C.red[3] : C.red[4];
-          const th = f > 0.55 ? 2 : 1;
-          ctx.fillRect(X, Y, th, th);
-          if (f > 0.9) { ctx.fillStyle = C.red[0]; ctx.fillRect(X, Y, 1, 1); }
+      /* --- the people on the terrace ---
+         Zhuge Liang kneels before his life-lamp, fan in hand; two halberdiers stand guard. As the star
+         lands, Wei Yan bursts onto the terrace (in the novel his rush is what knocks the lamp out);
+         Zhuge Liang sinks down, Wei Yan drops to his knees, and torch-bearers run in from the camp. */
+      {
+        const X0 = mlx + co, Y0 = mly + cyo + 1;
+        const fig = (x, y, rows) => { for (const [dx, dy, c, ww, hh] of rows) { ctx.fillStyle = c; ctx.fillRect(x + dx, y + dy, ww || 1, hh || 1); } };
+        // guards at the terrace corners
+        for (const sd of [-1, 1]) {
+          const gx = X0 + sd * (st.pH - 3), alert = since >= 0 && since < 4.5;
+          fig(gx, Y0, [[0, -4, '#140e1c', 1, 4], [0, -5, '#c89070'], [0, -6, '#2a1e30'], [sd, -3, '#140e1c'], [sd * 2, alert ? -9 : -8, '#5a4a62', 1, 7], [sd * 2, alert ? -10 : -9, '#d8d0e0']]);
         }
-        const [hx, hy] = bez(e);
-        redStar(ctx, hx, hy, 5 + Math.round((1 - e) * 2), 1);
-        if (dt > 0 && Math.random() < 0.9) st.sparks.add({ x: hx, y: hy, vx: (Math.random() - 0.3) * 10, vy: Math.random() * 8 - 2, life: 0.6, max: 0.6 });
+        // Zhuge Liang: white robe, dark scholar's cap, feather fan
+        const zx = X0 - 4;
+        if (since >= 0.5 && since < 3.8) {
+          fig(zx - 2, Y0, [[0, -1, '#e8e4f0', 4, 1], [-1, -1, '#c89070'], [-2, -1, '#20182a']]);
+        } else {
+          const fan = Math.floor(t * 2.4) % 2;
+          fig(zx, Y0, [[-1, -1, '#e8e4f0', 3, 1], [-1, -2, '#d6d0e6', 3, 1], [0, -3, '#e8e4f0', 2, 1], [0, -4, '#c89070'], [0, -5, '#20182a'], [-1, -5, '#20182a'], [2, fan ? -3 : -4, '#f4f4ff'], [3, fan ? -4 : -5, '#f4f4ff']]);
+        }
+        // Wei Yan: dark armour, red plume, running in from the right
+        const run = 0.9;
+        if (since > -run && since < 3.8) {
+          const u = PX.clamp((since + run) / run, 0, 1);
+          const wx = Math.round(X0 + st.pH + 4 - u * (st.pH - 1)), step = Math.floor(t * 12) % 2;
+          if (u < 1) fig(wx, Y0, [[0, -4, '#2a1a22', 2, 3], [step ? -1 : 1, -1, '#2a1a22'], [step ? 1 : 0, -1, '#2a1a22'], [0, -5, '#c89070'], [0, -6, '#3a2a30', 2, 1], [1, -7, '#e0402e'], [2, -8, '#e0402e'], [-1, -3, '#8a8296', 1, 1]]);
+          else fig(wx, Y0, [[0, -2, '#2a1a22', 2, 2], [-1, -1, '#2a1a22'], [-1, -3, '#c89070'], [-1, -4, '#3a2a30'], [0, -5, '#e0402e']]);
+        }
+        // torch-bearers converge on the tent after the impact
+        if (since >= 0.2 && since < 4.2) {
+          const u = PX.smooth(PX.clamp((since - 0.2) / 2.2, 0, 1)), fade = PX.clamp((4.2 - since) / 0.8, 0, 1);
+          for (let j = 0; j < 8; j++) {
+            const sd = j % 2 ? 1 : -1, d0 = 34 + (j >> 1) * 16, d1 = st.pH + 4 + (j >> 1) * 4;
+            const x = Math.round(X0 + sd * (d0 + (d1 - d0) * u)), y = Math.round(st.yF + cyo - 2 - (j >> 1) % 2);
+            const bob = Math.floor(t * 10 + j) % 2;
+            ctx.globalAlpha = fade;
+            ctx.fillStyle = '#0e0a16'; ctx.fillRect(x, y - 3 + bob, 1, 3);
+            PX.glow(ctx, x - sd, y - 5, 3, '#ff9a4a', 0.45);
+            ctx.fillStyle = '#ffd38a'; ctx.fillRect(x - sd, y - 5 + bob, 1, 1);
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+
+      /* --- the falling star: a long fall, then two rebounds over the camp, then the last impact --- */
+      const I = [fx + co + 1, st.tentTop + 4 + cyo];
+      const k = st.tall ? 1 : 1.3;
+      const P1 = [I[0] + Math.round(20 * k), I[1]], P2 = [I[0] + Math.round(8 * k), I[1]];
+      const Cc = [S[0] - (S[0] - P1[0]) * 0.15, S[1] + (P1[1] - S[1]) * 0.05];
+      const head = (u) => {
+        if (u < F1) {
+          const p = u / F1, e = 0.3 * p + 0.7 * p * p, A = (1 - e) * (1 - e), B = 2 * e * (1 - e), D = e * e;
+          return [A * S[0] + B * Cc[0] + D * P1[0], A * S[1] + B * Cc[1] + D * P1[1]];
+        }
+        if (u < F1 + B1) { const p = (u - F1) / B1; return [P1[0] + (P2[0] - P1[0]) * p, P1[1] - 18 * k * 4 * p * (1 - p)]; }
+        const p = Math.min(1, (u - F1 - B1) / B2); return [P2[0] + (I[0] - P2[0]) * p, P2[1] - 8 * k * 4 * p * (1 - p)];
+      };
+      if (!st.trail || ph < 0 || (st.trail.length && st.trail[st.trail.length - 1][2] > ph)) st.trail = [];
+      if (falling) {
+        const [hx, hy] = head(ph);
+        st.trail.push([hx, hy, ph]);
+        while (st.trail.length && ph - st.trail[0][2] > 0.42) st.trail.shift();
+        const p = Math.min(1, ph / F1), e = 0.3 * p + 0.7 * p * p;
+        ctx.fillStyle = `rgba(170,30,60,${(0.05 + 0.14 * e).toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+        // the tail, from the head's recent path: thick and white-hot near the head, thin and dark red behind
+        const tr = st.trail;
+        for (let i = 1; i < tr.length; i++) {
+          const [x0, y0] = tr[i - 1], [x1, y1] = tr[i];
+          const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+          for (let j = 0; j < n; j++) {
+            const u = j / n, f = 1 - (ph - (tr[i - 1][2] + (tr[i][2] - tr[i - 1][2]) * u)) / 0.42;
+            const X = Math.round(x0 + (x1 - x0) * u), Y = Math.round(y0 + (y1 - y0) * u);
+            if (f > 0.45 && (i + j) % 3 === 0) { ctx.fillStyle = 'rgba(255,70,70,0.08)'; ctx.fillRect(X - 3, Y - 3, 7, 7); }
+            if (f > 0.25) { ctx.fillStyle = C.red[f > 0.7 ? 4 : 5]; ctx.fillRect(X - 1, Y - 1, 3, 3); }
+            ctx.fillStyle = f > 0.88 ? C.red[1] : f > 0.62 ? C.red[2] : f > 0.32 ? C.red[3] : C.red[4];
+            const th = f > 0.55 ? 2 : 1;
+            ctx.fillRect(X, Y, th, th);
+            if (f > 0.92) { ctx.fillStyle = C.red[0]; ctx.fillRect(X, Y, 1, 1); }
+          }
+        }
+        redStar(ctx, hx, hy, ph < F1 ? 6 + Math.round((1 - e) * 3) : 5, 1, Math.floor(t * 14) % 2 === 0);
+        // it sheds sparks as it goes
+        if (dt > 0) for (let j = 0; j < 3; j++) st.sparks.add({ x: hx + (Math.random() - 0.5) * 3, y: hy + (Math.random() - 0.5) * 3, vx: (Math.random() - 0.3) * 14, vy: Math.random() * 10 - 4, life: 0.5 + Math.random() * 0.5, max: 1 });
+        // a smaller crash at each rebound
+        for (const [at, P] of [[F1, P1], [F1 + B1, P2]]) {
+          const d = ph - at;
+          if (d < 0 || d > 0.3) continue;
+          if (st.lastTouch !== cycle * 10 + at) {
+            st.lastTouch = cycle * 10 + at;
+            for (let j = 0; j < 14; j++) { const an = Math.PI + Math.random() * Math.PI, v = 8 + Math.random() * 20; st.sparks.add({ x: P[0], y: P[1], vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.7, life: 0.6 + Math.random() * 0.5, max: 1.1 }); }
+          }
+          const fl = 1 - d / 0.3;
+          ctx.fillStyle = `rgba(255,60,60,${(0.22 * fl).toFixed(3)})`;
+          ctx.fillRect(0, 0, w, h);
+          const rr = Math.round(3 + d * 60);
+          ctx.fillStyle = `rgba(255,160,110,${(0.6 * fl).toFixed(3)})`;
+          for (let an = 0; an < 40; an++) { const A = (an / 40) * Math.PI * 2; ctx.fillRect(Math.round(P[0] + Math.cos(A) * rr), Math.round(P[1] + 5 + Math.sin(A) * rr * 0.22), 1, 1); }
+          PX.glow(ctx, P[0], P[1] + 2, 8, '#ff3b2f', 0.5 * fl);
+        }
       }
       if (since >= 0 && since < 2.6) {
         if (st.lastImpact !== cycle) {
           st.lastImpact = cycle;
-          for (let k = 0; k < 28; k++) {
-            const a = Math.PI + Math.random() * Math.PI, v = 10 + Math.random() * 28;
+          for (let k2 = 0; k2 < 40; k2++) {
+            const a = Math.PI + Math.random() * Math.PI, v = 10 + Math.random() * 34;
             st.sparks.add({ x: I[0], y: I[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, life: 1 + Math.random() * 0.8, max: 1.8 });
           }
         }
         const fl = Math.max(0, 1 - since / 0.8);
         if (fl > 0) {
-          ctx.fillStyle = `rgba(255,60,60,${(0.45 * fl * fl).toFixed(3)})`;
+          ctx.fillStyle = `rgba(255,60,60,${(0.5 * fl * fl).toFixed(3)})`;
           ctx.fillRect(0, 0, w, h);
-          const rr = Math.round(4 + since * 80);
-          ctx.fillStyle = `rgba(255,160,110,${(0.7 * fl).toFixed(3)})`;
-          for (let a = 0; a < 80; a++) {
-            const an = (a / 80) * Math.PI * 2;
-            ctx.fillRect(Math.round(I[0] + Math.cos(an) * rr), Math.round(I[1] + 6 + Math.sin(an) * rr * 0.22), 2, 1);
+          // a pillar of red light stands up out of the tent
+          const pw = Math.max(1, Math.round(4 * fl));
+          ctx.fillStyle = `rgba(255,90,70,${(0.55 * fl).toFixed(3)})`;
+          ctx.fillRect(I[0] - pw, 0, pw * 2 + 1, I[1]);
+          ctx.fillStyle = `rgba(255,220,190,${(0.7 * fl).toFixed(3)})`;
+          ctx.fillRect(I[0], 0, 1, I[1]);
+          for (let r2 = 0; r2 < 2; r2++) {
+            const rr = Math.round(4 + (since - r2 * 0.12) * 90);
+            if (rr < 4) continue;
+            ctx.fillStyle = `rgba(255,160,110,${(0.7 * fl * (r2 ? 0.6 : 1)).toFixed(3)})`;
+            for (let a = 0; a < 90; a++) {
+              const an = (a / 90) * Math.PI * 2;
+              ctx.fillRect(Math.round(I[0] + Math.cos(an) * rr), Math.round(I[1] + 6 + Math.sin(an) * rr * 0.22), 2, 1);
+            }
           }
         }
-        PX.glow(ctx, I[0], I[1] + 2, Math.round(16 * (1 - since / 2.6)) + 2, '#ff3b2f', 0.6 * (1 - since / 2.6));
+        PX.glow(ctx, I[0], I[1] + 2, Math.round(18 * (1 - since / 2.6)) + 2, '#ff3b2f', 0.6 * (1 - since / 2.6));
+        // embers drift up from where it fell
+        if (since < 2 && Math.random() < dt * 14) st.sparks.add({ x: I[0] + (Math.random() - 0.5) * 10, y: I[1], vx: (Math.random() - 0.5) * 4, vy: -10 - Math.random() * 10, life: 1.4, max: 1.4, up: 1 });
       }
-      st.sparks.step(dt, (q, d) => { q.vy += 14 * d; });
+      st.sparks.step(dt, (q, d) => { if (!q.up) q.vy += 14 * d; });
       for (const q of st.sparks.p) {
         ctx.fillStyle = q.life > q.max * 0.6 ? C.red[1] : q.life > q.max * 0.3 ? C.red[2] : C.red[4];
         ctx.fillRect(Math.round(q.x), Math.round(q.y), 1, 1);

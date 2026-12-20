@@ -358,6 +358,13 @@
         rays.poly([[sunX, sunY], [sunX + Math.cos(a - wd) * L, sunY + Math.sin(a - wd) * L], [sunX + Math.cos(a + wd) * L, sunY + Math.sin(a + wd) * L]], '#ffe2b0');
       });
       st.rays = rays.canvas();
+      // the sunward-right rays alone, for the sunrise swell on arrival (kept off the text column)
+      const raysR = new K.Painter(W, hz);
+      [[-1.1, 0.07, 0.95], [-0.8, 0.025, 0.8], [-0.52, 0.03, 0.6]].forEach(([a, wd, k]) => {
+        const L = 380 * k;
+        raysR.poly([[sunX, sunY], [sunX + Math.cos(a - wd) * L, sunY + Math.sin(a - wd) * L], [sunX + Math.cos(a + wd) * L, sunY + Math.sin(a + wd) * L]], '#ffe6b8');
+      });
+      st.raysR = raysR.canvas();
       // low shafts raking across the gorge from the sun (drawn in front of the citadel rock)
       const beams = new K.Painter(W, hz + 2);
       (tall ? [[0.5, 0.05], [0.95, 0.04], [0.2, 0.03]] : [[0.05, 0.035], [0.22, 0.05], [0.42, 0.03], [-0.16, 0.03]]).forEach(([a, wd]) => {
@@ -939,6 +946,11 @@
           pc.ellipse(x - 1, y - 1, r - 1, r * 0.4, C.cliff.face);
           pc.rect(Math.round(x - r * 0.6), Math.round(y - r * 0.55), Math.round(r * 0.8), 1, C.cliff.rim);
         });
+        // 白髮漁樵江渚上: the white-haired fisherman sits on the waterside boulder, the woodcutter
+        // stands on the bank beside a jar of wine (drawn live in frame())
+        const bankTop = (x) => { x = Math.round(x); for (let y = Math.round(h * 0.6); y < h; y++) if (bm[y * w + x]) return y; return h; };
+        const fxF = Math.round(w * 0.74), wxF = Math.round(w * 0.785);
+        st.isle = { fx: fxF, fy: Math.round(h * 0.88 - 6 * 0.55), wx: wxF, wy: bankTop(wxF), jx: Math.round(w * 0.765), jy: bankTop(w * 0.765) };
       }
       st.cliffs = pc.canvas();
       st.lTop = lTop;
@@ -1030,11 +1042,124 @@
       };
       st.junk = mkJunk();
       st.junkSmall = PX.sprite(['...s...', '..sSs..', '..bbb..', '..sSs..', '..bbb..', '...m...', 'hhhhhhh', '.hhhhh.'], { s: C.sail[1], S: C.sail[0], b: C.sail[2], m: C.hull, h: C.hull });
+      // (the big junk has given way to the war fleet below; two far junks still ply the river)
       st.junks = tall
-        ? [{ cv: st.junk, x: w * 0.5, y: hz + 30, v: -3 }, { cv: st.junkSmall, x: w * 0.42, y: hz + 6, v: 1.2 }]
-        : [{ cv: st.junk, x: w * 0.6, y: hz + 34, v: -3.2 }, { cv: st.junkSmall, x: w * 0.5, y: hz + 8, v: 1.4 }, { cv: st.junkSmall, x: w * 0.58, y: hz + 4, v: 0.9 }];
+        ? [{ cv: st.junkSmall, x: w * 0.42, y: hz + 6, v: 1.2 }]
+        : [{ cv: st.junkSmall, x: w * 0.5, y: hz + 8, v: 1.4 }, { cv: st.junkSmall, x: w * 0.58, y: hz + 4, v: 0.9 }];
       st.flock = { x: w * 0.7, y: hz - (tall ? 150 : 150), v: 6 };
       st.cranes = { x: w * 0.3, y: hz - (tall ? 60 : 56), v: 5 };
+
+      /* ---------------- the moment: a war fleet comes down the river at sunrise ----------------
+         滾滾長江東逝水，浪花淘盡英雄. On every arrival the sun swells and its light pours down the
+         citadel rock to the water, a skein of geese bursts out of the sun, and a Han fleet rows in
+         from behind the right bank: a tower-ship (樓船) with its general at the prow under a 漢
+         banner, a hide-roofed assault boat (艨艟) and two light boats (走舸). It rows on toward the
+         sunrise and dissolves into the glare, as the waves wash the heroes away. On the bank the
+         white-haired fisherman casts his line and the woodcutter raises a cup to it as it passes.
+         Everything is keyed to s.lt (seconds since arrival) and loops on st.loop. */
+      st.gildB = PX.tint(st.mid, '#ffd8a0');
+      st.gildF = PX.tint(st.front, '#ffd8a0');
+      st.sweepTop = Math.max(0, st.wtTop - 30);
+      const F = {
+        hull: '#181324', hullMid: '#271d36', port: '#0b0913', rim: '#f0a070', rimHi: '#ffd8a6', rimDim: '#7a4e5e',
+        wall: '#2c2240', wallTop: '#f2a26e', merlon: '#3c2e4c', merlonLit: '#ffcc94', shieldA: '#7a2632', shieldB: '#40324f', boss: '#e8b44a',
+        plaster: '#3e3152', plasterLit: '#d89c84', col: '#7a2632', colLit: '#e46c4c', lat: '#2a1a2a', latGlow: '#ffd27e',
+        tile: '#2c2644', tileLit: '#6c6088', eave: '#19132a', hide: '#432a34', hideBand: '#2c1a26', hideLit: '#d08462',
+      };
+      const roofP = (P, x0, x1, yTop, yEave, over) => {
+        P.poly([[x0, yTop], [x1 + 1, yTop], [x1 + 1 + over, yEave], [x0 - over, yEave]], F.tile);
+        P.rect(x0, yTop, x1 - x0 + 1, 1, F.tileLit);
+        for (let tx = x0 + 1; tx < x1; tx += 2) P.rect(tx, yTop + 1, 1, yEave - yTop - 1, F.eave);
+        P.line(x0, yTop, x0 - over, yEave, F.rimHi);
+        P.rect(x0 - over - 1, yEave, x1 - x0 + 2 * over + 3, 1, F.eave);
+        P.px(x0 - over - 2, yEave - 1, F.rimHi); P.px(x0 - over - 3, yEave - 2, F.rimHi);
+        P.px(x1 + over + 2, yEave - 1, F.eave); P.px(x1 + over + 3, yEave - 2, F.eave);
+      };
+      const latticeP = (P, x, y, ww, hh) => {
+        P.rect(x, y, ww, hh, F.lat);
+        for (let lx = x; lx < x + ww; lx += 2) for (let ly = y; ly < y + hh; ly += 2) P.px(lx, ly, F.latGlow);
+      };
+      // 樓船, the tower-ship: bow to the left (she rows toward the sunrise), waterline on the bottom row
+      const tower = (() => {
+        const P = new K.Painter(70, 46);
+        P.poly([[0, 33], [3, 35], [9, 37], [55, 37], [60, 34], [65, 31], [64, 35], [60, 40], [54, 45], [10, 45], [4, 40]], F.hull);
+        P.line(0, 33, 3, 35, F.rimHi); P.line(3, 35, 9, 37, F.rim);
+        P.rect(9, 37, 26, 1, F.rim); P.rect(35, 37, 20, 1, F.rimDim);
+        P.line(55, 37, 64, 32, F.rimDim);
+        P.rect(6, 40, 52, 1, F.hullMid); P.rect(10, 43, 44, 1, F.hullMid);
+        for (let x = 12; x <= 52; x += 5) P.px(x, 41, F.port);
+        // the deck bulwark, hung with shields, crenellated
+        P.rect(8, 31, 49, 6, F.wall);
+        for (let x = 9, k = 0; x < 55; x += 4, k++) { P.rect(x, 32, 3, 3, k % 2 ? F.shieldB : F.shieldA); if (!(k % 2)) P.px(x + 1, 33, F.boss); }
+        P.rect(8, 31, 49, 1, F.merlon); P.rect(8, 31, 16, 1, F.wallTop); P.rect(8, 30, 1, 7, F.wallTop);
+        for (let x = 8; x <= 56; x++) if (x % 3 !== 2) P.px(x, 30, x < 24 ? F.merlonLit : F.merlon);
+        // the first cabin storey and its roof
+        P.rect(14, 22, 34, 8, F.plaster); P.rect(14, 22, 1, 8, F.plasterLit);
+        for (let cx = 15; cx < 46; cx += 6) { P.rect(cx, 22, 1, 8, F.col); P.px(cx, 23, F.colLit); latticeP(P, cx + 1, 24, 4, 4); }
+        P.rect(45, 22, 1, 8, F.col);
+        roofP(P, 13, 48, 18, 21, 3);
+        // the second storey (飛廬) and roof
+        P.rect(21, 14, 21, 4, F.plaster); P.rect(21, 14, 1, 4, F.plasterLit);
+        for (let cx = 22; cx < 40; cx += 5) { P.rect(cx, 14, 1, 4, F.col); latticeP(P, cx + 1, 15, 3, 2); }
+        roofP(P, 22, 40, 10, 13, 3);
+        // the lookout (爵室) on top
+        P.rect(27, 6, 9, 4, F.plaster); P.rect(27, 6, 1, 4, F.plasterLit); latticeP(P, 29, 7, 5, 2);
+        roofP(P, 28, 34, 3, 5, 2);
+        P.px(31, 2, F.rimHi);
+        // the steering oar over the stern
+        P.line(61, 35, 67, 44, '#2a2034'); P.rect(66, 42, 2, 3, '#2a2034'); P.px(66, 42, F.rimDim);
+        return { cv: P.canvas(), wl: 45, oars: [12, 17, 22, 27, 32, 37, 42, 47, 52], portY: 41, oarL: 4, oarR: 2.3, len: 64, kind: 'tower' };
+      })();
+      // 艨艟, the hide-roofed assault boat
+      const meng = (() => {
+        const P = new K.Painter(40, 16);
+        const m = new Uint8Array(40 * 16);
+        P.ellipse(18, 12, 14, 7, F.hide, { rec: m });
+        for (let x = 7; x <= 30; x += 4) for (let y = 0; y < 12; y++) if (m[y * 40 + x]) P.px(x, y, F.hideBand);
+        for (let x = 4; x <= 20; x++) for (let y = 0; y < 12; y++) if (m[y * 40 + x]) { P.px(x, y, F.hideLit); break; }
+        for (let x = 21; x <= 31; x++) for (let y = 0; y < 12; y++) if (m[y * 40 + x]) { P.px(x, y, '#6a4048'); break; }
+        for (let x = 6; x <= 30; x += 3) P.px(x, 10, F.port);
+        P.poly([[0, 10], [3, 12], [33, 12], [37, 8], [36, 11], [33, 15], [4, 15], [1, 13]], F.hull);
+        P.line(0, 10, 3, 12, F.rimHi); P.rect(3, 12, 14, 1, F.rim); P.rect(17, 12, 16, 1, F.rimDim);
+        for (let x = 8; x <= 28; x += 5) P.px(x, 13, F.port);
+        return { cv: P.canvas(), wl: 15, oars: [8, 13, 18, 23, 28], portY: 13, oarL: 3, oarR: 2.6, len: 36, kind: 'meng', flag: { x: 34, y: 0, pole: 9 } };
+      })();
+      // 走舸, the light boat: four rowers and a helmsman, drawn live so they can pull
+      const zou = (() => {
+        const P = new K.Painter(24, 10);
+        P.poly([[0, 5], [3, 7], [18, 7], [21, 4], [20, 7], [17, 9], [3, 9], [1, 8]], F.hull);
+        P.line(0, 5, 3, 7, F.rimHi); P.rect(3, 7, 9, 1, F.rim); P.rect(12, 7, 6, 1, F.rimDim);
+        P.rect(4, 8, 13, 1, F.hullMid);
+        return { cv: P.canvas(), wl: 9, oars: [5, 8, 11, 14], portY: 7, oarL: 3, oarR: 3.2, len: 21, kind: 'zou', rowers: [5, 8, 11, 14] };
+      })();
+      // the general's banner: 漢 on red
+      {
+        const fw = 13, fh = 14;
+        const bn = PX.canvas(fw, fh), c = bn.ctx;
+        c.fillStyle = '#b8302a'; c.fillRect(0, 0, fw, fh);
+        c.fillStyle = '#e8b44a'; c.fillRect(0, 0, fw, 1); c.fillRect(0, 0, 1, fh);
+        c.fillStyle = '#6e1a22'; c.fillRect(1, fh - 1, fw - 1, 1); c.fillRect(fw - 1, 1, 1, fh - 1);
+        const g = PX.glyph('漢', { size: 10, color: '#ffe8b4', threshold: 0.45 });
+        c.drawImage(g, Math.round((fw - g.width) / 2) + 1, Math.round((fh - g.height) / 2) + 1);
+        st.hanFlag = bn;
+      }
+      // the fleet sails in formation: [ship, offset behind the anchor, waterline below the horizon]
+      const fl = tall
+        ? [[meng, 46, 11], [tower, 0, 22], [zou, -24, 32]]
+        : [[meng, 62, 14], [tower, 0, 26], [zou, 86, 33], [zou, -30, 38]];
+      st.fleet = fl.map(([sh, dx, dy], i) => ({ sh, dx, wy: hz + dy, ph: i * 1.7 }));
+      // where the fleet dissolves into the glare: the sun's road, or clear of the text column
+      let fadeX = sunX - pad + 34;
+      const inner = !tall && s.host && s.host.querySelector ? s.host.querySelector('.hero-inner') : null;
+      if (inner) {
+        const hr = s.host.getBoundingClientRect(), ir = inner.getBoundingClientRect(), k = s.scale || 2;
+        const top = (ir.top - hr.top) / k, bot = (ir.bottom - hr.top) / k, right = (ir.right - hr.left) / k;
+        if (top < hz + 50 && bot > hz) fadeX = Math.max(fadeX, Math.round(right + 38));
+      }
+      st.fadeX = Math.min(fadeX, w - 110);
+      const tail = Math.max(...st.fleet.map((f) => f.dx + f.sh.len / 2));
+      st.fleetX0 = w + 16; st.fleetA = tall ? 70 : 110; st.fleetTau = 1.1; st.fleetV = tall ? 4 : 6;
+      st.loop = Math.max(26, (st.fleetX0 - st.fleetA - (st.fadeX - tail - 4)) / st.fleetV);
     },
 
     frame(s, t, dt) {
@@ -1044,10 +1169,34 @@
       const par = (q) => Math.round(-pad - s.mx * pad * q);
       const vy = (q) => Math.round(sc * q);
 
+      // the arrival clock: ph = seconds into the current round of the moment (-1 before arrival)
+      const ph = s.lt < 0 ? -1 : s.lt % st.loop;
+      const env = ph < 0 ? 0 : ph < 0.4 ? PX.smooth(ph / 0.4) : PX.smooth(PX.clamp(1 - (ph - 0.4) / 2.6, 0, 1));
+      const pdot = (x, y) => ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+      const pline = (x0, y0, x1, y1) => {
+        const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+        for (let i = 0; i <= n; i++) pdot(x0 + (x1 - x0) * (i / n), y0 + (y1 - y0) * (i / n));
+      };
+
       /* sky, rays, clouds, birds */
       ctx.drawImage(st.sky, par(0.04), 0);
       ctx.globalAlpha = 0.055 + Math.sin(t * 0.45) * 0.02;
       ctx.drawImage(st.rays, par(0.04), 0);
+      // sunrise swell: the sunward rays flare and a ring of light crests around the disc
+      if (env > 0.01) {
+        ctx.globalAlpha = 0.16 * env;
+        ctx.drawImage(st.raysR, par(0.04), 0);
+        const sxs = st.sunX + par(0.04), r0 = 17 + Math.round((1 - env) * 3);
+        ctx.globalAlpha = 1;
+        for (const [r, a] of [[r0, 0.5], [r0 + 3, 0.22]]) {
+          ctx.fillStyle = `rgba(255,236,190,${(a * env).toFixed(3)})`;
+          for (let k = 0, n = Math.round(r * 6.3); k < n; k++) {
+            const an = (k / n) * PX.TAU;
+            if (Math.cos(an) < -0.55) continue; // keep the ring's far left off the text
+            pdot(sxs + Math.cos(an) * r * 1.05, st.sunY + Math.sin(an) * r);
+          }
+        }
+      }
       ctx.globalAlpha = 1;
       for (const c of st.clouds) {
         const span = w + c.cv.width + 60;
@@ -1060,6 +1209,23 @@
       for (let i = 0; i < 9; i++) {
         const side = i % 2 ? 1 : -1, q = Math.ceil(i / 2);
         PX.bird(ctx, f.x + q * 6, f.y + side * q * 3, Math.floor(t * 6 + i * 0.7), C.goose, false);
+      }
+      // a skein of geese bursts out of the sun and climbs away up-right, opening into its V
+      {
+        const gT = ph - 0.08;
+        if (gT > 0 && gT < 16) {
+          const dx = 0.84, dy = -0.54, v = 28 - Math.min(10, gT * 2.5);
+          const d = gT * v + Math.min(gT, 1) * 6;
+          const lx = st.sunX + par(0.04) + dx * d, ly = st.sunY + dy * d;
+          const open = PX.smooth(PX.clamp(gT / 1.3, 0, 1));
+          for (let i = 0; i < 9; i++) {
+            const side = i % 2 ? 1 : -1, q = Math.ceil(i / 2);
+            const back = q * 6 * open, lat = side * q * 4 * open;
+            const x = lx - dx * back + -dy * lat, y = ly - dy * back + dx * lat;
+            if (x > w + 4 || y < -4) continue;
+            PX.bird(ctx, x, y, Math.floor(t * 8 + i * 0.9), C.goose, i === 0);
+          }
+        }
       }
 
       /* far layers */
@@ -1090,12 +1256,39 @@
       /* the citadel rock */
       const mx = par(0.5), my = vy(4);
       ctx.drawImage(st.mid, mx, my);
+      // first light pours down the rock: a gold band with a bright leading edge sweeps from the
+      // watchtower's finial to the water, leaving a warmth that fades behind it
+      const sweep = (cv) => {
+        if (ph < 0.05 || ph > 3.6) return;
+        const y0 = st.sweepTop, span = hz + 3 - y0;
+        const out = PX.clamp(1 - (ph - 1.9) / 1.7, 0, 1);
+        // in 6-px columns: the light reaches the rock nearest the sun a moment sooner, and each
+        // column's front is a little ragged, like light raking down over ledges
+        for (let cx = 0; cx < cv.width; cx += 6) {
+          const sx = cx + mx;
+          if (sx < -6 || sx > w) continue;
+          const lag = PX.clamp((sx - (st.sunX - pad)) / w, 0, 1) * 0.18 + (((cx * 37) % 11) / 11) * 0.05;
+          const p = PX.smooth(PX.clamp((ph - 0.05 - lag) / 1.45, 0, 1));
+          const yF = Math.round(y0 + span * p);
+          const edge = p < 1 ? 1 : PX.clamp(1 - (ph - 1.55) / 0.35, 0, 1);
+          const bands = [[y0, yF - 5, 0.2 * out], [yF - 5, yF - 2, 0.34 * Math.max(out, edge)], [yF - 2, yF, 0.55 * edge]];
+          for (const [a, b, al] of bands) {
+            const ya = Math.max(0, a), yb = Math.min(cv.height, b);
+            if (yb <= ya || al <= 0.005) continue;
+            ctx.globalAlpha = al;
+            ctx.drawImage(cv, cx, ya, 6, yb - ya, sx, ya + my, 6, yb - ya);
+          }
+        }
+        ctx.globalAlpha = 1;
+      };
+      sweep(st.gildB);
       // the cloud bank breathes back and forth around the rock
       const cbx = Math.round(mx - 20 + Math.sin(t * 0.12) * 8), cby = st.cloudBandY + my;
       for (const v of st.veils) { ctx.globalAlpha = v.a; ctx.drawImage(v.cv, Math.round(mx - 20 + Math.sin(t * 0.1 + 1) * 6), cby + 22); }
       ctx.globalAlpha = 1;
       ctx.drawImage(st.cloudBand, cbx, cby);
       ctx.drawImage(st.front, mx, my);
+      sweep(st.gildF);
       for (let i = 0; i < st.windows.length; i++) {
         const wd = st.windows[i];
         const flick = Math.sin(t * 2.1 + i * 1.9) + Math.sin(t * 5.3 + i * 0.7);
@@ -1222,6 +1415,30 @@
         if (cw > 10) { ctx.fillStyle = 'rgba(255,230,200,0.5)'; ctx.fillRect(bx + 1 + ((t * 4) | 0) % 3, j.y + 1 + bob, cw - 4, 1); }
       }
 
+      // when the light reaches the water, a glitter runs out along the river from the rock's foot
+      {
+        const gT = ph - 1.6;
+        if (gT > 0 && gT < 1.8) {
+          const cx0 = st.cX + mx, spread = 8 + gT * 120;
+          ctx.fillStyle = `rgba(255,234,186,${(0.62 * (1 - gT / 1.8)).toFixed(3)})`;
+          for (let r = 0; r < 4; r++) {
+            const yy = hz + 1 + r * 2 + (r > 1 ? r - 1 : 0), ln = 4 - r;
+            for (let x = Math.round(cx0 - spread) + r * 3; x < cx0 + spread; x += 7 + r) {
+              if (x < st.fadeX - 24 || ((x + r + Math.floor(t * 10)) % 3) === 0) continue;
+              ctx.fillRect(x, yy, ln, 1);
+            }
+          }
+        }
+      }
+      // the war fleet
+      {
+        const T = ph < 0 ? -1 : ph;
+        const F0 = T < 0 ? st.fleetX0 + 60 : st.fleetX0 - st.fleetA * (1 - Math.exp(-T / st.fleetTau)) - st.fleetV * T;
+        const speed = T < 0 ? 0 : (st.fleetA / st.fleetTau) * Math.exp(-T / st.fleetTau) + st.fleetV;
+        for (const f of st.fleet) this.ship(s, f, F0 + f.dx, speed, ph, t, pdot, pline);
+        ctx.globalAlpha = 1;
+      }
+
       /* foreground */
       const fx = Math.round(-s.mx * 3), fy = -vy(6);
       ctx.drawImage(st.cliffs, fx, fy);
@@ -1262,6 +1479,7 @@
         for (let k = 0; k < r.hgt; k++) ctx.fillRect(Math.round(r.x + fx + sway * (k / r.hgt) ** 2), r.y + fy - k, 1, 1);
         ctx.fillStyle = '#7a5a6a'; ctx.fillRect(Math.round(r.x + fx + sway), r.y + fy - r.hgt, 1, 2); ctx.fillStyle = '#16152a';
       }
+      if (st.isle) this.isle(s, st.isle, fx, fy, ph, t, pdot, pline);
       ctx.drawImage(st.branch, Math.round(Math.sin(t * 0.9) * 0.8 - s.mx * 5), Math.round(-sc * 14));
       if (st.petalSrc.length && Math.random() < dt * 1.8) {
         const [px0, py0] = st.petalSrc[Math.floor(Math.random() * st.petalSrc.length)];
@@ -1274,6 +1492,177 @@
         ctx.fillRect(Math.round(q.x + Math.sin(t * 2 + q.p) * 3), Math.round(q.y), fl > 0.5 ? 2 : 1, 1);
       }
       ctx.drawImage(st.edge, 0, h - st.edge.height);
+    },
+
+    /** one ship of the fleet: reflection, wake and foam, hull, oars in time, crew and banners */
+    ship(s, f, x, speed, ph, t, pdot, pline) {
+      const { ctx, w, st } = s;
+      const sh = f.sh, cv = sh.cv;
+      let a = PX.clamp((x + sh.len / 2 - st.fadeX) / 36, 0, 1);
+      a = Math.round(a * 4) / 4; // a stepped dissolve into the glare
+      if (a <= 0 || x > w + 4) return;
+      const bob = Math.round(Math.sin(t * 1.5 + f.ph) * 0.6);
+      const bx = Math.round(x), wy = f.wy + bob, by = wy - sh.wl;
+      // reflection
+      ctx.globalAlpha = 0.2 * a;
+      ctx.save(); ctx.scale(1, -1); ctx.drawImage(cv, bx, -(wy + cv.height)); ctx.restore();
+      // the wake: two arms opening behind the stern, broken into running dashes; a churn along the hull
+      const sx = bx + sh.len, len = Math.round(10 + sh.len * 0.5 + speed * 0.45);
+      ctx.fillStyle = '#fff0e2';
+      for (let d = 1; d < len; d++) {
+        if ((d + Math.floor(t * 9)) % 4 === 0) continue;
+        const k = 1 - d / len;
+        ctx.globalAlpha = Math.round(k * 4) / 4 * 0.6 * a;
+        ctx.fillRect(sx + d - 2, wy + 1 + Math.round(d * 0.2), d % 3 ? 1 : 2, 1);
+        ctx.globalAlpha *= 0.55;
+        ctx.fillRect(sx + d - 2, wy - Math.round(d * 0.07), 1, 1);
+      }
+      ctx.globalAlpha = 0.5 * a;
+      for (let q = 2; q < sh.len - 2; q++) if ((q + Math.floor(t * 7) + (f.ph | 0)) % 5 < 2) ctx.fillRect(bx + q, wy + 1, 1, 1);
+      // the bow wave, bigger while she is still driving in hard
+      ctx.globalAlpha = 0.85 * a;
+      const nb = 2 + Math.min(4, Math.round(speed / 14));
+      for (let i = 0; i < nb; i++) ctx.fillRect(bx - 1 - i, wy - (i === 1 ? 1 : 0) + (i > 2 ? 1 : 0), 1, 1);
+      if (speed > 16) for (let i = 0; i < 3; i++) if (Math.sin(t * 23 + i * 2.1 + f.ph) > 0) pdot(bx - 2 - i * 2, wy - 2 - (i % 2));
+      ctx.globalAlpha = a;
+      ctx.drawImage(cv, bx, by);
+      // oars in unison: the blade pulls aft in the water, feathers forward above it
+      const phi = t * sh.oarR * 2.2 + f.ph;
+      const dx = -Math.cos(phi) * 2.4, wet = Math.sin(phi) > 0;
+      for (const ox of sh.oars) {
+        const tx = bx + ox + dx * 1.3, ty = wy + (wet ? 3 : 1);
+        ctx.fillStyle = '#4e3e58';
+        pline(bx + ox, by + sh.portY, tx, ty);
+        ctx.fillStyle = '#c88a70';
+        pdot(tx, ty); pdot(tx, ty - 1);
+        if (wet && Math.sin(phi) < 0.45) { ctx.fillStyle = '#fff0e2'; pdot(bx + ox + dx - 1, wy + 1); }
+      }
+      if (sh.kind === 'tower') {
+        // the general at the prow: plumed helmet, armour rim-lit by the sunrise, red cloak streaming aft;
+        // when the fleet is in, he raises his sword toward the sun
+        const gx = bx + 3, g0 = by + 24;
+        const fr = Math.floor(t * 6) % 2;
+        ctx.fillStyle = '#e0442e'; pdot(gx + 1, g0); pdot(gx + 2 + fr, g0 - 1 + fr);
+        ctx.fillStyle = '#3a3048'; ctx.fillRect(gx, g0 + 1, 2, 1);
+        ctx.fillStyle = '#ffd8a0'; pdot(gx, g0 + 1);
+        ctx.fillStyle = '#5a3a3a'; ctx.fillRect(gx, g0 + 2, 2, 1);
+        ctx.fillStyle = '#ffc890'; pdot(gx, g0 + 2);
+        ctx.fillStyle = '#b8302a'; ctx.fillRect(gx + 2, g0 + 3, 2, 4); ctx.fillRect(gx + 4, g0 + 4 + fr, 1, 3); pdot(gx + 5, g0 + 6 - fr);
+        ctx.fillStyle = '#2c2440'; ctx.fillRect(gx, g0 + 3, 2, 4); ctx.fillRect(gx, g0 + 7, 1, 3); ctx.fillRect(gx + 2, g0 + 7, 1, 3);
+        ctx.fillStyle = '#f0a070'; ctx.fillRect(gx, g0 + 3, 1, 4); pdot(gx, g0 + 8);
+        ctx.fillStyle = '#e8b44a'; ctx.fillRect(gx, g0 + 6, 3, 1);
+        const raise = ph > 2.2 ? PX.clamp((ph - 2.2) / 0.3, 0, 1) * PX.clamp((6.5 - ph) / 0.4, 0, 1) : 0;
+        if (raise > 0) {
+          const ex = gx - 1 - Math.round(raise * 2), ey = g0 + 3 - Math.round(raise * 7);
+          ctx.fillStyle = '#2c2440'; pdot(gx - 1, g0 + 3);
+          ctx.fillStyle = '#e8e0ee'; pline(gx - 1, g0 + 2, ex, ey);
+          if (ph > 2.45 && ph < 3.3 && Math.floor(t * 8) % 2 === 0) { ctx.fillStyle = '#fffbea'; pdot(ex, ey - 1); pdot(ex - 1, ey); pdot(ex + 1, ey); pdot(ex, ey + 1); }
+        } else { ctx.fillStyle = '#2c2440'; pdot(gx - 1, g0 + 4); ctx.fillStyle = '#d8d0e0'; pline(gx - 1, g0 + 5, gx - 1, g0 + 8); }
+        // soldiers along the stern bulwark, spears up; the standard-bearer under the great banner
+        for (const sx2 of [49, 53, 57]) {
+          const hb = (Math.sin(t * 2.2 + sx2) > 0.85 ? -1 : 0);
+          ctx.fillStyle = '#2a2238'; ctx.fillRect(bx + sx2, by + 27 + hb, 2, 3);
+          ctx.fillStyle = '#4a3036'; pdot(bx + sx2, by + 28 + hb);
+          ctx.fillStyle = '#d88a68'; pdot(bx + sx2, by + 27 + hb);
+          if (sx2 < 57) { ctx.fillStyle = '#3a2c3c'; ctx.fillRect(bx + sx2 + 2, by + 21, 1, 8); ctx.fillStyle = '#ffd8a6'; pdot(bx + sx2 + 2, by + 21); }
+        }
+        ctx.fillStyle = '#1e162c'; ctx.fillRect(bx + 59, by - 5, 1, 35);
+        ctx.fillStyle = '#e8b44a'; pdot(bx + 59, by - 6);
+        const fl = st.hanFlag;
+        for (let i = 0; i < fl.width; i++) {
+          const wv = Math.round(Math.sin(t * 4.2 - i * 0.7) * Math.min(1.3, i * 0.3));
+          ctx.drawImage(fl, i, 0, 1, fl.height, bx + 60 + i, by - 4 + wv, 1, fl.height);
+        }
+        PX.flag(ctx, bx + 31, by - 7, 8, 3, t, '#e8b44a', { pole: '#1e162c', poleH: 8, dir: 1, speed: 6, edge: '#fff0c0', tail: true });
+        PX.flag(ctx, bx + 9, by + 17, 5, 3, t + 1, '#c8372d', { pole: '#1e162c', poleH: 13, dir: 1, speed: 7, edge: '#ffd08a' });
+      } else if (sh.kind === 'meng') {
+        PX.flag(ctx, bx + sh.flag.x, by + sh.flag.y, 4, 2, t + f.ph, '#c8372d', { pole: '#1e162c', poleH: sh.flag.pole, dir: 1, speed: 7, edge: '#ffd08a' });
+      } else if (sh.kind === 'zou') {
+        // four rowers in straw hats, leaning back on each stroke, and a helmsman at the stern
+        const lean = wet && -Math.cos(phi) > -0.2 ? 1 : 0;
+        for (const r of sh.rowers) {
+          const rx = bx + r + lean;
+          ctx.fillStyle = '#6a5040'; ctx.fillRect(rx - 1, by + 3, 3, 1);
+          ctx.fillStyle = '#ffcf96'; pdot(rx - 1, by + 3);
+          ctx.fillStyle = '#3a2c3c'; pdot(rx, by + 4);
+          ctx.fillStyle = '#2a2238'; ctx.fillRect(rx, by + 5, 2, 2);
+          ctx.fillStyle = '#d88a68'; pdot(rx, by + 5);
+        }
+        ctx.fillStyle = '#2a2238'; ctx.fillRect(bx + 18, by + 2, 1, 5);
+        ctx.fillStyle = '#ffcf96'; pdot(bx + 18, by + 1);
+        ctx.fillStyle = '#2a2034'; pline(bx + 19, by + 5, bx + 23, wy + 1);
+        PX.flag(ctx, bx + 20, by - 4, 3, 2, t + f.ph, '#c8372d', { pole: '#1e162c', poleH: 9, dir: 1, speed: 8 });
+      }
+    },
+
+    /** 白髮漁樵: the old fisherman casts as the moment begins; the woodcutter toasts the passing fleet */
+    isle(s, I, ox, oy, ph, t, pdot, pline) {
+      const { ctx } = s;
+      // the jar of wine between them (一壺濁酒喜相逢)
+      const JX = I.jx + ox, JY = I.jy + oy;
+      ctx.fillStyle = '#5a3226'; ctx.fillRect(JX - 1, JY - 3, 3, 3);
+      ctx.fillStyle = '#e0905a'; pdot(JX - 1, JY - 3);
+      ctx.fillStyle = '#2a1a1a'; pdot(JX, JY - 4);
+      ctx.fillStyle = '#c8372d'; pdot(JX, JY - 2);
+      // the woodcutter, a bundle of firewood on his back
+      const WX = I.wx + ox, WY = I.wy + oy;
+      ctx.fillStyle = '#1e1828'; pdot(WX, WY - 1); pdot(WX + 2, WY - 1);
+      ctx.fillStyle = '#2e2a3a'; ctx.fillRect(WX, WY - 2, 3, 1);
+      ctx.fillStyle = '#5a4232'; ctx.fillRect(WX, WY - 6, 3, 4);
+      ctx.fillStyle = '#e0a070'; ctx.fillRect(WX, WY - 6, 1, 4);
+      ctx.fillStyle = '#6a4438'; pdot(WX, WY - 7);
+      ctx.fillStyle = '#1e1828'; ctx.fillRect(WX + 1, WY - 8, 1, 2); pdot(WX + 1, WY - 9);
+      ctx.fillStyle = '#ffc890'; pdot(WX, WY - 8);
+      ctx.fillStyle = '#6a4a32'; ctx.fillRect(WX + 3, WY - 9, 2, 6);
+      ctx.fillStyle = '#9a7650'; pdot(WX + 3, WY - 10); pdot(WX + 5, WY - 11); pdot(WX + 4, WY - 10);
+      ctx.fillStyle = '#d0a860'; ctx.fillRect(WX + 3, WY - 6, 2, 1);
+      const toast = ph >= 2.2 && ((ph - 2.2) % 9) < 2.4;
+      if (toast) {
+        ctx.fillStyle = '#5a4232'; pline(WX - 1, WY - 6, WX - 2, WY - 8);
+        ctx.fillStyle = '#f0c878'; ctx.fillRect(WX - 3, WY - 10, 2, 1); pdot(WX - 2, WY - 9);
+      } else {
+        ctx.fillStyle = '#5a4232'; pdot(WX - 1, WY - 5);
+        ctx.fillStyle = '#f0c878'; pdot(WX - 2, WY - 4);
+      }
+      // the white-haired fisherman on the boulder, in a straw hat and grey-blue robe
+      const X = I.fx + ox, Y = I.fy + oy;
+      ctx.fillStyle = '#7a5e44'; ctx.fillRect(X - 2, Y - 6, 5, 1);
+      ctx.fillStyle = '#a8865a'; ctx.fillRect(X - 1, Y - 7, 3, 1);
+      ctx.fillStyle = '#ffd8a0'; pdot(X - 2, Y - 6); pdot(X - 1, Y - 7);
+      ctx.fillStyle = '#6a4a40'; pdot(X, Y - 5);
+      ctx.fillStyle = '#f2ecee'; pdot(X + 1, Y - 5); pdot(X - 1, Y - 4); pdot(X, Y - 4);
+      ctx.fillStyle = '#46566a'; ctx.fillRect(X + 1, Y - 4, 2, 3); ctx.fillRect(X - 2, Y - 2, 3, 1);
+      ctx.fillStyle = '#c8a090'; pdot(X + 1, Y - 4);
+      ctx.fillStyle = '#2a2a3a'; pdot(X - 3, Y - 1);
+      // the rod: drawn back, cast out over the water, then settles; a nibble now and then
+      const c = ph < 0 ? 1 : PX.clamp(ph / 0.75, 0, 1);
+      const ang = c < 0.35 ? PX.lerp(-2.5, -1.7, PX.smooth(c / 0.35)) : c < 0.7 ? PX.lerp(-1.7, -2.85, PX.smooth((c - 0.35) / 0.35)) : PX.lerp(-2.85, -2.55, PX.smooth((c - 0.7) / 0.3));
+      const nib = ph > 1 && ((ph - 1) % 4.3) < 0.5 ? Math.sin((ph - 1) * 30) * 0.06 : 0;
+      const HX = X - 1, HY = Y - 3, RL = 15;
+      const TX = HX + Math.cos(ang + nib) * RL, TY = HY + Math.sin(ang + nib) * RL;
+      ctx.fillStyle = '#4a3630'; pline(HX, HY, TX, TY);
+      ctx.fillStyle = '#c8a070'; pdot(TX, TY);
+      const BX = X - 19, BY = Y + 3;
+      let px, py;
+      if (ph >= 0 && ph < 0.4) { px = TX; py = TY + 3; }
+      else if (ph >= 0.4 && ph < 0.9) { const q = (ph - 0.4) / 0.5; px = PX.lerp(TX, BX, q); py = PX.lerp(TY, BY, q) - Math.sin(q * Math.PI) * 7; }
+      else { px = BX; py = BY + (Math.sin(t * 2.2) > 0.6 || nib ? 1 : 0); }
+      ctx.fillStyle = 'rgba(240,228,222,0.5)';
+      const sag = ph >= 0.9 || ph < 0 ? 2 : 0, mxp = (TX + px) / 2, myp = (TY + py) / 2 + sag;
+      pline(TX, TY, mxp, myp); pline(mxp, myp, px, py);
+      ctx.fillStyle = '#e0442e'; pdot(px, py);
+      ctx.fillStyle = '#fff0e2'; pdot(px, py - 1);
+      // rings where it lands, and again with each nibble
+      if (ph >= 0.9) {
+        const age = Math.min(ph - 0.9, (ph - 1) % 4.3 + (ph > 1 ? 0 : 9));
+        if (ph - 0.9 < 0.3) { pdot(BX - 1, BY - 2); pdot(BX + 1, BY - 3); pdot(BX, BY - 4 + Math.round((ph - 0.9) * 6)); }
+        if (age < 1.3) {
+          const r = 1 + Math.round(age * 5);
+          ctx.fillStyle = `rgba(255,236,220,${(0.6 * (1 - age / 1.3)).toFixed(3)})`;
+          ctx.fillRect(BX - r - 1, BY + 1, 2, 1); ctx.fillRect(BX + r, BY + 1, 2, 1);
+          if (r > 2) { ctx.fillRect(BX - 1, BY + 2, 3, 1); }
+        }
+      }
     },
   });
 })();
