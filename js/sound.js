@@ -3,86 +3,95 @@
    "Lotus Pond (Loop)" from "Chinese Game Music" by BiteMe Games
    (https://bitemegames.itch.io/chinese-game-music), CC0 1.0: free to use,
    no attribution required. Compressed to AAC in assets/audio/.
-   Off by default; the speaker button in the nav toggles it. The file is
-   only fetched the first time someone turns the music on.
+
+   Use the browser's native media player here instead of fetching and decoding
+   the track with Web Audio. Mobile Safari requires playback to begin directly
+   from a user gesture and can leave an AudioContext suspended/interrupted when
+   the actual source is started later, after an asynchronous fetch. Calling
+   HTMLMediaElement.play() during the tap is the reliable path on mobile.
    ===================================================================== */
 (function () {
+  'use strict';
+
   const SRC = 'assets/audio/lotus-pond-loop.m4a';
-  const LOOP_SECONDS = 64; // length of the original loop, before AAC padding
   const VOLUME = 0.6;
-  let ctx, master, buffer, source, loading = null, on = false;
+  let audio = null;
+  let on = false;
+  let playAttempt = 0;
+  let btn;
 
-  function load() {
-    if (!loading) {
-      loading = fetch(SRC)
-        .then((r) => { if (!r.ok) throw new Error('audio ' + r.status); return r.arrayBuffer(); })
-        .then((data) => new Promise((res, rej) => ctx.decodeAudioData(data, res, rej)))
-        .then((b) => (buffer = b))
-        .catch((e) => { loading = null; throw e; });
-    }
-    return loading;
-  }
+  function player() {
+    if (audio) return audio;
 
-  function startLoop() {
-    if (source || !buffer) return;
-    source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    // AAC adds a little silence before and after the music. Some browsers trim it while
-    // decoding and some don't, so loop over exactly the original 64 seconds, skipping the
-    // encoder's lead-in (2112 frames) only when it is still there. That keeps the loop seamless.
-    const extra = buffer.duration - LOOP_SECONDS;
-    const lead = extra > 0.001 ? Math.min(extra, 2112 / buffer.sampleRate) : 0;
-    source.loopStart = lead;
-    source.loopEnd = lead + Math.min(LOOP_SECONDS, buffer.duration - lead);
-    source.connect(master);
-    source.start(0, lead);
-  }
+    audio = new Audio();
+    audio.src = SRC;
+    audio.loop = true;
+    audio.preload = 'none';
+    audio.volume = VOLUME;
 
-  function fade(to, seconds) {
-    const t = ctx.currentTime;
-    master.gain.cancelScheduledValues(t);
-    master.gain.setValueAtTime(master.gain.value, t);
-    master.gain.linearRampToValueAtTime(to, t + seconds);
+    // A phone call, app switch, or browser policy can stop mobile playback.
+    // Reflect that in the control so the next tap starts it again.
+    audio.addEventListener('pause', () => {
+      if (on) setButton(false);
+    });
+    audio.addEventListener('error', () => {
+      if (on) setButton(false, 'Music could not be loaded');
+    });
+
+    return audio;
   }
 
   function start() {
-    if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain();
-      master.gain.value = 0;
-      master.connect(ctx.destination);
+    const currentAttempt = ++playAttempt;
+    const media = player();
+    media.preload = 'auto';
+
+    // Keep play() in this synchronous call stack: start() is invoked directly
+    // by the button's click handler, which satisfies mobile autoplay policies.
+    let result;
+    try {
+      result = media.play();
+    } catch (error) {
+      setButton(false, 'Tap again to play music');
+      return;
     }
-    ctx.resume();
-    load().then(() => {
-      if (!on) return; // turned off again while it was loading
-      startLoop();
-      fade(VOLUME, 1.5);
-    }).catch(() => setButton(false));
+
+    // Older browsers return undefined; modern browsers return a Promise.
+    if (result && typeof result.catch === 'function') {
+      result.catch(() => {
+        if (currentAttempt === playAttempt) setButton(false, 'Tap again to play music');
+      });
+    }
   }
 
   function stop() {
-    if (!ctx) return;
-    fade(0, 0.8);
+    playAttempt++;
+    if (audio) audio.pause();
   }
 
-  let btn;
-  function setButton(state) {
+  function setButton(state, label) {
     on = state;
+    const text = label || (state ? 'Mute the guzheng' : 'Play guzheng music');
     btn.setAttribute('aria-pressed', String(state));
-    btn.title = state ? 'Mute the guzheng' : 'Play guzheng music';
+    btn.title = text;
+    const sr = btn.querySelector('.sr');
+    if (sr) sr.textContent = text;
     PX.soundIcon && PX.soundIcon(state);
   }
 
   function init() {
     btn = document.getElementById('sound');
     if (!btn) return;
-    btn.title = 'Play guzheng music';
+
+    setButton(false);
     btn.addEventListener('click', () => {
-      setButton(!on);
-      on ? start() : stop();
+      const next = !on;
+      setButton(next);
+      if (next) start();
+      else stop();
     });
   }
-  // scripts load at the end of <body>, so the button already exists
+
+  // Scripts load at the end of <body>, so the button already exists.
   init();
 })();
