@@ -241,10 +241,9 @@
             <p class="campaign-meta">Multi-Agent LLM Simulation</p>
             <h3>Digital Twin Persuasion</h3>
             <ul class="points">
-              <li>Designed a persuasion round-robin with 72 survey-based LLM twins and 8 controls (7,033 conversations).</li>
-              <li>Orchestrated 95K Claude API calls in Python (~$26) with agents, prompt caching, and resumable execution.</li>
-              <li>Found twins’ donations tracked their own economic-game choices much more closely than their human counterparts’; replayed 982 human conversations with corresponding twins to compare donations directly.</li>
-              <li>Tested four personalization methods using 600 respondents’ data; adding their past choices tripled twins’ correlation with unseen decisions, while other respondents’ choices offered no improvement.</li>
+              <li>Evaluated how accurately AI could predict human decisions; found that giving AI access to a person’s past decisions, rather than personality traits alone, tripled correlation between predicted and actual decisions.</li>
+              <li>Created 72 LLM agents modeled after real people from their personality surveys, plus 8 controls; ran 7,033 conversations about charitable donations across all agent pairings; compared against 982 real human conversations.</li>
+              <li>Orchestrated 95K Claude API calls with agents, prompt caching, and resumable execution.</li>
             </ul>
             <ul class="tags"><li>Python</li><li>Claude API</li><li>Agents</li><li>Experiment design</li></ul>
             <a class="campaign-link" href="https://github.com/fengxiao101/digital-twin-persuasion#readme" target="_blank" rel="noopener">README on GitHub <span aria-hidden="true">→</span></a>
@@ -272,7 +271,7 @@
             <p class="campaign-meta">macOS Network Security App</p>
             <h3>Tidegate</h3>
             <ul class="points">
-              <li>Created a Swift macOS menu bar app using per-connection process attribution and dynamic packet filtering to restrict unknown apps’ outbound access while unattended; includes on-device AI traffic reports.</li>
+              <li>Built a Swift macOS firewall that blocks network access for unrecognized background programs when users are away, while allowing authorized apps to stay connected; generates on-device AI traffic reports.</li>
             </ul>
             <ul class="tags"><li>Swift</li><li>Networking</li><li>On-device AI</li></ul>
             <a class="campaign-link" href="https://github.com/fengxiao101/tidegate#readme" target="_blank" rel="noopener">README on GitHub <span aria-hidden="true">→</span></a>
